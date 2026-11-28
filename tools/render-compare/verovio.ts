@@ -1,9 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
-import { TARGET } from "./environment.mjs";
 
-const OUTPUT = join(TARGET, "verovio");
+const OUTPUT = join(import.meta.dirname, "target/verovio");
 const OPTIONS = [
   "--all-pages",
   "--adjust-page-height",
@@ -14,7 +13,7 @@ const OPTIONS = [
 ];
 
 /** Maps each MusicXML file to the pages Verovio drew of it. */
-export function drawInVerovio(scores) {
+export function drawInVerovio(scores: string[]): Map<string, string[]> {
   rmSync(OUTPUT, { recursive: true, force: true });
   mkdirSync(OUTPUT, { recursive: true });
   for (const score of scores) {
@@ -28,7 +27,7 @@ export function drawInVerovio(scores) {
 }
 
 // One page is drawn to name.svg, several to name_001.svg, name_002.svg, ….
-function pages(score) {
+function pages(score: string): string[] {
   const page = new RegExp(`^${basename(score, ".musicxml")}(_\\d+)?\\.svg$`);
   return readdirSync(OUTPUT)
     .filter((file) => page.test(file))

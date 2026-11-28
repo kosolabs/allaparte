@@ -42,36 +42,23 @@ pnpm render score.mnx
 
 If the file has several scores, add the index of one, counting from 0.
 
-To see what some of the engine's tests draw, give parts of their names:
+To see how other engines draw the same scores as some of the engine's tests,
+give parts of the tests' names:
 
 ```bash
-pnpm render:test <test>... [--musescore] [--verovio]
+pnpm render:compare <test>...
 ```
 
-This tests the working tree of `vendor/viritura`. With `--musescore` or
-`--verovio`, it also shows that engine's drawing of each whole score, converted
-to MusicXML by `vendor/viritura`. They need MuseScore installed as `mscore`, or
-Verovio as `verovio`. Where MuseScore and Verovio disagree, check the MusicXML
-spec: MuseScore 4.7 misplaces clefs on staves without five lines.
+This draws the tests in the working tree of `vendor/viritura`, converts each
+test's score to MusicXML with `vendor/viritura`, and draws that in MuseScore and
+Verovio. They need MuseScore installed as `mscore` and Verovio as `verovio`.
+Where MuseScore and Verovio disagree, check the MusicXML spec: MuseScore 4.7
+misplaces clefs on staves without five lines.
 
-To see what an engine change does to the drawings of every test, record them
-before and after the change, then compare:
-
-```bash
-pnpm render:record
-pnpm render:diff <before> [after]
-```
-
-`render:record` records the working tree, which takes about three minutes.
-`render:diff` compares two recorded commits; `after` is the working tree unless
-given. A new test only has a "before" drawing if it is in the `before` commit,
-so commit the test ahead of the fix. Recordings are kept in
-`tools/render-diff/target`, which is safe to delete.
-
-`render:test` and `render:diff` print the path of the report they write to
-`tools/render-diff/target/reports`, named after what it shows and the engine
-version it drew. Reports share the pictures in `files` beside them, so old ones
-cost little; delete the folder when it gets big.
+To see what an engine change does to the drawings of every test, use Viritura's
+own `render:draw`, `render:record` and `render:diff`, run in `vendor/viritura`
+and described in its `tools/render-report/README.md`. All of them, and
+`render:compare`, print the path of the report they write.
 
 ## Deploying
 
