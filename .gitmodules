@@ -1,4 +1,4 @@
 [submodule "vendor/viritura"]
 	path = vendor/viritura
-	url = https://github.com/kosolabs/viritura.git
+	url = https://github.com/Viritura/Viritura.git
 	branch = main

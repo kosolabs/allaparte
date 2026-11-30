@@ -219,12 +219,12 @@ flowchart TB
   subgraph Device["Allaparte app"]
     UI["Svelte + Kosui UI<br/>app.allaparte.com"]
     Engine["Score engine (WASM)"]
-    Convert["MusicXML → MNX, MNX ⇄ Yjs (from the fork)"]
+    Convert["MusicXML → MNX, MNX ⇄ Yjs (from Viritura)"]
     Local["Device copy of every document (IndexedDB)"]
     Offline["Service worker (works offline)"]
   end
 
-  Editor["Viritura editor: editor.allaparte.com<br/>self-hosted build of the fork,<br/>API address = Allaparte server"]
+  Editor["Viritura editor: editor.allaparte.com<br/>self-hosted build of Viritura,<br/>API address = Allaparte server"]
 
   subgraph Cloudflare
     Static["Static assets: app and editor"]
@@ -265,7 +265,7 @@ spike](spikes/cloudflare-live.md)).
 The alternative is Yjs over WebSocket, with the server holding each
 document. It avoids WebRTC's weak points (device-to-device connections on
 venue Wi-Fi, the snapshot store, the 256 KB first-sync limit) but needs a
-fork patch so the editor can use it. It is the fallback if WebRTC proves
+Viritura change so the editor can use it. It is the fallback if WebRTC proves
 unreliable, and Cloudflare supports it.
 
 ### Server on Cloudflare
@@ -317,7 +317,7 @@ is only worth it if performance demands it.
 Allaparte is a standalone Svelte app built with
 [Kosui](https://kosui.kosolabs.com). It reuses Viritura's layout engine,
 **`@viritura/score-engine`** (Rust compiled to WebAssembly), built from
-Allaparte's Viritura fork.
+the pinned Viritura commit.
 
 The viewer around the engine (scrolling, zoom, page turns, the annotation
 layer) is where Allaparte needs the most customization, so Allaparte has its
@@ -330,13 +330,13 @@ See [the monorepo spike](spikes/monorepo-vs-standalone.md) for why Allaparte
 doesn't live in Viritura's repo, and [the live-editing
 spike](spikes/viritura-live.md) for the sync design's evidence.
 
-### The Viritura fork
+### Depending on Viritura
 
-Allaparte depends heavily on Viritura and maintains a fork of it (Viritura is
-MIT-licensed). The fork is a Git submodule at `vendor/viritura`, and the
-single source for everything Allaparte uses from Viritura: the layout engine,
-the MNX-to-Yjs projection, the MusicXML converter, and the editor Allaparte
-hosts. Pinning one commit keeps them consistent with each other.
+Allaparte depends heavily on Viritura (MIT-licensed). A Git submodule at
+`vendor/viritura` pins one upstream commit, the single source for everything
+Allaparte uses from Viritura: the layout engine, the MNX-to-Yjs projection,
+the MusicXML converter, and the editor Allaparte hosts. Pinning one commit
+keeps them consistent with each other.
 
 The converter and projection are imported from the submodule's source. The
 engine is built there by `pnpm build:viritura`, which needs Rust. Committing
@@ -345,13 +345,13 @@ but keeps binaries in Git history or adds a release for every change.
 
 Allaparte relies on Viritura internals that upstream doesn't promise to keep
 stable, such as the score's Yjs layout, the host claim and the live
-endpoints. So the fork rebases onto upstream when a change is worth having,
-not continuously, and each rebase is checked against the live-editing spike.
+endpoints. So the pin moves when a change is worth having, not continuously,
+and each move is checked against the live-editing spike.
 
-The fork has no patches for now: it is a pinned copy of upstream. Allaparte
-patches it only after a problem has been reproduced in Allaparte itself and
-working around it from outside would be harder. Changes that would suit
-Viritura generally can be offered upstream.
+Allaparte changes Viritura only after a problem has been reproduced in
+Allaparte itself and working around it from outside would be harder. Fixes go
+upstream as pull requests. If one can't wait for upstream, the submodule can
+point at a branch of a fork instead.
 
 The editor is hosted at editor.allaparte.com, unmodified. Its built-in content
 security policy allows only Viritura's servers and its own address, so
@@ -361,13 +361,13 @@ is too large for static assets and is kept in R2.
 
 | Need                                   | In Viritura today                        | Allaparte's approach                                         |
 | -------------------------------------- | ---------------------------------------- | ------------------------------------------------------------ |
-| Self-hosted editor uses Allaparte      | API address is a build setting           | Build the fork with Allaparte's server as its API address    |
+| Self-hosted editor uses Allaparte      | API address is a build setting           | Build Viritura with Allaparte's server as its API address    |
 | Ignore page layout, engraving choices  | No engine option                         | Strip them from the MNX before rendering (tested)            |
-| MNX-to-Yjs projection                  | In unpublished `@viritura/crdt`          | Import from the fork                                         |
-| MusicXML to MNX in the browser         | `@viritura/musicxml` is unpublished      | Import from the fork                                         |
-| Stale host claims in durable pieces    | Editor claims host on its first edit     | Server and clients delete claims (tested); or patch the fork |
+| MNX-to-Yjs projection                  | In unpublished `@viritura/crdt`          | Import from the submodule                                    |
+| MusicXML to MNX in the browser         | `@viritura/musicxml` is unpublished      | Import from the submodule                                    |
+| Stale host claims in durable pieces    | Editor claims host on its first edit     | Server and clients delete claims (tested); or change Viritura |
 | Show any combination of parts          | Renders a layout from the MNX            | Add a reader layout and score to the rendered MNX (tested)   |
-| Page turns placed for performers       | Not supported                            | Patch the fork or request upstream                           |
+| Page turns placed for performers       | Not supported                            | Change Viritura upstream                                     |
 
 Seven of the band's charts were converted from MuseScore and rendered. The
 music itself comes through intact: in the five checked note by note, every
