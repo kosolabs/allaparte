@@ -8,7 +8,9 @@
   import { Alert, Button, CircularProgress } from "kosui";
   import { resolve } from "$app/paths";
   import { ArrowLeft, SquarePen } from "@lucide/svelte";
+  import { loadStaffSize, saveStaffSize } from "#lib/staff-size.js";
   import ScorePage from "./score-page.svelte";
+  import ViewSettings from "./view-settings.svelte";
 
   interface Props {
     mnx: Json;
@@ -20,6 +22,7 @@
 
   let width = $state(0);
   let scoreIndex = $state(0);
+  let staffSize = $state(loadStaffSize());
   let engine = $state.raw<Engine>();
   let worker = $state.raw<LayoutWorker>();
   let layout = $state.raw<DisplayList>();
@@ -28,6 +31,11 @@
   const reader = $derived(toReaderPresentation(mnx));
   const scores = $derived((mnx.scores ?? []) as { name?: string }[]);
   const pages = $derived(engine && layout ? engine.measure(layout).pages : []);
+
+  function setStaffSize(size: number) {
+    staffSize = size;
+    saveStaffSize(size);
+  }
 
   $effect(() => {
     let current: LayoutWorker | undefined;
@@ -49,16 +57,18 @@
   $effect(() => {
     if (!worker || !width) return;
     let stale = false;
-    worker.layout(reader, { pageWidth: width, scoreIndex }).then(
-      (result) => {
-        if (stale) return;
-        layout = result;
-        error = undefined;
-      },
-      (cause) => {
-        if (!stale) error = String(cause);
-      },
-    );
+    worker
+      .layout(reader, { pageWidth: width, scoreIndex, spatium: staffSize })
+      .then(
+        (result) => {
+          if (stale) return;
+          layout = result;
+          error = undefined;
+        },
+        (cause) => {
+          if (!stale) error = String(cause);
+        },
+      );
     return () => (stale = true);
   });
 </script>
@@ -82,6 +92,7 @@
       {/each}
     </select>
   {/if}
+  <ViewSettings bind:staffSize={() => staffSize, setStaffSize} />
   <Button
     href={editorUrl(pieceId)}
     target="_blank"
