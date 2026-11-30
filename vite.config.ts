@@ -18,6 +18,8 @@ export default defineConfig({
   ],
   resolve: { dedupe: ["yjs"] },
   server: {
+    host: true,
+    allowedHosts: [".local"],
     port: 5180,
     strictPort: true,
     proxy,
