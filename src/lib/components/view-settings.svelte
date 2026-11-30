@@ -1,13 +1,14 @@
 <script lang="ts">
-  import { STAFF_SIZE } from "#lib/staff-size.js";
-  import { Button, Popover, Slider } from "kosui";
+  import { STAFF_SIZE, type ViewMode } from "#lib/view-settings.js";
+  import { Button, Popover, Slider, ToggleButton, ToggleGroup } from "kosui";
   import { SlidersHorizontal } from "@lucide/svelte";
 
   interface Props {
     staffSize: number;
+    mode: ViewMode;
   }
 
-  let { staffSize = $bindable() }: Props = $props();
+  let { staffSize = $bindable(), mode = $bindable() }: Props = $props();
 
   let open = $state(false);
   let anchorEl = $state<HTMLElement>();
@@ -33,7 +34,7 @@
   placement="bottom-end"
   role="dialog"
   aria-label="View settings"
-  class="w-64 rounded-md bg-m3-surface-container p-4 text-m3-on-surface shadow-md shadow-m3-shadow/20"
+  class="flex w-64 flex-col gap-4 rounded-md bg-m3-surface-container p-4 text-m3-on-surface shadow-md shadow-m3-shadow/20"
 >
   <label class="flex flex-col gap-2 text-sm">
     Staff size
@@ -46,4 +47,8 @@
       onchange={() => (staffSize = draft)}
     />
   </label>
+  <ToggleGroup bind:value={mode} aria-label="Layout">
+    <ToggleButton value="pages">Pages</ToggleButton>
+    <ToggleButton value="scroll">Scroll</ToggleButton>
+  </ToggleGroup>
 </Popover>

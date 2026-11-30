@@ -1,5 +1,11 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { loadStaffSize, saveStaffSize, STAFF_SIZE } from "./staff-size.js";
+import {
+  loadStaffSize,
+  loadViewMode,
+  saveStaffSize,
+  saveViewMode,
+  STAFF_SIZE,
+} from "./view-settings.js";
 
 beforeEach(() => {
   const items = new Map<string, string>();
@@ -9,13 +15,18 @@ beforeEach(() => {
   });
 });
 
-test("a saved staff size comes back", () => {
+test("saved view settings come back", () => {
   saveStaffSize(9.5);
+  saveViewMode("scroll");
   expect(loadStaffSize()).toBe(9.5);
+  expect(loadViewMode()).toBe("scroll");
 });
 
-test("the default is used when nothing usable was saved", () => {
+test("the defaults are used when nothing usable was saved", () => {
   expect(loadStaffSize()).toBe(STAFF_SIZE.default);
+  expect(loadViewMode()).toBe("pages");
   localStorage.setItem("allaparte.staffSize", "huge");
+  localStorage.setItem("allaparte.viewMode", "sideways");
   expect(loadStaffSize()).toBe(STAFF_SIZE.default);
+  expect(loadViewMode()).toBe("pages");
 });
