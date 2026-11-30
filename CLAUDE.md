@@ -1,0 +1,3 @@
+# Allaparte
+
+@docs/design.md
