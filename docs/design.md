@@ -319,6 +319,10 @@ Allaparte is a standalone Svelte app built with
 **`@viritura/score-engine`** (Rust compiled to WebAssembly), built from
 the pinned Viritura commit.
 
+Kosui is incomplete. When Allaparte needs a component that would suit any
+app, not just this one, and Kosui doesn't have it, it is added to Kosui
+first rather than built in Allaparte.
+
 The viewer around the engine (scrolling, zoom, page turns, the annotation
 layer) is where Allaparte needs the most customization, so Allaparte has its
 own. Viritura's framework-free `@viritura/score-viewer` is a reference for it,
