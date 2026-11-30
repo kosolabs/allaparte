@@ -33,7 +33,6 @@
   let height = $state(0);
   let mode = $state(loadViewMode());
   let pageIndex = $state(0);
-  let tapDismissesMenu = false;
   let barShown = $state(true);
   let scoreIndex = $state(0);
   let staffSize = $state(loadStaffSize());
@@ -85,13 +84,9 @@
     event.preventDefault();
   }
 
-  function onpointerdown() {
-    tapDismissesMenu = document.querySelector(":popover-open") !== null;
-  }
-
   // The Apple Pencil is kept for annotations, so only fingers and mice tap.
   function onpointerup(event: PointerEvent) {
-    if (event.pointerType === "pen" || tapDismissesMenu) return;
+    if (event.pointerType === "pen") return;
     const main = event.currentTarget as HTMLElement;
     const x = event.clientX - main.getBoundingClientRect().left;
     const third = Math.floor((x / main.clientWidth) * 3);
@@ -150,7 +145,6 @@
     ]}
     bind:clientWidth={width}
     bind:clientHeight={height}
-    {onpointerdown}
     {onpointerup}
   >
     {#if engine && layout}
