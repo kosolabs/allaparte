@@ -1,7 +1,8 @@
 /** Space between staff lines, in screen pixels: the engine's `spatium`. */
 export const STAFF_SIZE = { min: 4, max: 14, step: 0.5, default: 7 };
 
-export type ViewMode = "pages" | "scroll";
+const VIEW_MODES = ["pages", "halves", "scroll"] as const;
+export type ViewMode = (typeof VIEW_MODES)[number];
 
 const STAFF_SIZE_KEY = "allaparte.staffSize";
 const MODE_KEY = "allaparte.viewMode";
@@ -18,7 +19,8 @@ export function saveStaffSize(size: number) {
 }
 
 export function loadViewMode(): ViewMode {
-  return localStorage.getItem(MODE_KEY) === "scroll" ? "scroll" : "pages";
+  const saved = localStorage.getItem(MODE_KEY);
+  return VIEW_MODES.find((mode) => mode === saved) ?? "pages";
 }
 
 export function saveViewMode(mode: ViewMode) {

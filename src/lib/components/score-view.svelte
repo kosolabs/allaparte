@@ -8,6 +8,7 @@
     showParts,
     type PartsShown,
   } from "#lib/parts-shown.js";
+  import { lastTurn, pagesShown } from "#lib/page-turns.js";
   import { toReaderPresentation } from "#lib/reader-presentation.js";
   import type { Json } from "#lib/json.js";
   import type { DisplayList, Engine, LayoutWorker } from "#viritura/engine";
@@ -42,7 +43,7 @@
   let width = $state(0);
   let height = $state(0);
   let mode = $state(loadViewMode());
-  let pageIndex = $state(0);
+  let turned = $state(0);
   let barShown = $state(true);
   let shownParts = $state<PartsShown>(FULL_SCORE);
   let staffSize = $state(loadStaffSize());
@@ -61,13 +62,13 @@
     bottom: 2 * staffSize,
     left: 2 * staffSize,
   });
-  const currentPage = $derived(Math.min(pageIndex, pages.length - 1));
+  const currentTurn = $derived(Math.min(turned, lastTurn(mode, pages.length)));
   const regions = $derived(
     !engine || !layout
       ? []
-      : mode === "pages"
-        ? [wholePage(currentPage)]
-        : scrollStrips(engine, layout),
+      : mode === "scroll"
+        ? scrollStrips(engine, layout)
+        : pagesShown(mode, currentTurn, pages.length).map(wholePage),
   );
 
   function wholePage(index: number) {
@@ -107,11 +108,20 @@
   }
 
   function turn(by: number) {
-    pageIndex = Math.max(0, Math.min(currentPage + by, pages.length - 1));
+    turned = Math.max(
+      0,
+      Math.min(currentTurn + by, lastTurn(mode, pages.length)),
+    );
+  }
+
+  function pageHeight() {
+    if (mode === "pages") return height;
+    if (mode === "halves") return Math.floor(height / 2);
+    return SCROLL_PAGE_HEIGHT;
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (mode !== "pages" || event.target instanceof HTMLInputElement) return;
+    if (mode === "scroll" || event.target instanceof HTMLInputElement) return;
     if (FORWARD_KEYS.includes(event.key)) turn(1);
     else if (BACK_KEYS.includes(event.key)) turn(-1);
     else return;
@@ -125,7 +135,7 @@
     const x = event.clientX - main.getBoundingClientRect().left;
     const third = Math.floor((x / main.clientWidth) * 3);
     if (third === 1) barShown = !barShown;
-    else if (mode === "pages") turn(third === 0 ? -1 : 1);
+    else if (mode !== "scroll") turn(third === 0 ? -1 : 1);
   }
 
   $effect(() => {
@@ -152,7 +162,7 @@
       .layout(reader, {
         pageWidth: width,
         pageSetup: {
-          height: mode === "pages" ? height : SCROLL_PAGE_HEIGHT,
+          height: pageHeight(),
           margins,
         },
         spatium: staffSize,
@@ -175,7 +185,11 @@
 
 <div class="relative h-dvh">
   <main
-    class={["h-full", mode === "pages" ? "overflow-hidden" : "overflow-y-auto"]}
+    class={[
+      "h-full",
+      mode === "scroll" ? "overflow-y-auto" : "overflow-hidden",
+      mode === "halves" && "divide-y divide-m3-outline-variant",
+    ]}
     bind:clientWidth={width}
     bind:clientHeight={height}
     {onpointerup}
