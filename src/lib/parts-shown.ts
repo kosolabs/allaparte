@@ -53,13 +53,42 @@ export function showParts(mnx: Json, shown: PartsShown): Json {
     layouts: [...layouts, { id: READER_LAYOUT, content }],
     scores: [
       {
-        name: "Reader",
+        ...header(mnx, parts),
         layout: READER_LAYOUT,
         useWritten: !fullScore,
         multimeasureRests: sharedRests(parts, measures),
       },
     ],
   };
+}
+
+/**
+ * The engine heads the page with the score's name when it shows some of the
+ * parts. One part is headed with its name; several are marked as a score,
+ * which has no header.
+ */
+function header(mnx: Json, parts: MnxPart[]): Json {
+  if (parts.length === 1) return { name: partName(mnx, parts[0]!) };
+  return { name: "Reader", _x: { viritura: { pageSetupRole: "score" } } };
+}
+
+/** The file's name for the score of this part alone, else its menu name. */
+function partName(mnx: Json, part: MnxPart): string {
+  const layouts = mnx.layouts as Json[];
+  const showsOnlyPart = (layoutId: unknown) => {
+    const layout = layouts.find((candidate) => candidate.id === layoutId);
+    return (
+      layout !== undefined &&
+      sourceParts(layout.content as Json[]).every((id) => id === part.id)
+    );
+  };
+  const score = (mnx.scores as Json[]).find((candidate) =>
+    showsOnlyPart(candidate.layout),
+  );
+  return (
+    (score?.name as string | undefined) ??
+    partsOf(mnx).find((candidate) => candidate.id === part.id)!.name
+  );
 }
 
 function keepParts(content: Json[], partIds: Set<string>): Json[] {
