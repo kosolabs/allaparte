@@ -2,6 +2,12 @@
   import { editorUrl } from "#lib/editor.js";
   import { scoreEngine } from "#lib/engine.js";
   import { readMetadata } from "#lib/metadata.js";
+  import {
+    FULL_SCORE,
+    partsOf,
+    showParts,
+    type PartsShown,
+  } from "#lib/parts-shown.js";
   import { toReaderPresentation } from "#lib/reader-presentation.js";
   import type { Json } from "#lib/json.js";
   import type { DisplayList, Engine, LayoutWorker } from "#viritura/engine";
@@ -15,6 +21,7 @@
     saveViewMode,
     type ViewMode,
   } from "#lib/view-settings.js";
+  import PartsMenu from "./parts-menu.svelte";
   import ScorePage from "./score-page.svelte";
   import ViewSettings from "./view-settings.svelte";
 
@@ -34,15 +41,15 @@
   let mode = $state(loadViewMode());
   let pageIndex = $state(0);
   let barShown = $state(true);
-  let scoreIndex = $state(0);
+  let shownParts = $state<PartsShown>(FULL_SCORE);
   let staffSize = $state(loadStaffSize());
   let engine = $state.raw<Engine>();
   let worker = $state.raw<LayoutWorker>();
   let layout = $state.raw<DisplayList>();
   let error = $state<string>();
 
-  const reader = $derived(toReaderPresentation(mnx));
-  const scores = $derived((mnx.scores ?? []) as { name?: string }[]);
+  const parts = $derived(partsOf(mnx));
+  const reader = $derived(showParts(toReaderPresentation(mnx), shownParts));
   const pages = $derived(engine && layout ? engine.measure(layout).pages : []);
   // Staff spaces: the engine puts the page number inside the top margin.
   const margins = $derived({
@@ -71,13 +78,7 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    const target = event.target;
-    if (
-      mode !== "pages" ||
-      target instanceof HTMLInputElement ||
-      target instanceof HTMLSelectElement
-    )
-      return;
+    if (mode !== "pages" || event.target instanceof HTMLInputElement) return;
     if (FORWARD_KEYS.includes(event.key)) turn(1);
     else if (BACK_KEYS.includes(event.key)) turn(-1);
     else return;
@@ -118,7 +119,6 @@
       .layout(reader, {
         pageWidth: width,
         pageSetup: { height, margins },
-        scoreIndex,
         spatium: staffSize,
       })
       .then(
@@ -169,17 +169,8 @@
         <h1 class="grow truncate text-lg">
           {readMetadata(mnx).title ?? "Untitled"}
         </h1>
-        {#if scores.length > 1}
-          <select
-            aria-label="Part"
-            class="rounded border p-1"
-            bind:value={scoreIndex}
-          >
-            {#each scores as score, index (index)}
-              <option value={index}>{score.name ?? `Score ${index + 1}`}</option
-              >
-            {/each}
-          </select>
+        {#if parts.length > 1}
+          <PartsMenu {parts} bind:shown={shownParts} />
         {/if}
         <ViewSettings
           bind:staffSize={() => staffSize, setStaffSize}

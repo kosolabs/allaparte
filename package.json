@@ -29,11 +29,12 @@
     "#lib/*": "./src/lib/*",
     "#viritura/engine": "./vendor/viritura/packages/score-engine/dist/index.js",
     "#viritura/musicxml": "./vendor/viritura/packages/musicxml/src/index.ts",
+    "#viritura/musicxml/*": "./vendor/viritura/packages/musicxml/src/*",
     "#viritura/crdt/*": "./vendor/viritura/packages/crdt/src/*"
   },
   "dependencies": {
     "@lucide/svelte": "^1.1.0",
-    "kosui": "^0.6.0",
+    "kosui": "^0.7.0",
     "y-indexeddb": "^9.0.12",
     "y-webrtc": "10.3.0",
     "yjs": "^13.6.33"

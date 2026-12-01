@@ -1,0 +1,158 @@
+import { expect, test } from "vitest";
+import type { Json } from "./json.js";
+import { FULL_SCORE, partsOf, showParts } from "./parts-shown.js";
+
+const NOTE = { duration: { base: "whole" }, notes: [{ pitch: { step: "C" } }] };
+const REST = { duration: { base: "whole" }, rest: {} };
+
+function part(id: string, name: string | undefined, bars: string) {
+  const measures = [...bars].map((bar) => ({
+    sequences: [{ content: [bar === "x" ? NOTE : REST] }],
+  }));
+  return { id, name, measures };
+}
+
+function staff(part: string, staff?: number) {
+  return { type: "staff", sources: [{ part, staff }] };
+}
+
+function score(bars: Record<string, string>): Json {
+  const length = Object.values(bars)[0]!.length;
+  return {
+    mnx: { version: 1 },
+    global: {
+      measures: Array.from({ length }, (_, i) => ({ id: `m${i}` })),
+    },
+    parts: [
+      part("clarinet", "Clarinet in B♭", bars.clarinet!),
+      part("voice", "Voice", bars.voice!),
+      part("piano", undefined, bars.piano!),
+    ],
+    layouts: [
+      {
+        id: "full-score",
+        content: [
+          staff("clarinet"),
+          staff("voice"),
+          {
+            type: "group",
+            symbol: "brace",
+            label: "Piano",
+            content: [staff("piano", 1), staff("piano", 2)],
+          },
+        ],
+      },
+    ],
+    scores: [{ name: "Full score", layout: "full-score" }],
+  };
+}
+
+const readerScore = (mnx: Json) => (mnx.scores as Json[])[0]!;
+const readerLayout = (mnx: Json) => (mnx.layouts as Json[]).at(-1)!;
+
+test("every part is listed, named or numbered", () => {
+  const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
+  expect(partsOf(mnx)).toEqual([
+    { id: "clarinet", name: "Clarinet in B♭" },
+    { id: "voice", name: "Voice" },
+    { id: "piano", name: "Part 3" },
+  ]);
+});
+
+test("like-named parts are numbered", () => {
+  const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
+  const parts = mnx.parts as Json[];
+  parts[0]!.name = parts[2]!.name = "Bandoneon";
+  expect(partsOf(mnx).map((part) => part.name)).toEqual([
+    "Bandoneon 1",
+    "Voice",
+    "Bandoneon 2",
+  ]);
+});
+
+test("the shown parts keep the file's order and braces, in written pitch, each part labelled once", () => {
+  const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
+
+  const shown = showParts(mnx, ["piano", "clarinet"]);
+
+  expect(readerScore(shown)).toMatchObject({
+    layout: readerLayout(shown).id,
+    useWritten: true,
+  });
+  expect(readerLayout(shown).content).toEqual([
+    staff("clarinet"),
+    {
+      type: "group",
+      symbol: "brace",
+      content: [staff("piano", 1), staff("piano", 2)],
+    },
+  ]);
+  expect(showParts(mnx, ["voice"]).scores).toHaveLength(1);
+});
+
+test("a group of several parts keeps its label", () => {
+  const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
+  const section = {
+    type: "group",
+    symbol: "bracket",
+    label: "Melody",
+    content: [staff("clarinet"), staff("voice")],
+  };
+  (mnx.layouts as Json[])[0]!.content = [section];
+
+  expect(readerLayout(showParts(mnx, ["clarinet", "voice"])).content).toEqual([
+    section,
+  ]);
+});
+
+test("the full score shows every part in concert pitch", () => {
+  const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
+
+  const full = showParts(mnx, FULL_SCORE);
+
+  expect(readerScore(full).useWritten).toBe(false);
+  expect(readerLayout(full).content).toEqual(
+    readerLayout(showParts(mnx, ["clarinet", "voice", "piano"])).content,
+  );
+});
+
+test("a group none of whose parts are shown is left out", () => {
+  const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
+  expect(readerLayout(showParts(mnx, ["voice"])).content).toEqual([
+    staff("voice"),
+  ]);
+});
+
+test("bars collapse into a multimeasure rest only where every shown part rests", () => {
+  const mnx = score({
+    clarinet: "x----x---",
+    voice: "xxx---x--",
+    piano: "xxxxxxxxx",
+  });
+
+  expect(readerScore(showParts(mnx, ["clarinet"])).multimeasureRests).toEqual([
+    { start: "m1", duration: 4 },
+    { start: "m6", duration: 3 },
+  ]);
+  expect(
+    readerScore(showParts(mnx, ["clarinet", "voice"])).multimeasureRests,
+  ).toEqual([
+    { start: "m3", duration: 2 },
+    { start: "m7", duration: 2 },
+  ]);
+  expect(
+    readerScore(showParts(mnx, ["clarinet", "piano"])).multimeasureRests,
+  ).toEqual([]);
+});
+
+test("a multimeasure rest breaks where any shown part's rest breaks", () => {
+  const mnx = score({ clarinet: "x----", voice: "x----", piano: "xxxxx" });
+  (mnx.global as { measures: Json[] }).measures[3]!.key = { fifths: 1 };
+
+  expect(
+    readerScore(showParts(mnx, ["clarinet", "voice"])).multimeasureRests,
+  ).toEqual([
+    { start: "m1", duration: 2 },
+    { start: "m3", duration: 2 },
+  ]);
+});
