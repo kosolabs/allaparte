@@ -1,4 +1,4 @@
 [submodule "vendor/viritura"]
 	path = vendor/viritura
-	url = https://github.com/Viritura/Viritura.git
-	branch = main
+	url = https://github.com/kosolabs/viritura.git
+	branch = layout-spacing-settings
