@@ -90,6 +90,26 @@ test("the shown parts keep the file's order and braces, in written pitch, each p
   expect(showParts(mnx, ["voice"]).scores).toHaveLength(1);
 });
 
+test("one part is headed with the file's name for its score", () => {
+  const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
+  (mnx.layouts as Json[]).push({ id: "part-voice", content: [staff("voice")] });
+  (mnx.scores as Json[]).push({ name: "Singer", layout: "part-voice" });
+
+  expect(readerScore(showParts(mnx, ["voice"])).name).toBe("Singer");
+});
+
+test("one part without a score of its own is headed with its menu name", () => {
+  const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
+  expect(readerScore(showParts(mnx, ["piano"])).name).toBe("Part 3");
+});
+
+test("several parts are a score, which has no header", () => {
+  const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
+  expect(readerScore(showParts(mnx, ["clarinet", "voice"]))).toMatchObject({
+    _x: { viritura: { pageSetupRole: "score" } },
+  });
+});
+
 test("a group of several parts keeps its label", () => {
   const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
   const section = {
