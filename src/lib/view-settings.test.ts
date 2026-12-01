@@ -17,9 +17,9 @@ beforeEach(() => {
 
 test("saved view settings come back", () => {
   saveStaffSize(9.5);
-  saveViewMode("scroll");
+  saveViewMode("halves");
   expect(loadStaffSize()).toBe(9.5);
-  expect(loadViewMode()).toBe("scroll");
+  expect(loadViewMode()).toBe("halves");
 });
 
 test("the defaults are used when nothing usable was saved", () => {

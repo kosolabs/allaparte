@@ -34,7 +34,7 @@
   placement="bottom-end"
   role="dialog"
   aria-label="View settings"
-  class="flex w-64 flex-col gap-4 rounded-md bg-m3-surface-container p-4 text-m3-on-surface shadow-md shadow-m3-shadow/20"
+  class="flex w-72 flex-col gap-4 rounded-md bg-m3-surface-container p-4 text-m3-on-surface shadow-md shadow-m3-shadow/20"
 >
   <label class="flex flex-col gap-2 text-sm">
     Staff size
@@ -49,6 +49,7 @@
   </label>
   <ToggleGroup bind:value={mode} aria-label="Layout">
     <ToggleButton value="pages">Pages</ToggleButton>
+    <ToggleButton value="halves">Half pages</ToggleButton>
     <ToggleButton value="scroll">Scroll</ToggleButton>
   </ToggleGroup>
 </Popover>

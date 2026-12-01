@@ -1,0 +1,22 @@
+import { expect, test } from "vitest";
+import { lastTurn, pagesShown } from "./page-turns.js";
+
+test("half pages turn the top and bottom halves in turn", () => {
+  const shown = [0, 1, 2, 3].map((turn) => pagesShown("halves", turn, 5));
+  expect(shown).toEqual([
+    [0, 1],
+    [2, 1],
+    [2, 3],
+    [4, 3],
+  ]);
+});
+
+test("the last turn brings the last page into view", () => {
+  expect(pagesShown("halves", lastTurn("halves", 5), 5)).toContain(4);
+  expect(pagesShown("pages", lastTurn("pages", 5), 5)).toEqual([4]);
+});
+
+test("a one-page piece shows only its page in half pages", () => {
+  expect(lastTurn("halves", 1)).toBe(0);
+  expect(pagesShown("halves", 0, 1)).toEqual([0]);
+});
