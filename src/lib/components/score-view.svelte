@@ -22,7 +22,7 @@
     type ViewMode,
   } from "#lib/view-settings.js";
   import PartsMenu from "./parts-menu.svelte";
-  import ScorePage from "./score-page.svelte";
+  import ScoreRegion from "./score-region.svelte";
   import ViewSettings from "./view-settings.svelte";
 
   interface Props {
@@ -35,6 +35,9 @@
 
   const FORWARD_KEYS = ["ArrowRight", "ArrowDown", "PageDown"];
   const BACK_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
+  // Scroll mode lays the piece out on one page too tall to fill, so the
+  // engine neither breaks it nor spreads systems apart.
+  const SCROLL_PAGE_HEIGHT = 1_000_000;
 
   let width = $state(0);
   let height = $state(0);
@@ -59,9 +62,39 @@
     left: 2 * staffSize,
   });
   const currentPage = $derived(Math.min(pageIndex, pages.length - 1));
-  const shown = $derived(
-    mode === "pages" ? pages.slice(currentPage, currentPage + 1) : pages,
+  const regions = $derived(
+    !engine || !layout
+      ? []
+      : mode === "pages"
+        ? [wholePage(currentPage)]
+        : scrollStrips(engine, layout),
   );
+
+  function wholePage(index: number) {
+    const { width, height } = pages[index];
+    return { page: index, region: { x: 0, y: 0, width, height } };
+  }
+
+  // Strips a screen tall, because Safari limits the size of one canvas.
+  function scrollStrips(engine: Engine, layout: DisplayList) {
+    const { width } = pages[0];
+    const systems = engine
+      .systems(layout)
+      .filter((system) => system.page === 0);
+    const bottoms = systems.map((system) => system.y + system.height);
+    // System heights stop at the staves, so leave room below the last one for
+    // what hangs beneath it, as much as the engine leaves between systems.
+    const gaps = systems.slice(1).map((system, i) => system.y - bottoms[i]);
+    const bottom = Math.ceil(
+      bottoms.at(-1)! + Math.max(margins.bottom, ...gaps),
+    );
+    const strips = [];
+    for (let y = 0; y < bottom; y += height) {
+      const region = { x: 0, y, width, height: Math.min(height, bottom - y) };
+      strips.push({ page: 0, region });
+    }
+    return strips;
+  }
 
   function setStaffSize(size: number) {
     staffSize = size;
@@ -118,7 +151,10 @@
     worker
       .layout(reader, {
         pageWidth: width,
-        pageSetup: { height, margins },
+        pageSetup: {
+          height: mode === "pages" ? height : SCROLL_PAGE_HEIGHT,
+          margins,
+        },
         spatium: staffSize,
       })
       .then(
@@ -139,17 +175,14 @@
 
 <div class="relative h-dvh">
   <main
-    class={[
-      "h-full",
-      mode === "pages" ? "overflow-hidden" : "space-y-2 overflow-y-auto",
-    ]}
+    class={["h-full", mode === "pages" ? "overflow-hidden" : "overflow-y-auto"]}
     bind:clientWidth={width}
     bind:clientHeight={height}
     {onpointerup}
   >
     {#if engine && layout}
-      {#each shown as page (page.index)}
-        <ScorePage {engine} {layout} {page} />
+      {#each regions as { page, region } (`${page}:${region.y}`)}
+        <ScoreRegion {engine} {layout} {page} {region} />
       {/each}
     {:else if !error}
       <CircularProgress class="m-auto" aria-label="Loading" />
