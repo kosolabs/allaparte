@@ -143,8 +143,13 @@ setlists alongside the ensemble's shared ones.
    creates the ensemble and prints its link. Share the link with the
    band.
 2. **Import pieces.** Drop MNX or MusicXML files (`.musicxml` or `.mxl`, full
-   scores rather than separate parts) onto the ensemble. The browser converts
-   MusicXML to MNX and shows the title and credits (editable, saved into the
+   scores rather than separate parts) onto the ensemble. For a chart from
+   MuseScore, run `pnpm export:musescore Song.mscz` and drop the `Song.mnx`
+   it writes. Until MuseScore's own MNX export is complete, the tool takes
+   the music from MuseScore's MusicXML export and the bar IDs from the
+   `.mscz`, which keeps them from one revision to the next once it has been
+   saved in MuseScore 4.6 or later. The browser converts MusicXML to MNX and
+   shows the title and credits (editable, saved into the
    MNX), the parts found, any converter warnings, and a preview. On
    confirmation it becomes a piece, and the original file is kept.
 3. **Build setlists.** Order pieces into shared setlists, with optional set
