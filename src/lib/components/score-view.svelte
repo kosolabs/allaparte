@@ -12,6 +12,8 @@
   import { toReaderPresentation } from "#lib/reader-presentation.js";
   import type { Json } from "#lib/json.js";
   import { latestOnly } from "#lib/latest-only.js";
+  import { Ink } from "#lib/ink.svelte.js";
+  import { inkPlacement } from "#lib/ink-placement.js";
   import type {
     DisplayList,
     Engine,
@@ -22,6 +24,8 @@
   import { resolve } from "$app/paths";
   import { ArrowLeft, SquarePen } from "@lucide/svelte";
   import { loadViewSettings, saveViewSettings } from "#lib/view-settings.js";
+  import InkLayer from "./ink-layer.svelte";
+  import InkTools from "./ink-tools.svelte";
   import PartsMenu from "./parts-menu.svelte";
   import ScoreRegion from "./score-region.svelte";
   import ViewSettings from "./view-settings.svelte";
@@ -49,8 +53,14 @@
   let engine = $state.raw<Engine>();
   let worker = $state.raw<LayoutWorker>();
   let layout = $state.raw<DisplayList>();
+  // The staff size the layout was made at, which lags the setting.
+  let spatium = $state(0);
   let error = $state<string>();
 
+  const ink = $derived(new Ink(pieceId));
+  const placement = $derived(
+    engine && layout ? inkPlacement(engine, layout, spatium) : undefined,
+  );
   const parts = $derived(partsOf(mnx));
   const reader = $derived(showParts(toReaderPresentation(mnx), shownParts));
   const mode = $derived(settings.mode);
@@ -131,6 +141,11 @@
   $effect(() => saveViewSettings(settings));
 
   $effect(() => {
+    void [layout, currentTurn];
+    ink.breakGroup();
+  });
+
+  $effect(() => {
     let current: LayoutWorker | undefined;
     let closed = false;
     scoreEngine().then(
@@ -153,9 +168,16 @@
     const current = worker;
     if (!current) return;
     return latestOnly(
-      async ({ mnx, options }: { mnx: Json; options: LayoutOptions }) => {
+      async ({
+        mnx,
+        options,
+      }: {
+        mnx: Json;
+        options: LayoutOptions & { spatium: number };
+      }) => {
         try {
           layout = await current.layout(mnx, options);
+          spatium = options.spatium;
           error = undefined;
         } catch (cause) {
           error = String(cause);
@@ -200,7 +222,11 @@
   >
     {#if engine && layout}
       {#each regions as { page, region } (`${page}:${region.y}`)}
-        <ScoreRegion {engine} {layout} {page} {region} />
+        <ScoreRegion {engine} {layout} {page} {region}>
+          {#if placement}
+            <InkLayer {ink} {placement} {page} {region} />
+          {/if}
+        </ScoreRegion>
       {/each}
     {:else if !error}
       <CircularProgress class="m-auto" aria-label="Loading" />
@@ -223,6 +249,7 @@
         {#if parts.length > 1}
           <PartsMenu {parts} bind:shown={shownParts} />
         {/if}
+        <InkTools {ink} />
         <ViewSettings bind:settings />
         <Button
           href={editorUrl(pieceId)}
