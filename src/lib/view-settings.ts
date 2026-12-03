@@ -5,8 +5,11 @@ export interface Range {
   default: number;
 }
 
-/** Space between staff lines, in screen pixels: the engine's `spatium`. */
-export const STAFF_SIZE: Range = { min: 4, max: 14, step: 0.5, default: 7 };
+/**
+ * Space between staff lines, in screen pixels: the engine's `spatium`. Shown
+ * as a percentage of the default, so it moves in steps of 5% of it.
+ */
+export const STAFF_SIZE: Range = { min: 4.2, max: 14, step: 0.35, default: 7 };
 /** A scale factor on the engine's default spacing. */
 export const SPACING: Range = { min: 0.5, max: 2, step: 0.05, default: 1 };
 
