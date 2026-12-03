@@ -2,6 +2,7 @@
   import type { Rect } from "#viritura/engine";
   import { BRUSHES, type Ink, type InkStroke } from "#lib/ink.svelte.js";
   import type { InkPlacement } from "#lib/ink-placement.js";
+  import { cancelStylusOn } from "#lib/stylus.js";
   import { getStroke } from "perfect-freehand";
 
   interface Props {
@@ -67,24 +68,9 @@
     if (event.pointerType === "pen") ink.up(event.timeStamp);
   }
 
-  // Safari scrolls and selects under the Apple Pencil unless its touches are
-  // cancelled; fingers still scroll.
-  function holdStill(element: Element) {
-    const cancel = (event: Event) => {
-      const touches = [...(event as TouchEvent).touches] as (Touch & {
-        touchType?: string;
-      })[];
-      if (touches.some((touch) => touch.touchType === "stylus")) {
-        event.preventDefault();
-      }
-    };
-    element.addEventListener("touchstart", cancel, { passive: false });
-    element.addEventListener("touchmove", cancel, { passive: false });
-    return () => {
-      element.removeEventListener("touchstart", cancel);
-      element.removeEventListener("touchmove", cancel);
-    };
-  }
+  // The score view cancels the Pencil's moves everywhere; on the score, its
+  // touches are cancelled from the start, so a tap selects nothing.
+  const holdStill = (element: Element) => cancelStylusOn(element, "touchstart");
 </script>
 
 <svg

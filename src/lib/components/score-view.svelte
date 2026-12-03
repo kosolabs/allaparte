@@ -20,6 +20,7 @@
   import { untrack } from "svelte";
   import { ArrowLeft, SquarePen } from "@lucide/svelte";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
+  import { cancelStylusOn } from "#lib/stylus.js";
   import InkLayer from "./ink-layer.svelte";
   import InkTools from "./ink-tools.svelte";
   import PartsMenu from "./parts-menu.svelte";
@@ -141,6 +142,10 @@
   $effect(() =>
     members.setPartsShown(member.id, pieceId, $state.snapshot(shownParts)),
   );
+
+  // Scribble takes the Pencil moving over controls, such as the sliders, for
+  // handwriting and draws its own ink.
+  $effect(() => cancelStylusOn(window, "touchmove"));
 
   $effect(() => {
     void [layout, currentTurn];
