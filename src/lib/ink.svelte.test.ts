@@ -70,6 +70,26 @@ test("the eraser marks the strokes it touches, removes them when it lifts, and u
   expect(ink.groups).toEqual(drawn.slice(0, 1));
 });
 
+test("redo brings back what undo took, until something new is drawn", () => {
+  const ink = new Ink("piece");
+  draw(ink, at(100, 50), at(120, 50), 0);
+  draw(ink, at(100, 90), at(120, 90), 1000);
+  const drawn = JSON.parse(JSON.stringify(ink.groups));
+
+  ink.undo();
+  ink.undo();
+  expect(ink.groups).toEqual([]);
+  ink.redo();
+  expect(ink.groups).toEqual(drawn.slice(0, 1));
+  ink.redo();
+  expect(ink.groups).toEqual(drawn);
+  expect(ink.canRedo).toBe(false);
+
+  ink.undo();
+  draw(ink, at(300, 50), at(320, 50), 5000);
+  expect(ink.canRedo).toBe(false);
+});
+
 test("ink is kept on the device for each piece", () => {
   draw(new Ink("piece"), at(100, 50), at(120, 50), 0);
   expect(new Ink("piece").groups).toHaveLength(1);
