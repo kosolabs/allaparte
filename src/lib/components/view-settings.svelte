@@ -1,23 +1,35 @@
 <script lang="ts">
-  import { STAFF_SIZE, type ViewMode } from "#lib/view-settings.js";
-  import { Button, Popover, Slider, ToggleButton, ToggleGroup } from "kosui";
+  import {
+    SPACING,
+    STAFF_SIZE,
+    type Range,
+    type ViewSettings,
+  } from "#lib/view-settings.js";
+  import {
+    Button,
+    Popover,
+    Slider,
+    Switch,
+    ToggleButton,
+    ToggleGroup,
+  } from "kosui";
   import { SlidersHorizontal } from "@lucide/svelte";
 
   interface Props {
-    staffSize: number;
-    mode: ViewMode;
+    settings: ViewSettings;
   }
 
-  let { staffSize = $bindable(), mode = $bindable() }: Props = $props();
+  let { settings = $bindable() }: Props = $props();
 
   let open = $state(false);
   let anchorEl = $state<HTMLElement>();
-  // Each change lays out the whole score again, so the score follows the
-  // slider only when it is released.
-  let draft = $derived(staffSize);
 
-  const percent = (size: number) =>
-    `${Math.round((size / STAFF_SIZE.default) * 100)}%`;
+  const sliderProps = ({ min, max, step, default: base }: Range) => ({
+    min,
+    max,
+    step,
+    format: (value: number) => `${Math.round((value / base) * 100)}%`,
+  });
 </script>
 
 <Button
@@ -38,18 +50,25 @@
 >
   <label class="flex flex-col gap-2 text-sm">
     Staff size
-    <Slider
-      bind:value={draft}
-      min={STAFF_SIZE.min}
-      max={STAFF_SIZE.max}
-      step={STAFF_SIZE.step}
-      format={percent}
-      onchange={() => (staffSize = draft)}
-    />
+    <Slider bind:value={settings.staffSize} {...sliderProps(STAFF_SIZE)} />
   </label>
-  <ToggleGroup bind:value={mode} aria-label="Layout">
+  <label class="flex flex-col gap-2 text-sm">
+    Note spacing
+    <Slider bind:value={settings.noteSpacing} {...sliderProps(SPACING)} />
+  </label>
+  <label class="flex flex-col gap-2 text-sm">
+    Staff spacing
+    <Slider bind:value={settings.staffSpacing} {...sliderProps(SPACING)} />
+  </label>
+  <ToggleGroup bind:value={settings.mode} aria-label="Layout">
     <ToggleButton value="pages">Pages</ToggleButton>
     <ToggleButton value="halves">Half pages</ToggleButton>
     <ToggleButton value="scroll">Scroll</ToggleButton>
   </ToggleGroup>
+  {#if settings.mode !== "scroll"}
+    <label class="flex items-center justify-between gap-2 text-sm">
+      Fill each page
+      <Switch bind:checked={settings.fillPages} />
+    </label>
+  {/if}
 </Popover>

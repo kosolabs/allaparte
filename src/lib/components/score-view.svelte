@@ -11,17 +11,17 @@
   import { lastTurn, pagesShown } from "#lib/page-turns.js";
   import { toReaderPresentation } from "#lib/reader-presentation.js";
   import type { Json } from "#lib/json.js";
-  import type { DisplayList, Engine, LayoutWorker } from "#viritura/engine";
+  import { latestOnly } from "#lib/latest-only.js";
+  import type {
+    DisplayList,
+    Engine,
+    LayoutOptions,
+    LayoutWorker,
+  } from "#viritura/engine";
   import { Alert, Button, CircularProgress } from "kosui";
   import { resolve } from "$app/paths";
   import { ArrowLeft, SquarePen } from "@lucide/svelte";
-  import {
-    loadStaffSize,
-    loadViewMode,
-    saveStaffSize,
-    saveViewMode,
-    type ViewMode,
-  } from "#lib/view-settings.js";
+  import { loadViewSettings, saveViewSettings } from "#lib/view-settings.js";
   import PartsMenu from "./parts-menu.svelte";
   import ScoreRegion from "./score-region.svelte";
   import ViewSettings from "./view-settings.svelte";
@@ -42,11 +42,10 @@
 
   let width = $state(0);
   let height = $state(0);
-  let mode = $state(loadViewMode());
+  let settings = $state(loadViewSettings());
   let turned = $state(0);
   let barShown = $state(true);
   let shownParts = $state<PartsShown>(FULL_SCORE);
-  let staffSize = $state(loadStaffSize());
   let engine = $state.raw<Engine>();
   let worker = $state.raw<LayoutWorker>();
   let layout = $state.raw<DisplayList>();
@@ -54,13 +53,14 @@
 
   const parts = $derived(partsOf(mnx));
   const reader = $derived(showParts(toReaderPresentation(mnx), shownParts));
+  const mode = $derived(settings.mode);
   const pages = $derived(engine && layout ? engine.measure(layout).pages : []);
   // Staff spaces: the engine puts the page number inside the top margin.
   const margins = $derived({
-    top: 4 * staffSize,
-    right: 2 * staffSize,
-    bottom: 2 * staffSize,
-    left: 2 * staffSize,
+    top: 4 * settings.staffSize,
+    right: 2 * settings.staffSize,
+    bottom: 2 * settings.staffSize,
+    left: 2 * settings.staffSize,
   });
   const currentTurn = $derived(Math.min(turned, lastTurn(mode, pages.length)));
   const regions = $derived(
@@ -97,16 +97,6 @@
     return strips;
   }
 
-  function setStaffSize(size: number) {
-    staffSize = size;
-    saveStaffSize(size);
-  }
-
-  function setMode(value: ViewMode) {
-    mode = value;
-    saveViewMode(value);
-  }
-
   function turn(by: number) {
     turned = Math.max(
       0,
@@ -138,6 +128,8 @@
     else if (mode !== "scroll") turn(third === 0 ? -1 : 1);
   }
 
+  $effect(() => saveViewSettings(settings));
+
   $effect(() => {
     let current: LayoutWorker | undefined;
     let closed = false;
@@ -155,29 +147,41 @@
     };
   });
 
+  // A slider fires faster than the engine lays out, so layouts that would
+  // only be replaced are skipped.
+  const requestLayout = $derived.by(() => {
+    const current = worker;
+    if (!current) return;
+    return latestOnly(
+      async ({ mnx, options }: { mnx: Json; options: LayoutOptions }) => {
+        try {
+          layout = await current.layout(mnx, options);
+          error = undefined;
+        } catch (cause) {
+          error = String(cause);
+        }
+      },
+    );
+  });
+
   $effect(() => {
-    if (!worker || !width || !height) return;
-    let stale = false;
-    worker
-      .layout(reader, {
+    if (!requestLayout || !width || !height) return;
+    requestLayout({
+      mnx: reader,
+      options: {
         pageWidth: width,
         pageSetup: {
           height: pageHeight(),
           margins,
+          verticalJustify: settings.fillPages,
         },
-        spatium: staffSize,
-      })
-      .then(
-        (result) => {
-          if (stale) return;
-          layout = result;
-          error = undefined;
+        spacing: {
+          notes: settings.noteSpacing,
+          staves: settings.staffSpacing,
         },
-        (cause) => {
-          if (!stale) error = String(cause);
-        },
-      );
-    return () => (stale = true);
+        spatium: settings.staffSize,
+      },
+    });
   });
 </script>
 
@@ -219,10 +223,7 @@
         {#if parts.length > 1}
           <PartsMenu {parts} bind:shown={shownParts} />
         {/if}
-        <ViewSettings
-          bind:staffSize={() => staffSize, setStaffSize}
-          bind:mode={() => mode, setMode}
-        />
+        <ViewSettings bind:settings />
         <Button
           href={editorUrl(pieceId)}
           target="_blank"
