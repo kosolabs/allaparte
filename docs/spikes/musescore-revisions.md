@@ -97,10 +97,42 @@ imported, the same IDs identify the same bars and notes, so:
 If MuseScore's MNX export becomes complete, the MusicXML file stops being
 needed.
 
+## More charts
+
+On 2026-12-03, the charts in the band's Scores folder were exported from
+MuseScore 4.7.7's command line (`mscore -o piece.mnx piece.mscz`, and the
+same for `.mxl`) and the two exports compared as above, together with Mil
+Pasos, using the converter at Viritura d95e6961.
+
+- **Bars and parts line up in all 17 charts** that exported, 1,333 bars in
+  all: the same number of bars and parts, in the same order.
+- **Notes line up in every part-bar but one chart's measure repeats.** That's
+  9,100 part-bars and 32,000 notes, including 250 grace notes, 1,300 notes in
+  tuplets and 2,000 part-bars with more than one voice. In Take Five,
+  MuseScore's MNX leaves bars with measure-repeat signs empty, where the
+  converter writes out the repeated notes.
+- **Voices don't correspond one to one.** Within a part-bar the notes match
+  in order across all voices together, but not voice by voice, so note IDs
+  would be copied over a part-bar at a time.
+- **MuseScore's MNX export crashes on two charts** (Humillación and
+  Catamarca), though their MusicXML exports work. A third, Layla Unplugged,
+  fails both exports.
+
+**The IDs are only stable in files saved with a recent MuseScore.** MuseScore
+4.6 and later save each bar's ID in the `.mscz`, as an `<eid>` on each
+`<Measure>`, and the MNX export uses them. Files last saved by older versions
+(3.x, and 4.0 to 4.4 here) don't have them, so every export makes new ones:
+exported twice, Take Five kept 0 of its 35 bar IDs. Saved once in 4.7.7, it
+kept all of them, and the `.mscz` and the MNX export had the same 35. Mil
+Pasos only showed stable IDs because it had been saved in 4.7.
+
+Reading the IDs from the `.mscz` also gets around the MNX export's crashes.
+Resaved in 4.7.7, Humillación and Catamarca have an ID for every bar, and the
+same number of bars as their MusicXML.
+
 ## Not yet tested
 
 - **MuseScore's IDs in Viritura's editor.** They are base64-like strings, not
-  the UUID v7 IDs Viritura generates. The engine renders them; the editor's
-  editing paths are untested with them.
-- **More than one chart.** Note-for-note alignment held for this chart; other
-  charts (tuplets, grace notes, multiple voices) may not line up as cleanly.
+  the UUID v7 IDs Viritura generates. The engine renders them, and Viritura
+  doesn't check an ID's format anywhere, but the editor's editing paths are
+  untested with them.
