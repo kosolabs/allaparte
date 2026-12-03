@@ -5,6 +5,7 @@ import type { Json } from "./json.js";
 
 // Viritura's editor reads the score from this key.
 const SCORE_ROOT = "score";
+const REMOVED_BARS = "removedBars";
 
 export function readScore(doc: Y.Doc): Json | undefined {
   return doc.getMap(SCORE_ROOT).size > 0
@@ -14,4 +15,14 @@ export function readScore(doc: Y.Doc): Json | undefined {
 
 export function writeScore(doc: Y.Doc, mnx: Json) {
   syncJsonToYDoc(mnx, doc, SCORE_ROOT);
+}
+
+/** Bars that revisions removed, and the bars their ink moved to. */
+export function readRemovedBars(doc: Y.Doc): Map<string, string> {
+  return new Map(doc.getMap<string>(REMOVED_BARS).entries());
+}
+
+export function addRemovedBars(doc: Y.Doc, removed: Map<string, string>) {
+  const map = doc.getMap<string>(REMOVED_BARS);
+  for (const [bar, inkMovesTo] of removed) map.set(bar, inkMovesTo);
 }

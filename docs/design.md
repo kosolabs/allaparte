@@ -165,9 +165,11 @@ setlists alongside the ensemble's shared ones.
 7. **Fix things.** Quick fixes in Allaparte's edit mode (later); bigger
    changes in the self-hosted Viritura editor, on the same live document.
 
-Bar IDs are created once, at import, and everything after that relies on
-them. A chart revised in MuseScore after import can, for now, only replace
-the piece, which discards edits made in Allaparte.
+Bar and part IDs are what annotations and each musician's choice of parts
+rely on. A chart revised in MuseScore updates its piece: export it again and
+choose Update on the piece. Bars keep their IDs, parts keep theirs by name,
+and a file that shares no bars with the piece is refused. The update
+replaces the score, so for now it discards edits made in Allaparte.
 
 ## Musician view settings
 
@@ -218,6 +220,8 @@ point is stored as bar ID, part, beat within the bar, and vertical offset in
 staff spaces, and the strokes are stored relative to it in staff spaces. Ink
 then scales with the musician's staff size without stretching, and moves
 with its beat when bars change width. A group hides when its part is hidden.
+When a revision removes a group's bar, the group moves to the closest bar
+before it that the revision keeps.
 
 Shared layers (section bowings, the conductor's cuts) and typed marks come
 later.

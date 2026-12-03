@@ -1,4 +1,5 @@
 import type { DisplayList, Engine, MeasureGeometry } from "#viritura/engine";
+import { barNow } from "./revision.js";
 
 /** Where a group of ink strokes is pinned to the music. */
 export interface InkAnchor {
@@ -31,8 +32,10 @@ export function inkPlacement(
   engine: Engine,
   layout: DisplayList,
   spatium: number,
+  removedBars: ReadonlyMap<string, string>,
 ): InkPlacement {
   const measures = engine.measures(layout);
+  const bars = new Set(measures.map((m) => m.measureId));
   const staves = Map.groupBy(measures, staffKey);
   for (const list of staves.values()) {
     list.sort((a, b) => a.staffIndex - b.staffIndex);
@@ -71,7 +74,12 @@ export function inkPlacement(
     },
 
     origin(anchor) {
-      const staff = staves.get(staffKey(anchor))?.[anchor.staff];
+      const measureId = barNow(anchor.measureId, removedBars, (id) =>
+        bars.has(id),
+      );
+      const staff = staves.get(staffKey({ ...anchor, measureId }))?.[
+        anchor.staff
+      ];
       if (!staff) return;
       const at = engine.positionToCanvas(layout, {
         measureIndex: staff.index,

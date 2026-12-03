@@ -28,10 +28,12 @@
 
   interface Props {
     mnx: Json;
+    /** Bars that revisions removed, and the bars their ink moved to. */
+    removedBars: ReadonlyMap<string, string>;
     pieceId: string;
   }
 
-  const { mnx, pieceId }: Props = $props();
+  const { mnx, removedBars, pieceId }: Props = $props();
   const { id: ensembleId, library, member } = getEnsembleSession();
   const { members } = library;
 
@@ -59,7 +61,9 @@
 
   const ink = $derived(new Ink(pieceId));
   const placement = $derived(
-    engine && layout ? inkPlacement(engine, layout, spatium) : undefined,
+    engine && layout
+      ? inkPlacement(engine, layout, spatium, removedBars)
+      : undefined,
   );
   const parts = $derived(partsOf(mnx));
   const reader = $derived(showParts(toReaderPresentation(mnx), shownParts));
