@@ -23,6 +23,8 @@ export interface ViewSettings {
   staffSpacing: number;
   /** Spread systems apart so the music reaches the bottom of each page. */
   fillPages: boolean;
+  /** Keep the browser from zooming, which a resting palm can set off. */
+  zoomLocked: boolean;
 }
 
 /** View settings from storage, with defaults for anything missing or invalid. */
@@ -38,5 +40,6 @@ export function readViewSettings(saved: unknown): ViewSettings {
     noteSpacing: number(fields.noteSpacing, SPACING),
     staffSpacing: number(fields.staffSpacing, SPACING),
     fillPages: fields.fillPages !== false,
+    zoomLocked: fields.zoomLocked === true,
   };
 }
