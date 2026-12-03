@@ -5,8 +5,9 @@
   import { importScore } from "#lib/import-score.js";
   import type { MnxDiagnostic } from "#viritura/musicxml";
   import type { Piece } from "#lib/library.js";
+  import type { Revision } from "#lib/revision.js";
   import { Alert, Button, getDialogs } from "kosui";
-  import { Trash2, Upload } from "@lucide/svelte";
+  import { FileUp, Trash2, Upload } from "@lucide/svelte";
   import { untrack } from "svelte";
 
   interface Report {
@@ -22,6 +23,8 @@
   const dialogs = getDialogs();
 
   let input: HTMLInputElement;
+  let updateInput: HTMLInputElement;
+  let updating: Piece | undefined;
   let importing = $state(false);
   let reports = $state.raw<Report[]>([]);
 
@@ -51,6 +54,49 @@
       acceptText: "Delete",
     });
     if (confirmed) library.remove(piece.id);
+  }
+
+  function chooseUpdate(piece: Piece) {
+    updating = piece;
+    updateInput.click();
+  }
+
+  async function update() {
+    const file = updateInput.files?.[0];
+    updateInput.value = "";
+    if (!file || !updating) return;
+    const piece = updating;
+    importing = true;
+    reports = [];
+    try {
+      const { mnx, diagnostics } = await importScore(file);
+      await library.update(piece.id, mnx, (revision) =>
+        dialogs.confirm({
+          icon: FileUp,
+          title: `Update ${piece.title}?`,
+          message: describe(revision),
+          acceptText: "Update",
+        }),
+      );
+      reports = [{ file: file.name, diagnostics }];
+    } catch (cause) {
+      console.error(`Updating ${piece.title} failed`, cause);
+      reports = [{ file: file.name, error: String(cause), diagnostics: [] }];
+    }
+    importing = false;
+  }
+
+  function describe({ added, removedBars }: Revision) {
+    const bars = (count: number) => `${count} bar${count === 1 ? "" : "s"}`;
+    const changes = [
+      added && `${bars(added)} added`,
+      removedBars.size && `${bars(removedBars.size)} removed`,
+    ].filter(Boolean);
+    if (changes.length === 0) return "No bars are added or removed.";
+    const moves = removedBars.size
+      ? " Ink on a removed bar moves to the bar before it."
+      : "";
+    return `${changes.join(", ")}.${moves}`;
   }
 
   function chooseFiles() {
@@ -93,6 +139,13 @@
       multiple
       onchange={chooseFiles}
     />
+    <input
+      bind:this={updateInput}
+      class="hidden"
+      type="file"
+      accept=".mxl,.musicxml,.xml,.mnx,.json"
+      onchange={update}
+    />
   </header>
 
   <p class="flex items-center gap-2 text-sm">
@@ -134,6 +187,13 @@
             <span class="text-sm opacity-70">{piece.composer}</span>
           {/if}
         </a>
+        <Button
+          icon={FileUp}
+          variant="plain"
+          disabled={importing}
+          aria-label="Update {piece.title}"
+          onclick={() => chooseUpdate(piece)}
+        />
         <Button
           icon={Trash2}
           variant="plain"
