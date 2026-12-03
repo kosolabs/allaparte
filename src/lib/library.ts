@@ -52,6 +52,11 @@ export class Library {
     });
   }
 
+  /** Takes a piece out of the library. Its score document stays stored. */
+  remove(id: string) {
+    this.#pieces.delete(id);
+  }
+
   close() {
     return this.#room.close();
   }
