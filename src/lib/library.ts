@@ -1,6 +1,7 @@
 import { generateRoomId } from "#viritura/crdt/roomId.ts";
 import { docSubscriber } from "./doc-subscriber.js";
 import type { Json } from "./json.js";
+import { Members } from "./members.js";
 import { readMetadata, type Metadata } from "./metadata.js";
 import { Room } from "./room.js";
 import { writeScore } from "./score.js";
@@ -11,6 +12,7 @@ export interface Piece extends Metadata {
 }
 
 export class Library {
+  readonly members: Members;
   readonly #ensembleId: string;
   readonly #room: Room;
   readonly #subscribe: () => void;
@@ -19,6 +21,7 @@ export class Library {
     this.#ensembleId = ensembleId;
     this.#room = new Room(ensembleId);
     this.#subscribe = docSubscriber(this.#room.doc);
+    this.members = new Members(this.#room.doc);
   }
 
   get ready() {

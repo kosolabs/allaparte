@@ -112,8 +112,12 @@ that, the piece lives in Allaparte and Viritura.
 
 In the first version, an ensemble is a library of music and setlists with
 one generated link. Everyone with the link can do everything; there are no
-accounts or roles. Each device asks for a name, so personal settings have an
-owner.
+accounts or roles. Each device asks who is using it: the musician picks
+themselves from the ensemble's members or adds themselves. A member has an
+ID that doesn't change with their name, so personal settings and annotations
+have an owner, and a later login can attach an account to an existing
+member. Everyone with the link is trusted, so nothing stops anyone from
+choosing to be someone else.
 
 Until there are logins, only the operator can create ensembles, using an
 operator script. Losing the link means losing access to the ensemble, though
@@ -145,7 +149,7 @@ setlists alongside the ensemble's shared ones.
    confirmation it becomes a piece, and the original file is kept.
 3. **Build setlists.** Order pieces into shared setlists, with optional set
    breaks and short notes.
-4. **Musicians join.** They open the link, enter a name, and choose what to
+4. **Musicians join.** They open the link, pick or add themselves, and choose what to
    see in each piece. A choice carries over to other pieces by part name, so
    "Trumpet 1" finds "Trumpet in B♭ 1" or "Tpt. 1"; they adjust it where it
    doesn't.
@@ -162,8 +166,9 @@ the piece, which discards edits made in Allaparte.
 
 ## Musician view settings
 
-A musician's settings are stored in the ensemble under their name, so they
-follow the name to any device.
+A musician's settings are stored in the ensemble's library document under
+their member ID, so they follow the musician to any device. Parts shown are
+chosen per piece; the other settings apply to every piece.
 
 **First version**
 
@@ -388,8 +393,6 @@ MuseScore.
   back, undoing the restore. Applying the old version as new edits avoids
   that, but devices that were offline still merge their concurrent edits on
   top, which can partly bring back reverted content.
-- **Settings scope.** Part choice is per piece; which other settings are per
-  piece and which are global?
 
 ### To verify
 

@@ -2,12 +2,7 @@
   import { editorUrl } from "#lib/editor.js";
   import { scoreEngine } from "#lib/engine.js";
   import { readMetadata } from "#lib/metadata.js";
-  import {
-    FULL_SCORE,
-    partsOf,
-    showParts,
-    type PartsShown,
-  } from "#lib/parts-shown.js";
+  import { partsOf, showParts, type PartsShown } from "#lib/parts-shown.js";
   import { lastTurn, pagesShown } from "#lib/page-turns.js";
   import { toReaderPresentation } from "#lib/reader-presentation.js";
   import type { Json } from "#lib/json.js";
@@ -22,8 +17,9 @@
   } from "#viritura/engine";
   import { Alert, Button, CircularProgress } from "kosui";
   import { resolve } from "$app/paths";
+  import { untrack } from "svelte";
   import { ArrowLeft, SquarePen } from "@lucide/svelte";
-  import { loadViewSettings, saveViewSettings } from "#lib/view-settings.js";
+  import { getEnsembleSession } from "#lib/ensemble-session.js";
   import InkLayer from "./ink-layer.svelte";
   import InkTools from "./ink-tools.svelte";
   import PartsMenu from "./parts-menu.svelte";
@@ -32,11 +28,12 @@
 
   interface Props {
     mnx: Json;
-    ensembleId: string;
     pieceId: string;
   }
 
-  const { mnx, ensembleId, pieceId }: Props = $props();
+  const { mnx, pieceId }: Props = $props();
+  const { id: ensembleId, library, member } = getEnsembleSession();
+  const { members } = library;
 
   const FORWARD_KEYS = ["ArrowRight", "ArrowDown", "PageDown"];
   const BACK_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
@@ -46,10 +43,12 @@
 
   let width = $state(0);
   let height = $state(0);
-  let settings = $state(loadViewSettings());
+  let settings = $state(members.viewSettings(member.id));
   let turned = $state(0);
   let barShown = $state(true);
-  let shownParts = $state<PartsShown>(FULL_SCORE);
+  let shownParts = $state<PartsShown>(
+    untrack(() => members.partsShown(member.id, pieceId)),
+  );
   let engine = $state.raw<Engine>();
   let worker = $state.raw<LayoutWorker>();
   let layout = $state.raw<DisplayList>();
@@ -138,7 +137,10 @@
     else if (mode !== "scroll") turn(third === 0 ? -1 : 1);
   }
 
-  $effect(() => saveViewSettings(settings));
+  $effect(() => members.setViewSettings(member.id, $state.snapshot(settings)));
+  $effect(() =>
+    members.setPartsShown(member.id, pieceId, $state.snapshot(shownParts)),
+  );
 
   $effect(() => {
     void [layout, currentTurn];

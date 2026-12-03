@@ -1,12 +1,12 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { fetchEnsembleName } from "#lib/ensemble.js";
+  import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { importScore } from "#lib/import-score.js";
-  import { Library } from "#lib/library.js";
   import type { MnxDiagnostic } from "#viritura/musicxml";
   import { Alert, Button } from "kosui";
   import { Upload } from "@lucide/svelte";
-  import { onDestroy, untrack } from "svelte";
+  import { untrack } from "svelte";
 
   interface Report {
     file: string;
@@ -14,10 +14,8 @@
     diagnostics: readonly MnxDiagnostic[];
   }
 
-  const { id }: { id: string } = $props();
-
-  const library = untrack(() => new Library(id));
-  onDestroy(() => library.close());
+  const session = getEnsembleSession();
+  const { id, library } = session;
 
   const name = untrack(() => fetchEnsembleName(id));
 
@@ -85,6 +83,13 @@
     />
   </header>
 
+  <p class="flex items-center gap-2 text-sm">
+    Playing as {session.member.name}
+    <Button variant="text" onclick={() => session.switchMember()}>
+      Not you?
+    </Button>
+  </p>
+
   {#each reports.filter((r) => r.error || r.diagnostics.length) as report (report.file)}
     <Alert color={report.error ? "error" : "secondary"}>
       <details>
@@ -102,26 +107,24 @@
     </Alert>
   {/each}
 
-  {#await library.ready then}
-    <ul class="flex flex-col gap-2">
-      {#each library.pieces as piece (piece.id)}
-        <li>
-          <a
-            class="block rounded-lg border p-3"
-            href={resolve("/e/[ensemble]/[piece]", {
-              ensemble: id,
-              piece: piece.id,
-            })}
-          >
-            {piece.title}
-            {#if piece.composer}
-              <span class="text-sm opacity-70">{piece.composer}</span>
-            {/if}
-          </a>
-        </li>
-      {:else}
-        <li>Import a MusicXML or MNX file to begin.</li>
-      {/each}
-    </ul>
-  {/await}
+  <ul class="flex flex-col gap-2">
+    {#each library.pieces as piece (piece.id)}
+      <li>
+        <a
+          class="block rounded-lg border p-3"
+          href={resolve("/e/[ensemble]/[piece]", {
+            ensemble: id,
+            piece: piece.id,
+          })}
+        >
+          {piece.title}
+          {#if piece.composer}
+            <span class="text-sm opacity-70">{piece.composer}</span>
+          {/if}
+        </a>
+      </li>
+    {:else}
+      <li>Import a MusicXML or MNX file to begin.</li>
+    {/each}
+  </ul>
 </main>

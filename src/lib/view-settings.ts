@@ -22,35 +22,18 @@ export interface ViewSettings {
   fillPages: boolean;
 }
 
-const KEYS: Record<keyof ViewSettings, string> = {
-  mode: "allaparte.viewMode",
-  staffSize: "allaparte.staffSize",
-  noteSpacing: "allaparte.noteSpacing",
-  staffSpacing: "allaparte.staffSpacing",
-  fillPages: "allaparte.fillPages",
-};
-
-export function loadViewSettings(): ViewSettings {
+/** View settings from storage, with defaults for anything missing or invalid. */
+export function readViewSettings(saved: unknown): ViewSettings {
+  const fields = (saved ?? {}) as Partial<Record<keyof ViewSettings, unknown>>;
+  const number = (value: unknown, range: Range) =>
+    typeof value === "number" && value >= range.min && value <= range.max
+      ? value
+      : range.default;
   return {
-    mode: VIEW_MODES.find((mode) => mode === saved("mode")) ?? "pages",
-    staffSize: savedNumber("staffSize", STAFF_SIZE),
-    noteSpacing: savedNumber("noteSpacing", SPACING),
-    staffSpacing: savedNumber("staffSpacing", SPACING),
-    fillPages: saved("fillPages") !== "false",
+    mode: VIEW_MODES.find((mode) => mode === fields.mode) ?? "pages",
+    staffSize: number(fields.staffSize, STAFF_SIZE),
+    noteSpacing: number(fields.noteSpacing, SPACING),
+    staffSpacing: number(fields.staffSpacing, SPACING),
+    fillPages: fields.fillPages !== false,
   };
-}
-
-function savedNumber(name: keyof ViewSettings, range: Range): number {
-  const value = Number(saved(name));
-  return value >= range.min && value <= range.max ? value : range.default;
-}
-
-function saved(name: keyof ViewSettings) {
-  return localStorage.getItem(KEYS[name]);
-}
-
-export function saveViewSettings(settings: ViewSettings) {
-  for (const name of Object.keys(KEYS) as (keyof ViewSettings)[]) {
-    localStorage.setItem(KEYS[name], String(settings[name]));
-  }
 }
