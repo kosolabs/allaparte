@@ -1,7 +1,14 @@
 <script lang="ts">
   import type { Ink } from "#lib/ink.svelte.js";
   import { Button, ToggleButton, ToggleGroup } from "kosui";
-  import { Eraser, Paintbrush, Pencil, PenLine, Undo2 } from "@lucide/svelte";
+  import {
+    Eraser,
+    Paintbrush,
+    Pencil,
+    PenLine,
+    Redo2,
+    Undo2,
+  } from "@lucide/svelte";
 
   interface Props {
     ink: Ink;
@@ -30,4 +37,11 @@
   variant="plain"
   disabled={!ink.canUndo}
   onclick={() => ink.undo()}
+/>
+<Button
+  icon={Redo2}
+  aria-label="Redo"
+  variant="plain"
+  disabled={!ink.canRedo}
+  onclick={() => ink.redo()}
 />

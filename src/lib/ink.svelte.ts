@@ -40,7 +40,10 @@ type Gesture =
 export class Ink {
   groups = $state<InkGroup[]>([]);
   tool = $state<InkTool>("red");
-  #history = $state.raw<InkGroup[][]>([]);
+  /** Earlier states to undo to, oldest first. */
+  #past = $state.raw<InkGroup[][]>([]);
+  /** Undone states to redo, newest last. */
+  #future = $state.raw<InkGroup[][]>([]);
   /** Strokes the eraser has touched, removed when it lifts. */
   #erasing = new SvelteSet<InkStroke>();
   #gesture: Gesture | undefined;
@@ -53,7 +56,11 @@ export class Ink {
   }
 
   get canUndo() {
-    return this.#history.length > 0;
+    return this.#past.length > 0;
+  }
+
+  get canRedo() {
+    return this.#future.length > 0;
   }
 
   isErasing(stroke: InkStroke) {
@@ -117,10 +124,23 @@ export class Ink {
   }
 
   undo() {
-    const previous = this.#history.at(-1);
+    const previous = this.#past.at(-1);
     if (!previous) return;
-    this.#history = this.#history.slice(0, -1);
-    this.groups = previous;
+    this.#past = this.#past.slice(0, -1);
+    this.#future = [...this.#future, $state.snapshot(this.groups)];
+    this.#restore(previous);
+  }
+
+  redo() {
+    const next = this.#future.at(-1);
+    if (!next) return;
+    this.#future = this.#future.slice(0, -1);
+    this.#past = [...this.#past, $state.snapshot(this.groups)];
+    this.#restore(next);
+  }
+
+  #restore(groups: InkGroup[]) {
+    this.groups = groups;
     this.#lastStroke = undefined;
     this.#save();
   }
@@ -163,7 +183,8 @@ export class Ink {
   }
 
   #remember() {
-    this.#history = [...this.#history, $state.snapshot(this.groups)];
+    this.#past = [...this.#past, $state.snapshot(this.groups)];
+    this.#future = [];
   }
 
   #save() {
