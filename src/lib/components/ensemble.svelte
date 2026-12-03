@@ -4,8 +4,9 @@
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { importScore } from "#lib/import-score.js";
   import type { MnxDiagnostic } from "#viritura/musicxml";
-  import { Alert, Button } from "kosui";
-  import { Upload } from "@lucide/svelte";
+  import type { Piece } from "#lib/library.js";
+  import { Alert, Button, getDialogs } from "kosui";
+  import { Trash2, Upload } from "@lucide/svelte";
   import { untrack } from "svelte";
 
   interface Report {
@@ -18,6 +19,7 @@
   const { id, library } = session;
 
   const name = untrack(() => fetchEnsembleName(id));
+  const dialogs = getDialogs();
 
   let input: HTMLInputElement;
   let importing = $state(false);
@@ -39,6 +41,16 @@
       console.error(`Importing ${file.name} failed`, cause);
       return { file: file.name, error: String(cause), diagnostics: [] };
     }
+  }
+
+  async function remove(piece: Piece) {
+    const confirmed = await dialogs.confirm({
+      icon: Trash2,
+      title: `Delete ${piece.title}?`,
+      message: "It's removed from the library for everyone in the ensemble.",
+      acceptText: "Delete",
+    });
+    if (confirmed) library.remove(piece.id);
   }
 
   function chooseFiles() {
@@ -109,9 +121,9 @@
 
   <ul class="flex flex-col gap-2">
     {#each library.pieces as piece (piece.id)}
-      <li>
+      <li class="flex items-center gap-2 rounded-lg border">
         <a
-          class="block rounded-lg border p-3"
+          class="block grow p-3"
           href={resolve("/e/[ensemble]/[piece]", {
             ensemble: id,
             piece: piece.id,
@@ -122,6 +134,12 @@
             <span class="text-sm opacity-70">{piece.composer}</span>
           {/if}
         </a>
+        <Button
+          icon={Trash2}
+          variant="plain"
+          aria-label="Delete {piece.title}"
+          onclick={() => remove(piece)}
+        />
       </li>
     {:else}
       <li>Import a MusicXML or MNX file to begin.</li>
