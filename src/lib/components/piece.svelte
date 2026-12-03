@@ -6,7 +6,7 @@
   import { onDestroy, untrack } from "svelte";
   import ScoreView from "./score-view.svelte";
 
-  const { ensembleId, id }: { ensembleId: string; id: string } = $props();
+  const { id }: { id: string } = $props();
 
   const room = untrack(() => new Room(id));
   onDestroy(() => room.close());
@@ -22,7 +22,7 @@
   <CircularProgress class="m-auto" aria-label="Loading" />
 {:then}
   {#if mnx}
-    <ScoreView {mnx} {ensembleId} pieceId={id} />
+    <ScoreView {mnx} pieceId={id} />
   {:else}
     <Alert color="error">This piece couldn't be loaded.</Alert>
   {/if}

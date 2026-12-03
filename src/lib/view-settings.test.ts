@@ -1,18 +1,5 @@
-import { beforeEach, expect, test, vi } from "vitest";
-import {
-  loadViewSettings,
-  saveViewSettings,
-  SPACING,
-  STAFF_SIZE,
-} from "./view-settings.js";
-
-beforeEach(() => {
-  const items = new Map<string, string>();
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => items.set(key, value),
-  });
-});
+import { expect, test } from "vitest";
+import { readViewSettings, SPACING, STAFF_SIZE } from "./view-settings.js";
 
 test("saved view settings come back", () => {
   const settings = {
@@ -22,8 +9,9 @@ test("saved view settings come back", () => {
     staffSpacing: 0.8,
     fillPages: false,
   } as const;
-  saveViewSettings(settings);
-  expect(loadViewSettings()).toEqual(settings);
+  expect(readViewSettings(JSON.parse(JSON.stringify(settings)))).toEqual(
+    settings,
+  );
 });
 
 test("the defaults are used when nothing usable was saved", () => {
@@ -34,10 +22,13 @@ test("the defaults are used when nothing usable was saved", () => {
     staffSpacing: SPACING.default,
     fillPages: true,
   };
-  expect(loadViewSettings()).toEqual(defaults);
-  localStorage.setItem("allaparte.viewMode", "sideways");
-  localStorage.setItem("allaparte.staffSize", "huge");
-  localStorage.setItem("allaparte.noteSpacing", "0");
-  localStorage.setItem("allaparte.staffSpacing", "100");
-  expect(loadViewSettings()).toEqual(defaults);
+  expect(readViewSettings(undefined)).toEqual(defaults);
+  expect(
+    readViewSettings({
+      mode: "sideways",
+      staffSize: "huge",
+      noteSpacing: 0,
+      staffSpacing: 100,
+    }),
+  ).toEqual(defaults);
 });

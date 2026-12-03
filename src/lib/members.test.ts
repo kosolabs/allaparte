@@ -1,0 +1,37 @@
+import { expect, test } from "vitest";
+import * as Y from "yjs";
+import { Members } from "./members.js";
+import { FULL_SCORE } from "./parts-shown.js";
+import { readViewSettings } from "./view-settings.js";
+
+function sync(from: Y.Doc, to: Y.Doc) {
+  Y.applyUpdate(to, Y.encodeStateAsUpdate(from));
+}
+
+test("a member's settings follow them to another device", () => {
+  const ipad = new Y.Doc();
+  const phone = new Y.Doc();
+  const onIpad = new Members(ipad);
+  const ana = onIpad.add("Ana");
+  onIpad.add("Bea");
+  const settings = { ...readViewSettings(undefined), staffSize: 10 };
+  onIpad.setViewSettings(ana.id, settings);
+  onIpad.setPartsShown(ana.id, "piece", ["P2"]);
+
+  sync(ipad, phone);
+  const onPhone = new Members(phone);
+  expect(onPhone.all.map((member) => member.name)).toEqual(["Ana", "Bea"]);
+  expect(onPhone.viewSettings(ana.id)).toEqual(settings);
+  expect(onPhone.partsShown(ana.id, "piece")).toEqual(["P2"]);
+  expect(onPhone.partsShown(ana.id, "other piece")).toBe(FULL_SCORE);
+});
+
+test("saving settings that didn't change adds nothing to the document", () => {
+  const doc = new Y.Doc();
+  const members = new Members(doc);
+  const { id } = members.add("Ana");
+  members.setViewSettings(id, members.viewSettings(id));
+  const before = Y.encodeStateAsUpdate(doc);
+  members.setViewSettings(id, members.viewSettings(id));
+  expect(Y.encodeStateAsUpdate(doc)).toEqual(before);
+});

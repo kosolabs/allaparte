@@ -4,5 +4,5 @@
 </script>
 
 {#key page.params.piece}
-  <Piece ensembleId={page.params.ensemble!} id={page.params.piece!} />
+  <Piece id={page.params.piece!} />
 {/key}
