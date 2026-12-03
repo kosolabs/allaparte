@@ -18,7 +18,7 @@
   import { Alert, Button, CircularProgress } from "kosui";
   import { resolve } from "$app/paths";
   import { untrack } from "svelte";
-  import { ArrowLeft, SquarePen } from "@lucide/svelte";
+  import { ArrowLeft, Lock, LockOpen, SquarePen } from "@lucide/svelte";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import InkLayer from "./ink-layer.svelte";
   import InkTools from "./ink-tools.svelte";
@@ -142,6 +142,19 @@
     members.setPartsShown(member.id, pieceId, $state.snapshot(shownParts)),
   );
 
+  // Safari ignores the viewport's user-scalable, so pinches are refused here.
+  $effect(() => {
+    if (!settings.zoomLocked) return;
+    const page = document.documentElement;
+    const refuse = (event: Event) => event.preventDefault();
+    page.style.touchAction = "pan-x pan-y";
+    document.addEventListener("gesturestart", refuse);
+    return () => {
+      page.style.touchAction = "";
+      document.removeEventListener("gesturestart", refuse);
+    };
+  });
+
   $effect(() => {
     void [layout, currentTurn];
     ink.breakGroup();
@@ -252,6 +265,13 @@
           <PartsMenu {parts} bind:shown={shownParts} />
         {/if}
         <InkTools {ink} />
+        <Button
+          icon={settings.zoomLocked ? Lock : LockOpen}
+          aria-label="Lock zoom"
+          aria-pressed={settings.zoomLocked}
+          variant={settings.zoomLocked ? "tonal" : "plain"}
+          onclick={() => (settings.zoomLocked = !settings.zoomLocked)}
+        />
         <ViewSettings bind:settings />
         <Button
           href={editorUrl(pieceId)}
