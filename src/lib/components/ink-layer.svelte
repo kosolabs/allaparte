@@ -40,12 +40,13 @@
     return `M ${edge[0].join(" ")} Q ${curves.join(" ")} Z`;
   }
 
+  // The page may be drawn scaled, so screen distances are converted.
   function pagePoint(event: PointerEvent, sample = event) {
     const box = (event.currentTarget as Element).getBoundingClientRect();
     return {
       page,
-      x: region.x + sample.clientX - box.left,
-      y: region.y + sample.clientY - box.top,
+      x: region.x + ((sample.clientX - box.left) * region.width) / box.width,
+      y: region.y + ((sample.clientY - box.top) * region.height) / box.height,
     };
   }
 

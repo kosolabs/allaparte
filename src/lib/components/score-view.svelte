@@ -46,6 +46,7 @@
   let settings = $state(members.viewSettings(member.id));
   let turned = $state(0);
   let barShown = $state(true);
+  let barHeight = $state(0);
   let shownParts = $state<PartsShown>(
     untrack(() => members.partsShown(member.id, pieceId)),
   );
@@ -71,6 +72,11 @@
     bottom: 2 * settings.staffSize,
     left: 2 * settings.staffSize,
   });
+  // A page shrinks to clear the bar rather than being laid out again, which
+  // would move its page breaks each time the bar is shown or hidden.
+  const pageScale = $derived(
+    barShown && mode !== "scroll" && height ? (height - barHeight) / height : 1,
+  );
   const currentTurn = $derived(Math.min(turned, lastTurn(mode, pages.length)));
   const regions = $derived(
     !engine || !layout
@@ -229,20 +235,27 @@
     class={[
       "h-full",
       mode === "scroll" ? "overflow-y-auto" : "overflow-hidden",
-      mode === "halves" && "divide-y divide-m3-outline-variant",
     ]}
     bind:clientWidth={width}
     bind:clientHeight={height}
     {onpointerup}
   >
     {#if engine && layout}
-      {#each regions as { page, region } (`${page}:${region.y}`)}
-        <ScoreRegion {engine} {layout} {page} {region}>
-          {#if placement}
-            <InkLayer {ink} {placement} {page} {region} />
-          {/if}
-        </ScoreRegion>
-      {/each}
+      <div
+        class={[
+          "origin-bottom transition-transform",
+          mode === "halves" && "divide-y divide-m3-outline-variant",
+        ]}
+        style:transform="scale({pageScale})"
+      >
+        {#each regions as { page, region } (`${page}:${region.y}`)}
+          <ScoreRegion {engine} {layout} {page} {region}>
+            {#if placement}
+              <InkLayer {ink} {placement} {page} {region} />
+            {/if}
+          </ScoreRegion>
+        {/each}
+      </div>
     {:else if !error}
       <CircularProgress class="m-auto" aria-label="Loading" />
     {/if}
@@ -251,6 +264,7 @@
     {#if barShown}
       <header
         class="flex items-center gap-2 bg-m3-surface-container p-2 shadow-md shadow-m3-shadow/20"
+        bind:clientHeight={barHeight}
       >
         <Button
           href={resolve("/e/[ensemble]", { ensemble: ensembleId })}
