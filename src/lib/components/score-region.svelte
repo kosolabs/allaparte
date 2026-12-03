@@ -1,14 +1,16 @@
 <script lang="ts">
   import type { DisplayList, Engine, Rect } from "#viritura/engine";
+  import type { Snippet } from "svelte";
 
   interface Props {
     engine: Engine;
     layout: DisplayList;
     page: number;
     region: Rect;
+    children?: Snippet;
   }
 
-  const { engine, layout, page, region }: Props = $props();
+  const { engine, layout, page, region, children }: Props = $props();
 
   let near = $state(false);
 
@@ -34,7 +36,7 @@
 </script>
 
 <div
-  class="bg-white"
+  class="relative bg-white"
   style:width="{region.width}px"
   style:height="{region.height}px"
   {@attach watch}
@@ -42,4 +44,5 @@
   {#if near}
     <canvas class="block size-full" {@attach draw}></canvas>
   {/if}
+  {@render children?.()}
 </div>

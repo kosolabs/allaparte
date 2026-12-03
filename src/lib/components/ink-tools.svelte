@@ -1,0 +1,33 @@
+<script lang="ts">
+  import type { Ink } from "#lib/ink.svelte.js";
+  import { Button, ToggleButton, ToggleGroup } from "kosui";
+  import { Eraser, Paintbrush, Pencil, PenLine, Undo2 } from "@lucide/svelte";
+
+  interface Props {
+    ink: Ink;
+  }
+
+  const { ink }: Props = $props();
+</script>
+
+<ToggleGroup bind:value={ink.tool} aria-label="Apple Pencil">
+  <ToggleButton value="red" aria-label="Red pen">
+    <PenLine size={18} class="text-red-600" />
+  </ToggleButton>
+  <ToggleButton value="pencil" aria-label="Pencil">
+    <Pencil size={18} />
+  </ToggleButton>
+  <ToggleButton value="white" aria-label="White-out">
+    <Paintbrush size={18} />
+  </ToggleButton>
+  <ToggleButton value="eraser" aria-label="Eraser">
+    <Eraser size={18} />
+  </ToggleButton>
+</ToggleGroup>
+<Button
+  icon={Undo2}
+  aria-label="Undo"
+  variant="plain"
+  disabled={!ink.canUndo}
+  onclick={() => ink.undo()}
+/>
