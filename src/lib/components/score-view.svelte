@@ -43,8 +43,8 @@
   // engine neither breaks it nor spreads systems apart.
   const SCROLL_PAGE_HEIGHT = 1_000_000;
 
-  let width = $state(0);
   let height = $state(0);
+  let content = $state<DOMRectReadOnly>();
   let settings = $state(members.viewSettings(member.id));
   let turned = $state(0);
   let barShown = $state(true);
@@ -59,6 +59,9 @@
   let spatium = $state(0);
   let error = $state<string>();
 
+  // Measured from the content box, which narrows when a scrollbar appears.
+  // A clientWidth binding doesn't notice.
+  const width = $derived(Math.floor(content?.width ?? 0));
   const ink = $derived(new Ink(pieceId));
   const placement = $derived(
     engine && layout
@@ -68,6 +71,8 @@
   const parts = $derived(partsOf(mnx));
   const reader = $derived(showParts(toReaderPresentation(mnx), shownParts));
   const mode = $derived(settings.mode);
+  // In scroll mode the music scrolls below the bar rather than under it.
+  const clearance = $derived(mode === "scroll" && barShown ? barHeight : 0);
   const pages = $derived(engine && layout ? engine.measure(layout).pages : []);
   // Staff spaces: the engine puts the page number inside the top margin.
   const margins = $derived({
@@ -129,10 +134,13 @@
     return SCROLL_PAGE_HEIGHT;
   }
 
+  // An open menu takes Escape for itself, so it closes before the bar does.
   function onkeydown(event: KeyboardEvent) {
-    if (mode === "scroll" || event.target instanceof HTMLInputElement) return;
-    if (FORWARD_KEYS.includes(event.key)) turn(1);
-    else if (BACK_KEYS.includes(event.key)) turn(-1);
+    if (event.target instanceof HTMLInputElement) return;
+    const turns = mode !== "scroll";
+    if (event.key === "Escape") barShown = false;
+    else if (turns && FORWARD_KEYS.includes(event.key)) turn(1);
+    else if (turns && BACK_KEYS.includes(event.key)) turn(-1);
     else return;
     event.preventDefault();
   }
@@ -234,14 +242,14 @@
 
 <svelte:window {onkeydown} />
 
-<div class="relative h-dvh">
+<div class="relative h-dvh" bind:clientHeight={height}>
   <main
     class={[
-      "h-full",
+      "absolute inset-x-0 bottom-0",
       mode === "scroll" ? "overflow-y-auto" : "overflow-hidden",
     ]}
-    bind:clientWidth={width}
-    bind:clientHeight={height}
+    style:top="{clearance}px"
+    bind:contentRect={content}
     {onpointerup}
   >
     {#if engine && layout}
@@ -295,10 +303,9 @@
           href={editorUrl(pieceId)}
           target="_blank"
           icon={SquarePen}
+          aria-label="Edit in Viritura"
           variant="plain"
-        >
-          Edit in Viritura
-        </Button>
+        />
       </header>
     {/if}
     {#if error}<Alert color="error">{error}</Alert>{/if}
