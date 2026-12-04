@@ -70,23 +70,19 @@
   // A clientWidth binding doesn't notice.
   const width = $derived(Math.floor(content?.width ?? 0));
   const ink = $derived(new Ink(inkDoc, member.id));
-  // Everyone with ink on the piece, and this musician, in name order.
-  const inkers = $derived.by(() => {
+  // The other musicians with ink on the piece, in name order.
+  const othersInk = $derived.by(() => {
     if (!settings.everyonesInk) return [];
     const { others } = ink;
     return members.all
-      .filter(({ id }) => id === member.id || id in others)
+      .filter(({ id }) => id in others)
       .map(({ id, name }, index) => ({
         id,
         name,
         color: MEMBER_COLORS[index % MEMBER_COLORS.length],
-        groups: others[id] ?? [],
+        groups: others[id],
       }));
   });
-  const ownInkColor = $derived(
-    inkers.find(({ id }) => id === member.id)?.color,
-  );
-  const othersInk = $derived(inkers.filter(({ id }) => id !== member.id));
   const placement = $derived(
     engine && layout
       ? inkPlacement(engine, layout, spatium, removedBars)
@@ -303,14 +299,7 @@
         {#each regions as { page, region } (`${page}:${region.y}`)}
           <ScoreRegion {engine} {layout} {page} {region}>
             {#if placement}
-              <InkLayer
-                {ink}
-                {placement}
-                {page}
-                {region}
-                color={ownInkColor}
-                others={othersInk}
-              />
+              <InkLayer {ink} {placement} {page} {region} others={othersInk} />
             {/if}
           </ScoreRegion>
         {/each}
@@ -339,7 +328,7 @@
         {#if parts.length > 1}
           <PartsMenu {parts} bind:shown={shownParts} />
         {/if}
-        <ViewSettings bind:settings inkColors={inkers} />
+        <ViewSettings bind:settings inkColors={othersInk} />
         <Button
           href={editorUrl(pieceId)}
           target="_blank"

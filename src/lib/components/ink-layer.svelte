@@ -14,13 +14,11 @@
     placement: InkPlacement;
     page: number;
     region: Rect;
-    /** When everyone's ink is shown: the color of this musician's ink… */
-    color?: string;
-    /** …and the other musicians' ink, each in their own color. */
+    /** Other musicians' ink, when shown, each in a color of their own. */
     others?: { color: string; groups: InkGroup[] }[];
   }
 
-  const { ink, placement, page, region, color, others = [] }: Props = $props();
+  const { ink, placement, page, region, others = [] }: Props = $props();
 
   // perfect-freehand's thresholds are in absolute units, so outlines are
   // computed at a fixed size per staff space and scaled to the layout.
@@ -113,7 +111,7 @@
   {#each others as { color, groups } (groups)}
     {@render drawn(groups, color)}
   {/each}
-  {@render drawn(ink.groups, color)}
+  {@render drawn(ink.groups)}
 </svg>
 
 {#snippet drawn(groups: InkGroup[], color?: string)}

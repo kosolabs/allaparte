@@ -27,9 +27,11 @@ export interface InkGroup {
 
 export type InkTool = Brush | "eraser";
 
-/** Colors telling musicians' ink apart when everyone's is shown. */
+/**
+ * Colors telling other musicians' ink apart when everyone's is shown,
+ * unlike the brushes' colors.
+ */
 export const MEMBER_COLORS = [
-  "#dc2626",
   "#2563eb",
   "#16a34a",
   "#9333ea",

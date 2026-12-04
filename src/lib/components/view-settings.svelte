@@ -17,7 +17,7 @@
 
   interface Props {
     settings: ViewSettings;
-    /** The musicians whose ink is shown, and its color. */
+    /** The other musicians whose ink is shown, and its color. */
     inkColors?: { id: string; name: string; color: string }[];
   }
 

@@ -204,8 +204,8 @@ The first version keeps annotations as simple as possible:
 
 - **Freehand ink only**, drawn with Apple Pencil in Safari.
 - **Personal, and visible to everyone.** Each musician edits only their own
-  marks. A view setting shows everyone's at once, each musician's in a color
-  of their own, so the arranger can carry marks back into the score in
+  marks. A view setting shows everyone's at once, other musicians' each in a
+  color of their own, so the arranger can carry marks back into the score in
   Viritura's editor.
 - **Shared with the musician's other devices.** Each piece has an ink
   document of its own, synced like its score, holding each musician's ink
