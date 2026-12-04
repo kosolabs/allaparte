@@ -120,3 +120,17 @@ test("the other musicians' ink can be shown alongside a musician's own", () => {
   expect(Object.keys(ana.others)).toEqual(["ben"]);
   expect(ana.others.ben).toHaveLength(1);
 });
+
+test("clearing removes only the musician's own ink, and undo brings it back", () => {
+  const doc = new Y.Doc();
+  draw(new Ink(doc, "ben"), at(100, 50), at(120, 50), 0);
+  const ana = new Ink(doc, "ana");
+  draw(ana, at(100, 90), at(120, 90), 0);
+
+  ana.clear();
+  expect(new Ink(doc, "ana").groups).toEqual([]);
+  expect(new Ink(doc, "ben").groups).toHaveLength(1);
+
+  ana.undo();
+  expect(new Ink(doc, "ana").groups).toHaveLength(1);
+});

@@ -168,6 +168,13 @@ export class Ink {
     this.#lastStroke = undefined;
   }
 
+  /** Removes all of this musician's ink on the piece, which undo restores. */
+  clear() {
+    if (this.groups.length === 0) return;
+    this.#remember();
+    this.#restore([]);
+  }
+
   undo() {
     const previous = this.#past.at(-1);
     if (!previous) return;
