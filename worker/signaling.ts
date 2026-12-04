@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
-import { isRegistered } from "./rooms";
+import { isRegistered, ROOM_NAME } from "./rooms";
 
-const TOPIC = /^viritura\.live\.([a-z2-9]{16})$/;
+const TOPIC = new RegExp(`^viritura\\.live\\.(${ROOM_NAME})$`);
 const MAX_TOPICS_PER_CONNECTION = 32;
 const MAX_MESSAGE_BYTES = 64 * 1024;
 
@@ -59,8 +59,8 @@ export class Signaling extends DurableObject<Env> {
   async #subscribe(socket: WebSocket, topics: string[]): Promise<void> {
     const allowed: string[] = [];
     for (const topic of topics.slice(0, MAX_TOPICS_PER_CONNECTION)) {
-      const roomId = TOPIC.exec(topic)?.[1];
-      if (roomId && (await isRegistered(this.env.DB, roomId))) {
+      const room = TOPIC.exec(topic)?.[1];
+      if (room && (await isRegistered(this.env.DB, room))) {
         allowed.push(topic);
       }
     }

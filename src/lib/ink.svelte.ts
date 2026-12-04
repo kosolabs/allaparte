@@ -1,4 +1,6 @@
 import { SvelteSet } from "svelte/reactivity";
+import type * as Y from "yjs";
+import { docSubscriber } from "./doc-subscriber.js";
 import type { InkAnchor, InkPlacement, PagePoint } from "./ink-placement.js";
 
 /** Sizes are stroke widths in staff spaces. */
@@ -25,6 +27,18 @@ export interface InkGroup {
 
 export type InkTool = Brush | "eraser";
 
+/** Colors telling musicians' ink apart when everyone's is shown. */
+export const MEMBER_COLORS = [
+  "#dc2626",
+  "#2563eb",
+  "#16a34a",
+  "#9333ea",
+  "#ea580c",
+  "#0891b2",
+  "#db2777",
+  "#a16207",
+];
+
 /** A stroke joins the last group if it starts this soon after it ends… */
 const GROUP_PAUSE_MS = 1500;
 /** …and this many staff spaces from it. */
@@ -36,7 +50,25 @@ type Gesture =
   | { tool: "pen"; group: InkGroup; stroke: InkStroke; origin: PagePoint }
   | { tool: "eraser" };
 
-/** One musician's ink on one piece, kept on this device. */
+/** The room holding a piece's annotations, everyone's under their member ID. */
+export function inkRoomId(pieceId: string) {
+  return `${pieceId}.ink`;
+}
+
+/**
+ * Ink drawn before it was shared was kept on the device for each piece. It
+ * becomes the ink of the first member to open the piece there.
+ */
+export function moveDeviceInk(doc: Y.Doc, memberId: string, pieceId: string) {
+  const key = `allaparte.annotations.${pieceId}`;
+  const stored = localStorage.getItem(key);
+  if (stored === null) return;
+  const ink = inkMap(doc);
+  if (!ink.has(memberId)) ink.set(memberId, JSON.parse(stored));
+  localStorage.removeItem(key);
+}
+
+/** One musician's ink on one piece, shared with their other devices. */
 export class Ink {
   groups = $state<InkGroup[]>([]);
   tool = $state<InkTool>("red");
@@ -48,11 +80,24 @@ export class Ink {
   #erasing = new SvelteSet<InkStroke>();
   #gesture: Gesture | undefined;
   #lastStroke: { group: InkGroup; endedAt: number } | undefined;
-  readonly #key: string;
+  readonly #stored: Y.Map<InkGroup[]>;
+  readonly #memberId: string;
+  readonly #subscribe: () => void;
 
-  constructor(pieceId: string) {
-    this.#key = `allaparte.annotations.${pieceId}`;
-    this.groups = JSON.parse(localStorage.getItem(this.#key) ?? "[]");
+  constructor(doc: Y.Doc, memberId: string) {
+    this.#stored = inkMap(doc);
+    this.#memberId = memberId;
+    this.#subscribe = docSubscriber(doc);
+    this.groups = this.#load();
+    this.#stored.observe(this.#changed);
+  }
+
+  /** The other musicians' ink on the piece, by member ID. */
+  get others(): Record<string, InkGroup[]> {
+    this.#subscribe();
+    return Object.fromEntries(
+      [...this.#stored].filter(([memberId]) => memberId !== this.#memberId),
+    );
   }
 
   get canUndo() {
@@ -187,9 +232,25 @@ export class Ink {
     this.#future = [];
   }
 
-  #save() {
-    localStorage.setItem(this.#key, JSON.stringify(this.groups));
+  #changed = (event: Y.YMapEvent<InkGroup[]>) => {
+    if (event.transaction.local || !event.keysChanged.has(this.#memberId)) {
+      return;
+    }
+    this.groups = this.#load();
+    this.#lastStroke = undefined;
+  };
+
+  #load() {
+    return structuredClone(this.#stored.get(this.#memberId) ?? []);
   }
+
+  #save() {
+    this.#stored.set(this.#memberId, $state.snapshot(this.groups));
+  }
+}
+
+function inkMap(doc: Y.Doc) {
+  return doc.getMap<InkGroup[]>("ink");
 }
 
 /** Layout units from a point to the closest sample of a group. */

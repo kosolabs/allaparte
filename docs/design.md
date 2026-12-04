@@ -203,9 +203,14 @@ keys they send (arrow keys, Page Up and Page Down).
 The first version keeps annotations as simple as possible:
 
 - **Freehand ink only**, drawn with Apple Pencil in Safari.
-- **Personal only.** Each musician's marks are theirs alone.
-- **Stored on the device.** They don't follow the musician to another device,
-  and they are lost if the browser's data is cleared.
+- **Personal, and visible to everyone.** Each musician edits only their own
+  marks. A view setting shows everyone's at once, each musician's in a color
+  of their own, so the arranger can carry marks back into the score in
+  Viritura's editor.
+- **Shared with the musician's other devices.** Each piece has an ink
+  document of its own, synced like its score, holding each musician's ink
+  under their member ID. It's a separate document so the ink's bulk stays
+  out of the score and out of Viritura's editor.
 
 Strokes are grouped so that a handwritten mark, such as a word written
 across a barline, stays in one piece when the layout changes. A stroke
@@ -261,7 +266,9 @@ flowchart TB
 Each ensemble has a **library document** (its pieces, setlists and members'
 settings) and a **score document** per piece. Both are Yjs documents synced
 the same way, and their IDs are Viritura room IDs (16 characters from
-`a-z2-9`), so the editor can open a piece with `#live=<pieceId>`.
+`a-z2-9`), so the editor can open a piece with `#live=<pieceId>`. A piece's
+**ink document** is synced the same way too, in the room `<pieceId>.ink`,
+which the server allows wherever the piece is registered.
 
 Every document is stored on the device first. The app opens from that copy,
 fetches the server's snapshot when it can, and joins the live room when

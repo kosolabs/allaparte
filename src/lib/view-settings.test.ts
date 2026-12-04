@@ -9,6 +9,7 @@ test("saved view settings come back", () => {
     staffSpacing: 0.8,
     fillPages: false,
     zoomLocked: true,
+    everyonesInk: true,
   } as const;
   expect(readViewSettings(JSON.parse(JSON.stringify(settings)))).toEqual(
     settings,
@@ -23,6 +24,7 @@ test("the defaults are used when nothing usable was saved", () => {
     staffSpacing: SPACING.default,
     fillPages: true,
     zoomLocked: false,
+    everyonesInk: false,
   };
   expect(readViewSettings(undefined)).toEqual(defaults);
   expect(

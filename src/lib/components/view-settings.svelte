@@ -17,9 +17,11 @@
 
   interface Props {
     settings: ViewSettings;
+    /** The musicians whose ink is shown, and its color. */
+    inkColors?: { id: string; name: string; color: string }[];
   }
 
-  let { settings = $bindable() }: Props = $props();
+  let { settings = $bindable(), inkColors = [] }: Props = $props();
 
   let open = $state(false);
   let anchorEl = $state<HTMLElement>();
@@ -75,4 +77,19 @@
     Lock zoom
     <Switch bind:checked={settings.zoomLocked} />
   </label>
+  <label class="flex items-center justify-between gap-2 text-sm">
+    Everyone's ink
+    <Switch bind:checked={settings.everyonesInk} />
+  </label>
+  {#if settings.everyonesInk}
+    <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Ink colors">
+      {#each inkColors as { id, name, color } (id)}
+        <li class="flex items-center gap-1.5">
+          <span class="size-3 rounded-full" style:background-color={color}
+          ></span>
+          {name}
+        </li>
+      {/each}
+    </ul>
+  {/if}
 </Popover>
