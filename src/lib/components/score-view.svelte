@@ -275,6 +275,8 @@
   <div class="absolute inset-x-0 top-0">
     {#if barShown}
       <header
+        role="toolbar"
+        aria-label="Piece"
         class="flex items-center gap-2 bg-m3-surface-container p-2 shadow-md shadow-m3-shadow/20"
         bind:clientHeight={barHeight}
       >
