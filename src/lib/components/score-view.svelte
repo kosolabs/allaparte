@@ -18,7 +18,7 @@
   import { Alert, Button, CircularProgress } from "kosui";
   import { resolve } from "$app/paths";
   import { untrack } from "svelte";
-  import { ArrowLeft, Lock, LockOpen, SquarePen } from "@lucide/svelte";
+  import { ArrowLeft, SquarePen } from "@lucide/svelte";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import InkLayer from "./ink-layer.svelte";
   import InkTools from "./ink-tools.svelte";
@@ -293,13 +293,6 @@
           <PartsMenu {parts} bind:shown={shownParts} />
         {/if}
         <InkTools {ink} />
-        <Button
-          icon={settings.zoomLocked ? Lock : LockOpen}
-          aria-label="Lock zoom"
-          aria-pressed={settings.zoomLocked}
-          variant={settings.zoomLocked ? "tonal" : "plain"}
-          onclick={() => (settings.zoomLocked = !settings.zoomLocked)}
-        />
         <ViewSettings bind:settings />
         <Button
           href={editorUrl(pieceId)}
