@@ -71,4 +71,8 @@
       <Switch bind:checked={settings.fillPages} />
     </label>
   {/if}
+  <label class="flex items-center justify-between gap-2 text-sm">
+    Lock zoom
+    <Switch bind:checked={settings.zoomLocked} />
+  </label>
 </Popover>
