@@ -21,7 +21,7 @@
   import { ArrowLeft, SquarePen } from "@lucide/svelte";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import InkLayer from "./ink-layer.svelte";
-  import InkTools from "./ink-tools.svelte";
+  import InkPalette from "./ink-palette.svelte";
   import PartsMenu from "./parts-menu.svelte";
   import ScoreRegion from "./score-region.svelte";
   import ViewSettings from "./view-settings.svelte";
@@ -37,6 +37,9 @@
   const { id: ensembleId, library, member } = getEnsembleSession();
   const { members } = library;
 
+  // Ink only answers the Apple Pencil, so its tools wait until this device
+  // has written with one.
+  const PENCIL_KEY = "allaparte.pencil";
   const FORWARD_KEYS = ["ArrowRight", "ArrowDown", "PageDown"];
   const BACK_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
   // Scroll mode lays the piece out on one page too tall to fill, so the
@@ -49,6 +52,8 @@
   let turned = $state(0);
   let barShown = $state(true);
   let barHeight = $state(0);
+  let pencilUsed = $state(localStorage.getItem(PENCIL_KEY) !== null);
+  let paletteShown = $state(true);
   let shownParts = $state<PartsShown>(
     untrack(() => members.partsShown(member.id, pieceId)),
   );
@@ -138,11 +143,26 @@
   function onkeydown(event: KeyboardEvent) {
     if (event.target instanceof HTMLInputElement) return;
     const turns = mode !== "scroll";
-    if (event.key === "Escape") barShown = false;
+    if (event.key === "Escape") showBar(false);
     else if (turns && FORWARD_KEYS.includes(event.key)) turn(1);
     else if (turns && BACK_KEYS.includes(event.key)) turn(-1);
     else return;
     event.preventDefault();
+  }
+
+  // The palette hides with the bar, for a clear page, and the Pencil brings
+  // it back without the bar.
+  function showBar(shown: boolean) {
+    barShown = shown;
+    paletteShown = shown;
+  }
+
+  function onpointerdown(event: PointerEvent) {
+    if (event.pointerType !== "pen") return;
+    paletteShown = true;
+    if (pencilUsed) return;
+    pencilUsed = true;
+    localStorage.setItem(PENCIL_KEY, "used");
   }
 
   // The Apple Pencil is kept for annotations, so only fingers and mice tap.
@@ -151,7 +171,7 @@
     const main = event.currentTarget as HTMLElement;
     const x = event.clientX - main.getBoundingClientRect().left;
     const third = Math.floor((x / main.clientWidth) * 3);
-    if (third === 1) barShown = !barShown;
+    if (third === 1) showBar(!barShown);
     else if (mode !== "scroll") turn(third === 0 ? -1 : 1);
   }
 
@@ -250,6 +270,7 @@
     ]}
     style:top="{clearance}px"
     bind:contentRect={content}
+    {onpointerdown}
     {onpointerup}
   >
     {#if engine && layout}
@@ -292,7 +313,6 @@
         {#if parts.length > 1}
           <PartsMenu {parts} bind:shown={shownParts} />
         {/if}
-        <InkTools {ink} />
         <ViewSettings bind:settings />
         <Button
           href={editorUrl(pieceId)}
@@ -305,4 +325,7 @@
     {/if}
     {#if error}<Alert color="error">{error}</Alert>{/if}
   </div>
+  {#if pencilUsed && paletteShown}
+    <InkPalette {ink} />
+  {/if}
 </div>
