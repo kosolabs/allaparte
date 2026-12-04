@@ -7,6 +7,7 @@
     Pencil,
     PenLine,
     Redo2,
+    Trash2,
     Undo2,
   } from "@lucide/svelte";
 
@@ -45,4 +46,11 @@
   variant="plain"
   disabled={!ink.canRedo}
   onclick={() => ink.redo()}
+/>
+<Button
+  icon={Trash2}
+  aria-label="Clear my ink"
+  variant="plain"
+  disabled={ink.groups.length === 0}
+  onclick={() => ink.clear()}
 />
