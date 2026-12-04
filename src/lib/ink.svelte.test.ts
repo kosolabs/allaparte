@@ -1,5 +1,6 @@
-import { beforeEach, expect, test, vi } from "vitest";
-import { Ink } from "./ink.svelte.js";
+import { expect, test, vi } from "vitest";
+import * as Y from "yjs";
+import { Ink, moveDeviceInk } from "./ink.svelte.js";
 import type { InkPlacement, PagePoint } from "./ink-placement.js";
 
 // One staff along the top of page 0, ten units per staff space, with beats
@@ -15,14 +16,6 @@ const placement: InkPlacement = {
   origin: ({ beat }) => ({ page: 0, x: beat * 10, y: 0 }),
 };
 
-beforeEach(() => {
-  const items = new Map<string, string>();
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => items.set(key, value),
-  });
-});
-
 function draw(ink: Ink, from: PagePoint, to: PagePoint, time: number) {
   ink.down(placement, from, 0.5, time);
   ink.move(placement, to, 0.5);
@@ -32,7 +25,7 @@ function draw(ink: Ink, from: PagePoint, to: PagePoint, time: number) {
 const at = (x: number, y: number) => ({ page: 0, x, y });
 
 test("strokes made close together in time and place move as one group", () => {
-  const ink = new Ink("piece");
+  const ink = new Ink(new Y.Doc(), "ana");
   draw(ink, at(100, 50), at(120, 50), 0);
   draw(ink, at(140, 50), at(160, 50), 1000);
   expect(ink.groups).toHaveLength(1);
@@ -50,7 +43,7 @@ test("strokes made close together in time and place move as one group", () => {
 });
 
 test("the eraser marks the strokes it touches, removes them when it lifts, and undo brings them back", () => {
-  const ink = new Ink("piece");
+  const ink = new Ink(new Y.Doc(), "ana");
   draw(ink, at(100, 50), at(120, 50), 0);
   draw(ink, at(100, 90), at(120, 90), 1000);
   const drawn = JSON.parse(JSON.stringify(ink.groups));
@@ -71,7 +64,7 @@ test("the eraser marks the strokes it touches, removes them when it lifts, and u
 });
 
 test("redo brings back what undo took, until something new is drawn", () => {
-  const ink = new Ink("piece");
+  const ink = new Ink(new Y.Doc(), "ana");
   draw(ink, at(100, 50), at(120, 50), 0);
   draw(ink, at(100, 90), at(120, 90), 1000);
   const drawn = JSON.parse(JSON.stringify(ink.groups));
@@ -90,8 +83,40 @@ test("redo brings back what undo took, until something new is drawn", () => {
   expect(ink.canRedo).toBe(false);
 });
 
-test("ink is kept on the device for each piece", () => {
-  draw(new Ink("piece"), at(100, 50), at(120, 50), 0);
-  expect(new Ink("piece").groups).toHaveLength(1);
-  expect(new Ink("other").groups).toHaveLength(0);
+test("each musician's ink is their own, and follows them to their other devices", () => {
+  const ipad = new Y.Doc();
+  const phone = new Y.Doc();
+  ipad.on("update", (update: Uint8Array) => Y.applyUpdate(phone, update));
+  const onPhone = new Ink(phone, "ana");
+
+  draw(new Ink(ipad, "ana"), at(100, 50), at(120, 50), 0);
+
+  expect(onPhone.groups).toHaveLength(1);
+  expect(new Ink(phone, "ana").groups).toHaveLength(1);
+  expect(new Ink(phone, "ben").groups).toHaveLength(0);
+});
+
+test("ink kept on the device becomes the ink of the first member to open the piece", () => {
+  const items = new Map([["allaparte.annotations.piece", "[{}]"]]);
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => items.get(key) ?? null,
+    removeItem: (key: string) => items.delete(key),
+  });
+  const doc = new Y.Doc();
+
+  moveDeviceInk(doc, "ana", "piece");
+  moveDeviceInk(doc, "ben", "piece");
+
+  expect(new Ink(doc, "ana").groups).toHaveLength(1);
+  expect(new Ink(doc, "ben").groups).toHaveLength(0);
+});
+
+test("the other musicians' ink can be shown alongside a musician's own", () => {
+  const doc = new Y.Doc();
+  draw(new Ink(doc, "ben"), at(100, 50), at(120, 50), 0);
+  const ana = new Ink(doc, "ana");
+  draw(ana, at(100, 90), at(120, 90), 0);
+
+  expect(Object.keys(ana.others)).toEqual(["ben"]);
+  expect(ana.others.ben).toHaveLength(1);
 });

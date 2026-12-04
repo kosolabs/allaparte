@@ -25,6 +25,8 @@ export interface ViewSettings {
   fillPages: boolean;
   /** Keep the browser from zooming, which a resting palm can set off. */
   zoomLocked: boolean;
+  /** Show every musician's ink, each in a color of their own. */
+  everyonesInk: boolean;
 }
 
 /** View settings from storage, with defaults for anything missing or invalid. */
@@ -41,5 +43,6 @@ export function readViewSettings(saved: unknown): ViewSettings {
     staffSpacing: number(fields.staffSpacing, SPACING),
     fillPages: fields.fillPages !== false,
     zoomLocked: fields.zoomLocked === true,
+    everyonesInk: fields.everyonesInk === true,
   };
 }

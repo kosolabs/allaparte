@@ -7,7 +7,7 @@
   import { toReaderPresentation } from "#lib/reader-presentation.js";
   import type { Json } from "#lib/json.js";
   import { latestOnly } from "#lib/latest-only.js";
-  import { Ink } from "#lib/ink.svelte.js";
+  import { Ink, MEMBER_COLORS } from "#lib/ink.svelte.js";
   import { inkPlacement } from "#lib/ink-placement.js";
   import type {
     DisplayList,
@@ -19,6 +19,7 @@
   import { resolve } from "$app/paths";
   import { untrack } from "svelte";
   import { ArrowLeft, SquarePen } from "@lucide/svelte";
+  import type * as Y from "yjs";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import InkLayer from "./ink-layer.svelte";
   import InkPalette from "./ink-palette.svelte";
@@ -31,9 +32,10 @@
     /** Bars that revisions removed, and the bars their ink moved to. */
     removedBars: ReadonlyMap<string, string>;
     pieceId: string;
+    inkDoc: Y.Doc;
   }
 
-  const { mnx, removedBars, pieceId }: Props = $props();
+  const { mnx, removedBars, pieceId, inkDoc }: Props = $props();
   const { id: ensembleId, library, member } = getEnsembleSession();
   const { members } = library;
 
@@ -67,7 +69,24 @@
   // Measured from the content box, which narrows when a scrollbar appears.
   // A clientWidth binding doesn't notice.
   const width = $derived(Math.floor(content?.width ?? 0));
-  const ink = $derived(new Ink(pieceId));
+  const ink = $derived(new Ink(inkDoc, member.id));
+  // Everyone with ink on the piece, and this musician, in name order.
+  const inkers = $derived.by(() => {
+    if (!settings.everyonesInk) return [];
+    const { others } = ink;
+    return members.all
+      .filter(({ id }) => id === member.id || id in others)
+      .map(({ id, name }, index) => ({
+        id,
+        name,
+        color: MEMBER_COLORS[index % MEMBER_COLORS.length],
+        groups: others[id] ?? [],
+      }));
+  });
+  const ownInkColor = $derived(
+    inkers.find(({ id }) => id === member.id)?.color,
+  );
+  const othersInk = $derived(inkers.filter(({ id }) => id !== member.id));
   const placement = $derived(
     engine && layout
       ? inkPlacement(engine, layout, spatium, removedBars)
@@ -284,7 +303,14 @@
         {#each regions as { page, region } (`${page}:${region.y}`)}
           <ScoreRegion {engine} {layout} {page} {region}>
             {#if placement}
-              <InkLayer {ink} {placement} {page} {region} />
+              <InkLayer
+                {ink}
+                {placement}
+                {page}
+                {region}
+                color={ownInkColor}
+                others={othersInk}
+              />
             {/if}
           </ScoreRegion>
         {/each}
@@ -313,7 +339,7 @@
         {#if parts.length > 1}
           <PartsMenu {parts} bind:shown={shownParts} />
         {/if}
-        <ViewSettings bind:settings />
+        <ViewSettings bind:settings inkColors={inkers} />
         <Button
           href={editorUrl(pieceId)}
           target="_blank"

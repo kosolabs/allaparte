@@ -1,6 +1,11 @@
 <script lang="ts">
   import type { Rect } from "#viritura/engine";
-  import { BRUSHES, type Ink, type InkStroke } from "#lib/ink.svelte.js";
+  import {
+    BRUSHES,
+    type Ink,
+    type InkGroup,
+    type InkStroke,
+  } from "#lib/ink.svelte.js";
   import type { InkPlacement } from "#lib/ink-placement.js";
   import { getStroke } from "perfect-freehand";
 
@@ -9,14 +14,21 @@
     placement: InkPlacement;
     page: number;
     region: Rect;
+    /** When everyone's ink is shown: the color of this musician's ink… */
+    color?: string;
+    /** …and the other musicians' ink, each in their own color. */
+    others?: { color: string; groups: InkGroup[] }[];
   }
 
-  const { ink, placement, page, region }: Props = $props();
+  const { ink, placement, page, region, color, others = [] }: Props = $props();
 
   // perfect-freehand's thresholds are in absolute units, so outlines are
   // computed at a fixed size per staff space and scaled to the layout.
   const UNITS_PER_SPACE = 10;
   const ERASING = "#9ca3af80";
+  // White-out in a musician's color is see-through, so the music it covers
+  // still shows.
+  const WHITE_OUT_OPACITY = 0.35;
 
   function outline({ brush, points: samples }: InkStroke) {
     const { size, thinning } = BRUSHES[brush];
@@ -98,7 +110,14 @@
   onpointercancel={onpointerup}
   {@attach holdStill}
 >
-  {#each ink.groups as group (group)}
+  {#each others as { color, groups } (groups)}
+    {@render drawn(groups, color)}
+  {/each}
+  {@render drawn(ink.groups, color)}
+</svg>
+
+{#snippet drawn(groups: InkGroup[], color?: string)}
+  {#each groups as group (group)}
     {@const origin = placement.origin(group.anchor)}
     {#if origin?.page === page}
       {@const scale = placement.spatium / UNITS_PER_SPACE}
@@ -106,10 +125,15 @@
         {#each group.strokes as stroke (stroke)}
           <path
             d={outline(stroke)}
-            fill={ink.isErasing(stroke) ? ERASING : BRUSHES[stroke.brush].color}
+            fill={ink.isErasing(stroke)
+              ? ERASING
+              : (color ?? BRUSHES[stroke.brush].color)}
+            fill-opacity={color && stroke.brush === "white"
+              ? WHITE_OUT_OPACITY
+              : undefined}
           />
         {/each}
       </g>
     {/if}
   {/each}
-</svg>
+{/snippet}

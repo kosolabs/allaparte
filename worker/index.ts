@@ -1,5 +1,5 @@
 import { getEnsemble, registerPiece } from "./ensembles";
-import { isRegistered } from "./rooms";
+import { isRegistered, ROOM_NAME } from "./rooms";
 import { getSound } from "./sounds";
 
 export { RoomSnapshot } from "./room-snapshot";
@@ -8,7 +8,7 @@ export { Signaling } from "./signaling";
 const ID = "([a-z2-9]{16})";
 const ENSEMBLE = new RegExp(`^/api/ensembles/${ID}$`);
 const PIECE = new RegExp(`^/api/ensembles/${ID}/pieces/${ID}$`);
-const SNAPSHOT = new RegExp(`^/live/room/${ID}/snapshot$`);
+const SNAPSHOT = new RegExp(`^/live/room/(${ROOM_NAME})/snapshot$`);
 const SOUND = /^\/sounds\/([^/]+)$/;
 const LOCATION_HINT = "wnam";
 
