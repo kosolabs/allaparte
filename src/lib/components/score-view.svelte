@@ -5,6 +5,7 @@
   import { partsOf, showParts, type PartsShown } from "#lib/parts-shown.js";
   import { lastTurn, pagesShown } from "#lib/page-turns.js";
   import { toReaderPresentation } from "#lib/reader-presentation.js";
+  import { layoutSpacing } from "#lib/view-settings.js";
   import type { Json } from "#lib/json.js";
   import { latestOnly } from "#lib/latest-only.js";
   import { Ink, MEMBER_COLORS } from "#lib/ink.svelte.js";
@@ -260,15 +261,8 @@
       mnx: reader,
       options: {
         pageWidth: width,
-        pageSetup: {
-          height: pageHeight(),
-          margins,
-          verticalJustify: settings.fillPages,
-        },
-        spacing: {
-          notes: settings.noteSpacing,
-          staves: settings.staffSpacing,
-        },
+        pageSetup: { height: pageHeight(), margins },
+        ...layoutSpacing(settings),
         spatium: settings.staffSize,
       },
     });
