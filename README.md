@@ -37,10 +37,13 @@ To see how the engine draws an MNX file, render it to SVG. This uses the engine
 source in `vendor/viritura`, so it needs no `pnpm build:viritura`:
 
 ```bash
-pnpm render score.mnx
+pnpm render score.mnx > score.svg
+pbpaste | pnpm render -o score.svg
 ```
 
-If the file has several scores, add the index of one, counting from 0.
+It lays the score out on the Viritura editor's default page setup, stacks the
+pages into one SVG and crops it to the music. `pnpm render --help` lists the
+options.
 
 To see how other engines draw the same scores as some of the engine's tests,
 give parts of the tests' names:
