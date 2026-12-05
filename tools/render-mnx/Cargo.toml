@@ -5,4 +5,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
+lexopt = "0.3"
+# Text arrives already drawn as outlines, so usvg's own text shaping isn't needed.
+usvg = { version = "0.45", default-features = false }
 viritura-engine = { path = "../../vendor/viritura/engine/viritura-engine" }
