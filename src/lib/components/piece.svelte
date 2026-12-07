@@ -8,7 +8,7 @@
   import { onDestroy, untrack } from "svelte";
   import ScoreView from "./score-view.svelte";
 
-  const { id }: { id: string } = $props();
+  const { id, setlistId }: { id: string; setlistId?: string } = $props();
 
   const { member } = getEnsembleSession();
   const room = untrack(() => new Room(id));
@@ -36,7 +36,13 @@
   <CircularProgress class="m-auto" aria-label="Loading" />
 {:then}
   {#if mnx}
-    <ScoreView {mnx} {removedBars} pieceId={id} inkDoc={inkRoom.doc} />
+    <ScoreView
+      {mnx}
+      {removedBars}
+      pieceId={id}
+      inkDoc={inkRoom.doc}
+      {setlistId}
+    />
   {:else}
     <Alert color="error">This piece couldn't be loaded.</Alert>
   {/if}

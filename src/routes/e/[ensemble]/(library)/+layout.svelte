@@ -13,6 +13,7 @@
 
   const sections = {
     scores: resolve("/e/[ensemble]/(library)", { ensemble: id }),
+    setlists: resolve("/e/[ensemble]/(library)/setlists", { ensemble: id }),
     members: resolve("/e/[ensemble]/(library)/members", { ensemble: id }),
   };
   type Section = keyof typeof sections;
@@ -41,6 +42,7 @@
   >
     <TabList aria-label="Ensemble">
       <Tab value="scores">Scores</Tab>
+      <Tab value="setlists">Setlists</Tab>
       <Tab value="members">Members</Tab>
     </TabList>
     <TabPanel value={section}>{@render children()}</TabPanel>
