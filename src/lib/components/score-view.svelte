@@ -28,6 +28,7 @@
   import InkPalette from "./ink-palette.svelte";
   import PartsMenu from "./parts-menu.svelte";
   import ScoreRegion from "./score-region.svelte";
+  import ShareButton from "./share-button.svelte";
   import ViewSettings from "./view-settings.svelte";
 
   interface Props {
@@ -58,6 +59,10 @@
   );
   const { previous, next } = $derived(
     setlist ? neighbors(setlist, pieceId) : {},
+  );
+
+  const title = $derived(
+    library.piece(pieceId)?.title ?? readMetadata(mnx).title ?? "Untitled",
   );
 
   let height = $state(0);
@@ -376,6 +381,7 @@
         {#if parts.length > 1}
           <PartsMenu {parts} bind:shown={shownParts} />
         {/if}
+        <ShareButton what={title} />
         <ViewSettings bind:settings inkColors={othersInk} />
         <Button
           href={editorUrl(pieceId)}

@@ -2,6 +2,7 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
+  import ShareButton from "./share-button.svelte";
   import type { Entry } from "#lib/setlists.js";
   import {
     ArrowDown,
@@ -85,6 +86,7 @@
     />
     <h1 class="grow truncate text-2xl">{setlist?.name ?? "Setlist"}</h1>
     {#if setlist}
+      <ShareButton what={setlist.name} />
       {#if editing}
         <Button
           icon={TextCursorInput}

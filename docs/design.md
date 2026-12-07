@@ -164,8 +164,9 @@ ones.
    confirmation it becomes a piece, and the original file is kept.
 3. **Build setlists.** Order pieces into shared setlists, with optional set
    breaks and short notes.
-4. **Musicians join.** They open the link and sign in, which makes them
-   members, and choose what to see in each piece. A choice carries over to other pieces by part name, so
+4. **Musicians join.** They open the link, or scan the QR code that Share
+   shows for the ensemble, a setlist or a piece, and sign in, which makes
+   them members. They choose what to see in each piece. A choice carries over to other pieces by part name, so
    "Trumpet 1" finds "Trumpet in B♭ 1" or "Tpt. 1"; they adjust it where it
    doesn't.
 5. **Prepare for offline.** While online, the app downloads every piece and
