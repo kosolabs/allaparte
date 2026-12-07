@@ -371,13 +371,14 @@ Allaparte relies on Viritura internals that upstream doesn't promise to keep
 stable, such as the score's Yjs layout, the host claim and the live
 endpoints, so each move of the pin is checked against the live-editing spike.
 
-Viritura is planned to have a viewer activity of its own, showing a score the
-way a musician chooses, inside the editor. Both viewers stand on the engine,
-so what the musician controls (ignoring the arranger's presentation, choosing
-parts, reflowing for the screen, placing page turns) becomes engine options
-rather than changes Allaparte makes to the MNX. Allaparte keeps its own
-transform for each until the option exists. Ensemble features (the library,
-setlists, members, offline) are Allaparte's own.
+Viritura's Click activity is its viewer, showing a score the way a musician
+chooses, inside the editor. Both viewers stand on the engine, so what the
+musician controls (ignoring the arranger's presentation, choosing parts,
+reflowing for the screen, placing page turns) becomes engine options rather
+than changes Allaparte makes to the MNX. Allaparte keeps its own transform
+for each until the option exists, and each option Allaparte adds is put to
+use in Click too, so the two viewers stay level. Ensemble features (the
+library, setlists, members, offline) are Allaparte's own.
 
 The editor is hosted at editor.allaparte.com, unmodified. Its built-in content
 security policy allows only Viritura's servers and its own address, so
