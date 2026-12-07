@@ -1,4 +1,5 @@
 import { createContext } from "svelte";
+import { forgetEnsembles } from "./ensemble.js";
 
 export interface Account {
   id: string;
@@ -36,5 +37,6 @@ export async function signedInAccount(): Promise<Account> {
 
 export function signOut() {
   localStorage.removeItem(ACCOUNT_KEY);
+  forgetEnsembles();
   location.assign("/auth/logout");
 }

@@ -1,4 +1,3 @@
-import { generateRoomId } from "#viritura/crdt/roomId.ts";
 import type * as Y from "yjs";
 import { docSubscriber } from "./doc-subscriber.js";
 import { FULL_SCORE, type PartsShown } from "./parts-shown.js";
@@ -29,10 +28,9 @@ export class Members {
     );
   }
 
-  add(name: string): Member {
-    const id = generateRoomId();
-    this.#names.set(id, { name });
-    return { id, name };
+  /** Lists a member under their account's current name. */
+  join({ id, name }: Member) {
+    setChanged(this.#names, id, { name });
   }
 
   viewSettings(memberId: string): ViewSettings {
@@ -69,18 +67,4 @@ function setChanged<T>(map: Y.Map<T>, key: string, value: T) {
   if (JSON.stringify(map.get(key)) !== JSON.stringify(value)) {
     map.set(key, value);
   }
-}
-
-/** The member using this device in an ensemble, if they've said. */
-export function rememberedMember(ensembleId: string) {
-  return localStorage.getItem(deviceKey(ensembleId)) ?? undefined;
-}
-
-export function rememberMember(ensembleId: string, memberId?: string) {
-  if (memberId) localStorage.setItem(deviceKey(ensembleId), memberId);
-  else localStorage.removeItem(deviceKey(ensembleId));
-}
-
-function deviceKey(ensembleId: string) {
-  return `allaparte.member.${ensembleId}`;
 }

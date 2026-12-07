@@ -1,5 +1,5 @@
 import { auth } from "./auth";
-import { getEnsemble, registerPiece } from "./ensembles";
+import { joinEnsemble, memberIdOf, registerPiece } from "./ensembles";
 import { isRegistered, ROOM_NAME } from "./rooms";
 import { readSession, sessionCookie, type Session } from "./session";
 import { getSound } from "./sounds";
@@ -8,7 +8,7 @@ export { RoomSnapshot } from "./room-snapshot";
 export { Signaling } from "./signaling";
 
 const ID = "([a-z2-9]{16})";
-const ENSEMBLE = new RegExp(`^/api/ensembles/${ID}$`);
+const JOIN = new RegExp(`^/api/ensembles/${ID}/join$`);
 const PIECE = new RegExp(`^/api/ensembles/${ID}/pieces/${ID}$`);
 const SNAPSHOT = new RegExp(`^/live/room/(${ROOM_NAME})/snapshot$`);
 const SOUND = /^\/sounds\/([^/]+)$/;
@@ -85,17 +85,24 @@ async function api(
     );
   }
 
-  const ensemble = ENSEMBLE.exec(pathname);
-  if (ensemble && request.method === "GET") {
-    return getEnsemble(env.DB, ensemble[1]);
+  const join = JOIN.exec(pathname);
+  if (join && request.method === "POST") {
+    return joinEnsemble(env.DB, join[1], session.id);
   }
 
   const piece = PIECE.exec(pathname);
   if (piece && request.method === "PUT") {
+    if (!(await memberIdOf(env.DB, piece[1], session.id))) return forbidden();
     return registerPiece(env.DB, piece[1], piece[2]);
   }
 
   return new Response("Not found", { status: 404 });
+}
+
+function forbidden() {
+  return new Response("Only the ensemble's members can do that", {
+    status: 403,
+  });
 }
 
 function allowedOrigin(request: Request, env: Env): string | undefined {

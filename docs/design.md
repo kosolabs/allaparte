@@ -122,12 +122,10 @@ working. An ensemble's link holds its library's room ID, so whoever has the
 link can read the library either way.
 
 An ensemble is a library of music and setlists with one generated link.
-Everyone with the link can do everything; there are no roles. Each device
-asks who is using it: the musician picks themselves from the ensemble's
-members or adds themselves. A member has an ID that doesn't change with
-their name, so personal settings and annotations have an owner. Everyone
-with the link is trusted, so nothing stops anyone from choosing to be
-someone else.
+Opening the link makes the account a member, and every member can do
+everything; there are no roles. A member has an ID of its own, kept with
+the ensemble's memberships, so personal settings and annotations have an
+owner.
 
 Only the operator can create ensembles, using an operator script. Losing the link means losing access to the ensemble, though
 the operator can look it up with the same script.
@@ -163,8 +161,8 @@ ones.
    confirmation it becomes a piece, and the original file is kept.
 3. **Build setlists.** Order pieces into shared setlists, with optional set
    breaks and short notes.
-4. **Musicians join.** They open the link, pick or add themselves, and choose what to
-   see in each piece. A choice carries over to other pieces by part name, so
+4. **Musicians join.** They open the link and sign in, which makes them
+   members, and choose what to see in each piece. A choice carries over to other pieces by part name, so
    "Trumpet 1" finds "Trumpet in B♭ 1" or "Tpt. 1"; they adjust it where it
    doesn't.
 5. **Prepare for offline.** While online, the app downloads every piece and
@@ -259,7 +257,7 @@ flowchart TB
     Worker["Worker: sign-in, ensemble API"]
     Signaling["Durable Object: signaling (one)"]
     Snapshots["Durable Objects: snapshot store (one per room)"]
-    D1[("D1: ensembles, rooms, metadata")]
+    D1[("D1: ensembles, rooms, memberships")]
     R2[("R2: original files, SoundFont")]
   end
 
@@ -321,14 +319,15 @@ large snapshots.
   Viritura host claim (`_meta.hostClientId`), which would otherwise lock
   later editors out. The bytes live in the object's own storage, in 1 MB
   chunks.
-- **Ensemble API** (a Worker): registers new pieces in an ensemble, and
-  stores and returns original uploaded files (in R2).
+- **Ensemble API** (a Worker): joins accounts to ensembles, registers new
+  pieces in an ensemble, and stores and returns original uploaded files (in
+  R2).
 - **Sign-in** (`/auth/*`, Worker routes): sends the browser to WorkOS and
   sets the session cookie when it comes back. `/auth/me` answers "signed
   out", because the self-hosted editor sends its account checks there and
   has no accounts of its own.
 - **D1** (Cloudflare's hosted SQLite): ensembles, registered rooms and
-  metadata. Postgres later, through Hyperdrive, if Allaparte needs to scale.
+  memberships. Postgres later, through Hyperdrive, if Allaparte needs to scale.
 
 An **operator script**, run with Cloudflare's `wrangler` against D1, creates
 ensembles and looks up their links. Until there are logins, it is the only

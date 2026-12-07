@@ -1,51 +1,57 @@
 <script lang="ts">
+  import { getSignedIn } from "#lib/account.js";
+  import { joinEnsemble, type Joined } from "#lib/ensemble.js";
   import { setEnsembleSession } from "#lib/ensemble-session.js";
   import { Library } from "#lib/library.js";
-  import {
-    rememberedMember,
-    rememberMember,
-    type Member,
-  } from "#lib/members.js";
-  import { CircularProgress } from "kosui";
+  import { Alert, CircularProgress } from "kosui";
   import { onDestroy, untrack, type Snippet } from "svelte";
-  import MemberChooser from "./member-chooser.svelte";
 
   const { id, children }: { id: string; children: Snippet } = $props();
 
-  const library = untrack(() => new Library(id));
-  onDestroy(() => library.close());
+  const { account } = getSignedIn();
+  let library = $state.raw<Library>();
+  let joined = $state.raw<Joined>();
+  let destroyed = false;
 
-  let memberId = $state(untrack(() => rememberedMember(id)));
-  const member = $derived(library.members.all.find((m) => m.id === memberId));
+  const ready = untrack(() => open(id));
+  onDestroy(() => {
+    destroyed = true;
+    library?.close();
+  });
 
-  function choose(chosen: Member) {
-    rememberMember(id, chosen.id);
-    memberId = chosen.id;
+  async function open(id: string) {
+    const result = await joinEnsemble(id);
+    if (!result || destroyed) return;
+    library = new Library(id);
+    await library.ready;
+    library.members.join({ id: result.memberId, name: account.name });
+    joined = result;
   }
 
   setEnsembleSession({
     get id() {
       return id;
     },
-    library,
-    get member() {
-      return member!;
+    get name() {
+      return joined!.name;
     },
-    switchMember() {
-      rememberMember(id);
-      memberId = undefined;
+    get library() {
+      return library!;
+    },
+    get member() {
+      return { id: joined!.memberId, name: account.name };
     },
   });
 </script>
 
-{#await library.ready}
+{#await ready}
   <CircularProgress class="m-auto" aria-label="Loading" />
 {:then}
-  {#if member}
-    {#key member.id}
-      {@render children()}
-    {/key}
+  {#if joined}
+    {@render children()}
   {:else}
-    <MemberChooser members={library.members} onchoose={choose} />
+    <Alert class="m-4" color="error">No ensemble has this link.</Alert>
   {/if}
+{:catch error}
+  <Alert class="m-4" color="error">{error.message}</Alert>
 {/await}
