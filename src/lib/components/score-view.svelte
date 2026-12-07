@@ -311,7 +311,7 @@
         bind:clientHeight={barHeight}
       >
         <Button
-          href={resolve("/e/[ensemble]", { ensemble: ensembleId })}
+          href={resolve("/e/[ensemble]/(library)", { ensemble: ensembleId })}
           icon={ArrowLeft}
           aria-label="All pieces"
           variant="plain"

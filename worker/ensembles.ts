@@ -104,3 +104,15 @@ export async function registerPiece(
     .run();
   return new Response(null, { status: 204 });
 }
+
+export async function removeMember(
+  db: D1Database,
+  ensembleId: string,
+  memberId: string,
+): Promise<Response> {
+  await db
+    .prepare("DELETE FROM memberships WHERE ensemble_id = ? AND member_id = ?")
+    .bind(ensembleId, memberId)
+    .run();
+  return new Response(null, { status: 204 });
+}

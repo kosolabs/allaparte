@@ -6,7 +6,7 @@
   import type { Piece } from "#lib/library.js";
   import type { Revision } from "#lib/revision.js";
   import { Alert, Button, getDialogs } from "kosui";
-  import { ArrowLeft, FileUp, Trash2, Upload } from "@lucide/svelte";
+  import { FileUp, Trash2, Upload } from "@lucide/svelte";
 
   interface Report {
     file: string;
@@ -14,7 +14,7 @@
     diagnostics: readonly MnxDiagnostic[];
   }
 
-  const { id, name, library } = getEnsembleSession();
+  const { id, library } = getEnsembleSession();
   const dialogs = getDialogs();
 
   let input: HTMLInputElement;
@@ -109,15 +109,8 @@
 
 <svelte:window ondragover={(event) => event.preventDefault()} ondrop={drop} />
 
-<main class="mx-auto flex max-w-2xl flex-col gap-4 p-4">
-  <header class="flex items-center justify-between gap-2">
-    <Button
-      href={resolve("/")}
-      icon={ArrowLeft}
-      aria-label="Your ensembles"
-      variant="plain"
-    />
-    <h1 class="grow text-2xl">{name}</h1>
+<div class="flex flex-col gap-4">
+  <div class="flex justify-end">
     <Button
       variant="filled"
       icon={Upload}
@@ -141,7 +134,7 @@
       accept=".mxl,.musicxml,.xml,.mnx,.json"
       onchange={update}
     />
-  </header>
+  </div>
 
   {#each reports.filter((r) => r.error || r.diagnostics.length) as report (report.file)}
     <Alert color={report.error ? "error" : "secondary"}>
@@ -193,4 +186,4 @@
       <li>Import a MusicXML or MNX file to begin.</li>
     {/each}
   </ul>
-</main>
+</div>

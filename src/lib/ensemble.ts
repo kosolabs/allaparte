@@ -46,6 +46,20 @@ export async function joinEnsemble(id: string): Promise<Ensemble | undefined> {
   throw new Error("Connect to the internet to open this ensemble.");
 }
 
+/** Takes a member out of the ensemble, so it leaves their home page. */
+export async function removeMember(ensembleId: string, memberId: string) {
+  const response = await fetch(
+    `/api/ensembles/${ensembleId}/members/${memberId}`,
+    { method: "DELETE" },
+  );
+  if (!response.ok) throw new Error("The member couldn't be removed.");
+}
+
+/** Forgets an ensemble this account has left. */
+export function forgetEnsemble(id: string) {
+  localStorage.removeItem(ensembleKey(id));
+}
+
 /** For another account on the device, which will be another member. */
 export function forgetEnsembles() {
   for (const key of ensembleKeys()) localStorage.removeItem(key);

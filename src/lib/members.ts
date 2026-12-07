@@ -33,6 +33,17 @@ export class Members {
     setChanged(this.#names, id, { name });
   }
 
+  /** Takes them off the list, with their settings. Their ink stays. */
+  remove(memberId: string) {
+    this.#doc.transact(() => {
+      this.#names.delete(memberId);
+      this.#viewSettings.delete(memberId);
+      for (const key of this.#partsShown.keys()) {
+        if (key.startsWith(`${memberId}/`)) this.#partsShown.delete(key);
+      }
+    });
+  }
+
   viewSettings(memberId: string): ViewSettings {
     return readViewSettings(this.#viewSettings.get(memberId));
   }
