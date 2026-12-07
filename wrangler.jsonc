@@ -19,7 +19,10 @@
   },
   "vars": {
     "ALLOWED_ORIGINS": "http://localhost:5173",
+    "LOGIN": "workos",
+    "WORKOS_CLIENT_ID": "client_01M99CQ9CGM04BPD9ZM8Y7CJZN",
   },
+  "secrets": { "required": ["SESSION_SECRET", "WORKOS_API_KEY"] },
   "d1_databases": [
     {
       "binding": "DB",

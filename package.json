@@ -7,11 +7,11 @@
   "scripts": {
     "dev": "pnpm run \"/^dev:/\"",
     "dev:app": "vite dev",
-    "dev:server": "wrangler d1 migrations apply allaparte --local && wrangler dev --port 8787 --assets static",
+    "dev:server": "wrangler d1 migrations apply allaparte --local && wrangler dev --port 8787 --assets static --infer-origin-from-routes=false --var LOGIN:dev SESSION_SECRET:dev",
     "build": "vite build",
     "preview": "vite preview",
-    "prepare": "svelte-kit sync && wrangler types",
-    "check": "svelte-kit sync && wrangler types && tsc -p worker && svelte-check --tsconfig ./tsconfig.json --config ./vite.config.ts --fail-on-warnings",
+    "prepare": "svelte-kit sync && wrangler types --strict-vars=false",
+    "check": "svelte-kit sync && wrangler types --strict-vars=false && tsc -p worker && svelte-check --tsconfig ./tsconfig.json --config ./vite.config.ts --fail-on-warnings",
     "format": "prettier --write .",
     "lint": "prettier --check . && eslint .",
     "test:unit": "vitest run",
@@ -35,6 +35,7 @@
   },
   "dependencies": {
     "@lucide/svelte": "^1.1.0",
+    "jose": "^6.3.0",
     "kosui": "^0.9.0",
     "perfect-freehand": "^1.2.3",
     "y-indexeddb": "^9.0.12",

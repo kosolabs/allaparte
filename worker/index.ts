@@ -1,5 +1,7 @@
+import { auth } from "./auth";
 import { getEnsemble, registerPiece } from "./ensembles";
 import { isRegistered, ROOM_NAME } from "./rooms";
+import { readSession, sessionCookie, type Session } from "./session";
 import { getSound } from "./sounds";
 
 export { RoomSnapshot } from "./room-snapshot";
@@ -52,6 +54,37 @@ async function route(
     return stub.fetch(request);
   }
 
+  const sound = SOUND.exec(pathname);
+  if (sound && request.method === "GET") return getSound(env.SOUNDS, sound[1]);
+
+  if (pathname.startsWith("/auth/")) {
+    const response = await auth(request, env, pathname);
+    if (response) return response;
+  }
+
+  if (pathname.startsWith("/api/")) {
+    const session = await readSession(request, env);
+    if (!session) return new Response("Sign in first", { status: 401 });
+    return api(request, env, pathname, session);
+  }
+
+  return new Response("Not found", { status: 404 });
+}
+
+async function api(
+  request: Request,
+  env: Env,
+  pathname: string,
+  session: Session,
+): Promise<Response> {
+  if (pathname === "/api/me" && request.method === "GET") {
+    const { id, name } = session;
+    return Response.json(
+      { id, name },
+      { headers: { "Set-Cookie": await sessionCookie(request, env, session) } },
+    );
+  }
+
   const ensemble = ENSEMBLE.exec(pathname);
   if (ensemble && request.method === "GET") {
     return getEnsemble(env.DB, ensemble[1]);
@@ -60,13 +93,6 @@ async function route(
   const piece = PIECE.exec(pathname);
   if (piece && request.method === "PUT") {
     return registerPiece(env.DB, piece[1], piece[2]);
-  }
-
-  const sound = SOUND.exec(pathname);
-  if (sound && request.method === "GET") return getSound(env.SOUNDS, sound[1]);
-
-  if (pathname === "/auth/me") {
-    return Response.json({ authenticated: false, user: null });
   }
 
   return new Response("Not found", { status: 404 });

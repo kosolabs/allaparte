@@ -109,17 +109,27 @@ that, the piece lives in Allaparte and Viritura.
 
 ## Ensembles and access
 
-In the first version, an ensemble is a library of music and setlists with
-one generated link. Everyone with the link can do everything; there are no
-accounts or roles. Each device asks who is using it: the musician picks
-themselves from the ensemble's members or adds themselves. A member has an
-ID that doesn't change with their name, so personal settings and annotations
-have an owner, and a later login can attach an account to an existing
-member. Everyone with the link is trusted, so nothing stops anyone from
-choosing to be someone else.
+Everyone signs in. Allaparte runs no login of its own: WorkOS AuthKit's
+hosted page signs people in (by email code, Apple or Google), and Allaparte
+keeps the account in a signed cookie for six months, renewed whenever the
+app opens. Offline, the app opens as the account last signed in on the
+device, so an expired login never stops a musician opening music.
 
-Until there are logins, only the operator can create ensembles, using an
-operator script. Losing the link means losing access to the ensemble, though
+The ensemble API requires a signed-in account. Live documents (snapshots
+and signaling) are reached by room ID alone, the way Viritura's editor
+reaches them: its requests carry no cookies, so the unmodified editor keeps
+working. An ensemble's link holds its library's room ID, so whoever has the
+link can read the library either way.
+
+An ensemble is a library of music and setlists with one generated link.
+Everyone with the link can do everything; there are no roles. Each device
+asks who is using it: the musician picks themselves from the ensemble's
+members or adds themselves. A member has an ID that doesn't change with
+their name, so personal settings and annotations have an owner. Everyone
+with the link is trusted, so nothing stops anyone from choosing to be
+someone else.
+
+Only the operator can create ensembles, using an operator script. Losing the link means losing access to the ensemble, though
 the operator can look it up with the same script.
 
 Ensembles bring their own arrangements and are responsible for what they make
@@ -133,8 +143,8 @@ Because anyone can edit:
 - The viewer opens in view mode. Editing is a mode you switch into, so a
   stray touch on a music stand doesn't change the shared score.
 
-Later, people sign in and belong to ensembles, and can keep personal
-setlists alongside the ensemble's shared ones.
+Later, people can keep personal setlists alongside the ensemble's shared
+ones.
 
 ## Workflow
 
@@ -246,7 +256,7 @@ flowchart TB
 
   subgraph Cloudflare
     Static["Static assets: app and editor"]
-    Worker["Worker: ensemble API, /auth/me stub"]
+    Worker["Worker: sign-in, ensemble API"]
     Signaling["Durable Object: signaling (one)"]
     Snapshots["Durable Objects: snapshot store (one per room)"]
     D1[("D1: ensembles, rooms, metadata")]
@@ -313,8 +323,10 @@ large snapshots.
   chunks.
 - **Ensemble API** (a Worker): registers new pieces in an ensemble, and
   stores and returns original uploaded files (in R2).
-- **`/auth/me`** (a Worker route): answers "signed out", because the
-  self-hosted editor sends its account checks to Allaparte's server.
+- **Sign-in** (`/auth/*`, Worker routes): sends the browser to WorkOS and
+  sets the session cookie when it comes back. `/auth/me` answers "signed
+  out", because the self-hosted editor sends its account checks there and
+  has no accounts of its own.
 - **D1** (Cloudflare's hosted SQLite): ensembles, registered rooms and
   metadata. Postgres later, through Hyperdrive, if Allaparte needs to scale.
 
