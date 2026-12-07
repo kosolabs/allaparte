@@ -16,12 +16,7 @@ pnpm dev
 ```
 
 `pnpm dev` runs the app and a local copy of its server. Locally, signing in asks
-only for a name, and anyone can be anyone. Create an ensemble and open the link
-it prints:
-
-```bash
-pnpm ensemble:create "Name"
-```
+only for a name, and anyone can be anyone.
 
 To edit a piece with its **Edit in Viritura** button, also run Viritura's editor
 against the local server:
@@ -70,8 +65,6 @@ Allaparte runs on Cloudflare: the app and its server at `app.allaparte.com`, and
 Viritura's editor at `editor.allaparte.com`. Merging to `main` deploys both, once
 the tests pass. D1 migrations apply before the new server starts, so they must
 also work with the old one.
-
-To create an ensemble there, add `--remote` to `pnpm ensemble:create`.
 
 Setting up a new Cloudflare account, before the first deploy:
 

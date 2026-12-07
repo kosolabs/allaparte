@@ -6,7 +6,7 @@
   import type { Piece } from "#lib/library.js";
   import type { Revision } from "#lib/revision.js";
   import { Alert, Button, getDialogs } from "kosui";
-  import { FileUp, Trash2, Upload } from "@lucide/svelte";
+  import { ArrowLeft, FileUp, Trash2, Upload } from "@lucide/svelte";
 
   interface Report {
     file: string;
@@ -110,8 +110,14 @@
 <svelte:window ondragover={(event) => event.preventDefault()} ondrop={drop} />
 
 <main class="mx-auto flex max-w-2xl flex-col gap-4 p-4">
-  <header class="flex items-center justify-between">
-    <h1 class="text-2xl">{name}</h1>
+  <header class="flex items-center justify-between gap-2">
+    <Button
+      href={resolve("/")}
+      icon={ArrowLeft}
+      aria-label="Your ensembles"
+      variant="plain"
+    />
+    <h1 class="grow text-2xl">{name}</h1>
     <Button
       variant="filled"
       icon={Upload}

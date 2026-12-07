@@ -127,8 +127,8 @@ everything; there are no roles. A member has an ID of its own, kept with
 the ensemble's memberships, so personal settings and annotations have an
 owner.
 
-Only the operator can create ensembles, using an operator script. Losing the link means losing access to the ensemble, though
-the operator can look it up with the same script.
+Any account can create an ensemble. The home page lists the ensembles the
+account belongs to.
 
 Ensembles bring their own arrangements and are responsible for what they make
 available.
@@ -146,9 +146,8 @@ ones.
 
 ## Workflow
 
-1. **Create an ensemble.** The operator runs the operator script, which
-   creates the ensemble and prints its link. Share the link with the
-   band.
+1. **Create an ensemble.** Sign in and create it from the home page. Share
+   its link with the band.
 2. **Import pieces.** Drop MNX or MusicXML files (`.musicxml` or `.mxl`, full
    scores rather than separate parts) onto the ensemble. For a chart from
    MuseScore, run `pnpm export:musescore Song.mscz` and drop the `Song.mnx`
@@ -319,9 +318,9 @@ large snapshots.
   Viritura host claim (`_meta.hostClientId`), which would otherwise lock
   later editors out. The bytes live in the object's own storage, in 1 MB
   chunks.
-- **Ensemble API** (a Worker): joins accounts to ensembles, registers new
-  pieces in an ensemble, and stores and returns original uploaded files (in
-  R2).
+- **Ensemble API** (a Worker): creates ensembles, lists an account's, joins
+  accounts to them, registers new pieces in an ensemble, and stores and
+  returns original uploaded files (in R2).
 - **Sign-in** (`/auth/*`, Worker routes): sends the browser to WorkOS and
   sets the session cookie when it comes back. `/auth/me` answers "signed
   out", because the self-hosted editor sends its account checks there and
@@ -329,10 +328,7 @@ large snapshots.
 - **D1** (Cloudflare's hosted SQLite): ensembles, registered rooms and
   memberships. Postgres later, through Hyperdrive, if Allaparte needs to scale.
 
-An **operator script**, run with Cloudflare's `wrangler` against D1, creates
-ensembles and looks up their links. Until there are logins, it is the only
-way to create one, and everything else requires a valid ensemble: signaling
-and snapshots only accept rooms registered to an ensemble.
+Signaling and snapshots only accept rooms registered to an ensemble.
 
 Durable Objects and D1 are placed in western North America, near the band
 in Seattle.

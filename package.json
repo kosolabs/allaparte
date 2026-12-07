@@ -16,8 +16,6 @@
     "lint": "prettier --check . && eslint .",
     "test:unit": "vitest run",
     "test": "pnpm run \"/^(build|check|lint|test:unit)$/\"",
-    "ensemble:create": "tsx scripts/create-ensemble.ts",
-    "ensemble:list": "wrangler d1 execute allaparte --command \"SELECT * FROM ensembles\"",
     "render": "cargo run -q --manifest-path tools/render-mnx/Cargo.toml --",
     "render:compare": "tsx tools/render-compare/compare.ts",
     "export:musescore": "tsx tools/export-musescore/export.ts",

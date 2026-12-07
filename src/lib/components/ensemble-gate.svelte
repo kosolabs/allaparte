@@ -1,6 +1,6 @@
 <script lang="ts">
   import { getSignedIn } from "#lib/account.js";
-  import { joinEnsemble, type Joined } from "#lib/ensemble.js";
+  import { joinEnsemble, type Ensemble } from "#lib/ensemble.js";
   import { setEnsembleSession } from "#lib/ensemble-session.js";
   import { Library } from "#lib/library.js";
   import { Alert, CircularProgress } from "kosui";
@@ -10,7 +10,7 @@
 
   const { account } = getSignedIn();
   let library = $state.raw<Library>();
-  let joined = $state.raw<Joined>();
+  let joined = $state.raw<Ensemble>();
   let destroyed = false;
 
   const ready = untrack(() => open(id));
