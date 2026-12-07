@@ -78,8 +78,7 @@ or "always show courtesy accidentals."
 Which parts a musician sees is their choice, like the rest of their layout.
 They can pick any combination, such as their own part plus the vocal line as
 a cue. The viewer builds that view by adding a layout and a score to the MNX
-it renders; the engine needs no changes for this. The file's own scores and
-parts are presets to start from.
+it renders. The file's own scores and parts are presets to start from.
 
 ### Kept: musical content
 
@@ -346,8 +345,8 @@ first rather than built in Allaparte.
 
 The viewer around the engine (scrolling, zoom, page turns, the annotation
 layer) is where Allaparte needs the most customization, so Allaparte has its
-own. Viritura's framework-free `@viritura/score-viewer` is a reference for it,
-and possibly a starting point.
+own. What it shares with Viritura's viewer lives in the engine (see
+[Depending on Viritura](#depending-on-viritura)).
 
 Layout runs in the browser. The server never interprets MNX.
 
@@ -370,13 +369,15 @@ but keeps binaries in Git history or adds a release for every change.
 
 Allaparte relies on Viritura internals that upstream doesn't promise to keep
 stable, such as the score's Yjs layout, the host claim and the live
-endpoints. So the pin moves when a change is worth having, not continuously,
-and each move is checked against the live-editing spike.
+endpoints, so each move of the pin is checked against the live-editing spike.
 
-Allaparte changes Viritura only after a problem has been reproduced in
-Allaparte itself and working around it from outside would be harder. Fixes go
-upstream as pull requests. If one can't wait for upstream, the submodule can
-point at a branch of a fork instead.
+Viritura is planned to have a viewer activity of its own, showing a score the
+way a musician chooses, inside the editor. Both viewers stand on the engine,
+so what the musician controls (ignoring the arranger's presentation, choosing
+parts, reflowing for the screen, placing page turns) becomes engine options
+rather than changes Allaparte makes to the MNX. Allaparte keeps its own
+transform for each until the option exists. Ensemble features (the library,
+setlists, members, offline) are Allaparte's own.
 
 The editor is hosted at editor.allaparte.com, unmodified. Its built-in content
 security policy allows only Viritura's servers and its own address, so
@@ -387,12 +388,12 @@ is too large for static assets and is kept in R2.
 | Need                                   | In Viritura today                        | Allaparte's approach                                         |
 | -------------------------------------- | ---------------------------------------- | ------------------------------------------------------------ |
 | Self-hosted editor uses Allaparte      | API address is a build setting           | Build Viritura with Allaparte's server as its API address    |
-| Ignore page layout, engraving choices  | No engine option                         | Strip them from the MNX before rendering (tested)            |
+| Ignore page layout, engraving choices  | No engine option                         | Engine option; until then, strip them from the rendered MNX  |
 | MNX-to-Yjs projection                  | In unpublished `@viritura/crdt`          | Import from the submodule                                    |
 | MusicXML to MNX in the browser         | `@viritura/musicxml` is unpublished      | Import from the submodule                                    |
 | Stale host claims in durable pieces    | Editor claims host on its first edit     | Server and clients delete claims (tested); or change Viritura |
-| Show any combination of parts          | Renders a layout from the MNX            | Add a reader layout and score to the rendered MNX (tested)   |
-| Page turns placed for performers       | Not supported                            | Change Viritura upstream                                     |
+| Show any combination of parts          | Renders a layout from the MNX            | Engine option; until then, add a layout to the rendered MNX  |
+| Page turns placed for performers       | Not supported                            | Engine option                                                |
 
 Seven of the band's charts were converted from MuseScore and rendered. The
 music itself comes through intact: in the five checked note by note, every
