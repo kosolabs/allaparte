@@ -15,8 +15,9 @@ pnpm build:viritura
 pnpm dev
 ```
 
-`pnpm dev` runs the app and a local copy of its server. Create an ensemble and
-open the link it prints:
+`pnpm dev` runs the app and a local copy of its server. Locally, signing in asks
+only for a name, and anyone can be anyone. Create an ensemble and open the link
+it prints:
 
 ```bash
 pnpm ensemble:create "Name"
@@ -81,6 +82,21 @@ pnpm exec wrangler r2 object put allaparte-sounds/Shan-SGM-Pro-15.sf2 --remote \
   --file vendor/viritura/packages/audio/assets/sounds/Shan-SGM-Pro-15.sf2
 ```
 
-Put the database's ID in `wrangler.jsonc`. In the `allaparte-release` GitHub
+Put the database's ID in `wrangler.jsonc`.
+
+Sign-in goes through [WorkOS AuthKit](https://workos.com/docs/authkit). In the
+WorkOS dashboard, add `https://app.allaparte.com/auth/callback` as a redirect
+URI and `https://app.allaparte.com/` as the sign-out redirect, and turn on the
+sign-in methods. Put the client ID in `wrangler.jsonc` as `WORKOS_CLIENT_ID`,
+then set the two secrets:
+
+```bash
+pnpm exec wrangler secret put WORKOS_API_KEY
+openssl rand -base64 32 | pnpm exec wrangler secret put SESSION_SECRET
+```
+
+Changing `SESSION_SECRET` signs everyone out.
+
+In the `allaparte-release` GitHub
 environment, set the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`,
 an account API token that can edit Workers, Workers routes and D1.
