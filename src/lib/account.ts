@@ -4,6 +4,7 @@ import { forgetEnsembles } from "./ensemble.js";
 export interface Account {
   id: string;
   name: string;
+  picture?: string;
 }
 
 export interface SignedIn {

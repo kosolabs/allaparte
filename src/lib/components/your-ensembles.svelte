@@ -1,10 +1,11 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
-  import { signOut, type Account } from "#lib/account.js";
+  import type { Account } from "#lib/account.js";
+  import AccountMenu from "#lib/components/account-menu.svelte";
   import { createEnsemble, yourEnsembles } from "#lib/ensemble.js";
   import { Plus } from "@lucide/svelte";
-  import { Button, CircularProgress, getDialogs } from "kosui";
+  import { Button, CircularProgress, getDialogs, TopAppBar } from "kosui";
 
   const { account }: { account: Account } = $props();
   const dialogs = getDialogs();
@@ -31,12 +32,14 @@
   }
 </script>
 
-<main class="mx-auto flex max-w-2xl flex-col gap-4 p-4">
-  <header class="flex items-center justify-between gap-2">
-    <h1 class="grow text-2xl">Your ensembles</h1>
+<TopAppBar>
+  <h1 class="truncate">Your ensembles</h1>
+  {#snippet trailing()}
     <Button variant="filled" icon={Plus} onclick={create}>New ensemble</Button>
-  </header>
-
+    <AccountMenu {account} />
+  {/snippet}
+</TopAppBar>
+<main class="mx-auto flex max-w-2xl flex-col gap-4 p-4">
   {#await ensembles}
     <CircularProgress class="m-auto" aria-label="Loading" />
   {:then ensembles}
@@ -57,9 +60,4 @@
       {/each}
     </ul>
   {/await}
-
-  <footer class="flex items-center gap-2 text-sm">
-    Signed in as {account.name}
-    <Button variant="text" onclick={signOut}>Sign out</Button>
-  </footer>
 </main>

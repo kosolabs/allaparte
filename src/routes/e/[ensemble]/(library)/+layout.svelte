@@ -2,14 +2,17 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import { getSignedIn } from "#lib/account.js";
+  import AccountMenu from "#lib/components/account-menu.svelte";
   import ShareButton from "#lib/components/share-button.svelte";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { ArrowLeft } from "@lucide/svelte";
-  import { Button, Tab, TabList, TabPanel, Tabs } from "kosui";
+  import { Button, Tab, TabList, TabPanel, Tabs, TopAppBar } from "kosui";
   import type { Snippet } from "svelte";
 
   const { children }: { children: Snippet } = $props();
 
+  const { account } = getSignedIn();
   const { id, name } = getEnsembleSession();
 
   const sections = {
@@ -26,17 +29,22 @@
   );
 </script>
 
-<main class="mx-auto flex max-w-2xl flex-col gap-4 p-4">
-  <header class="flex items-center gap-2">
+<TopAppBar>
+  {#snippet leading()}
     <Button
       href={resolve("/")}
       icon={ArrowLeft}
       aria-label="Your ensembles"
       variant="plain"
     />
-    <h1 class="grow truncate text-2xl">{name}</h1>
+  {/snippet}
+  <h1 class="truncate">{name}</h1>
+  {#snippet trailing()}
     <ShareButton what={name} />
-  </header>
+    <AccountMenu {account} />
+  {/snippet}
+</TopAppBar>
+<main class="mx-auto flex max-w-2xl flex-col gap-4 p-4">
   <Tabs
     class="flex flex-col gap-4"
     value={section}

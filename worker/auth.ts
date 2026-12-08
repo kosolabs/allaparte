@@ -138,6 +138,7 @@ function workos(env: Env): LoginProvider {
       return {
         id: user.id,
         name: name || user.email,
+        ...(user.profile_picture_url && { picture: user.profile_picture_url }),
         ...(typeof sid === "string" && { providerSession: sid }),
       };
     },
@@ -159,6 +160,7 @@ interface WorkosAuthentication {
     email: string;
     first_name: string | null;
     last_name: string | null;
+    profile_picture_url?: string | null;
   };
   access_token: string;
 }
