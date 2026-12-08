@@ -19,6 +19,7 @@
     scores: resolve("/e/[ensemble]/(library)", { ensemble: id }),
     setlists: resolve("/e/[ensemble]/(library)/setlists", { ensemble: id }),
     members: resolve("/e/[ensemble]/(library)/members", { ensemble: id }),
+    parts: resolve("/e/[ensemble]/(library)/parts", { ensemble: id }),
   };
   type Section = keyof typeof sections;
 
@@ -54,6 +55,7 @@
       <Tab value="scores">Scores</Tab>
       <Tab value="setlists">Setlists</Tab>
       <Tab value="members">Members</Tab>
+      <Tab value="parts">Your parts</Tab>
     </TabList>
     <TabPanel value={section}>{@render children()}</TabPanel>
   </Tabs>

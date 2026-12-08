@@ -8,6 +8,12 @@ export interface Member {
   name: string;
 }
 
+/** The entries a musician prefers to see, by name, and the order of the list. */
+export interface PartsPreference {
+  shown: readonly string[];
+  order: readonly string[];
+}
+
 /**
  * The musicians of an ensemble and their settings, kept in its library
  * document under IDs that don't change when a name does.
@@ -38,6 +44,7 @@ export class Members {
     this.#doc.transact(() => {
       this.#names.delete(memberId);
       this.#viewSettings.delete(memberId);
+      this.#preferredParts.delete(memberId);
       for (const perPiece of [this.#partsShown, this.#partsOrder]) {
         for (const key of perPiece.keys()) {
           if (key.startsWith(`${memberId}/`)) perPiece.delete(key);
@@ -54,12 +61,17 @@ export class Members {
     setChanged(this.#viewSettings, memberId, settings);
   }
 
-  partsShown(memberId: string, pieceId: string): PartsShown {
-    return this.#partsShown.get(`${memberId}/${pieceId}`) ?? FULL_SCORE;
+  /** The parts they chose for the piece, if they chose any. */
+  partsShown(memberId: string, pieceId: string): readonly string[] | undefined {
+    const shown = this.#partsShown.get(`${memberId}/${pieceId}`);
+    return shown === FULL_SCORE ? undefined : shown;
   }
 
+  /** Choosing the full score clears their choice for the piece. */
   setPartsShown(memberId: string, pieceId: string, shown: PartsShown) {
-    setChanged(this.#partsShown, `${memberId}/${pieceId}`, shown);
+    const key = `${memberId}/${pieceId}`;
+    if (shown === FULL_SCORE) this.#partsShown.delete(key);
+    else setChanged(this.#partsShown, key, shown);
   }
 
   partsOrder(memberId: string, pieceId: string): readonly string[] {
@@ -68,6 +80,14 @@ export class Members {
 
   setPartsOrder(memberId: string, pieceId: string, order: readonly string[]) {
     setChanged(this.#partsOrder, `${memberId}/${pieceId}`, order);
+  }
+
+  preferredParts(memberId: string): PartsPreference {
+    return this.#preferredParts.get(memberId) ?? { shown: [], order: [] };
+  }
+
+  setPreferredParts(memberId: string, preference: PartsPreference) {
+    setChanged(this.#preferredParts, memberId, preference);
   }
 
   get #names() {
@@ -80,6 +100,10 @@ export class Members {
 
   get #partsShown() {
     return this.#doc.getMap<PartsShown>("partsShown");
+  }
+
+  get #preferredParts() {
+    return this.#doc.getMap<PartsPreference>("preferredParts");
   }
 
   get #partsOrder() {

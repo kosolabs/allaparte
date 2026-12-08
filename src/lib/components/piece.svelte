@@ -10,6 +10,12 @@
     type MemberInk,
   } from "#lib/ink.svelte.js";
   import { readMetadata } from "#lib/metadata.js";
+  import {
+    FULL_SCORE,
+    partsOf,
+    preferredParts,
+    type PartsShown,
+  } from "#lib/parts-shown.js";
   import { Room } from "#lib/room.js";
   import { readRemovedBars, readScore } from "#lib/score.js";
   import { neighbors } from "#lib/setlists.js";
@@ -39,20 +45,33 @@
   });
 
   let settings = $state(members.viewSettings(member.id));
-  let shownParts = $state(untrack(() => members.partsShown(member.id, id)));
+  let chosenParts = $state<PartsShown | undefined>(
+    untrack(() => members.partsShown(member.id, id)),
+  );
   let partsOrder = $state(untrack(() => members.partsOrder(member.id, id)));
+  const preferred = untrack(() => members.preferredParts(member.id).shown);
   $effect(() => members.setViewSettings(member.id, $state.snapshot(settings)));
-  $effect(() =>
-    members.setPartsShown(member.id, id, $state.snapshot(shownParts)),
-  );
-  $effect(() =>
-    members.setPartsOrder(member.id, id, $state.snapshot(partsOrder)),
-  );
+
+  function choose(shown: PartsShown) {
+    chosenParts = shown;
+    members.setPartsShown(member.id, id, shown);
+  }
+
+  function arrange(order: readonly string[]) {
+    partsOrder = order;
+    members.setPartsOrder(member.id, id, order);
+  }
 
   const subscribe = docSubscriber(room.doc);
   const mnx = $derived.by(() => {
     subscribe();
     return readScore(room.doc);
+  });
+  const shownParts = $derived(
+    chosenParts ?? (mnx ? preferredParts(partsOf(mnx), preferred) : FULL_SCORE),
+  );
+  $effect(() => {
+    if (mnx) library.recordParts(id, mnx);
   });
   const removedBars = $derived.by(() => {
     subscribe();
@@ -101,8 +120,8 @@
       {title}
       {account}
       bind:settings
-      bind:shownParts
-      bind:partsOrder
+      bind:shownParts={() => shownParts, choose}
+      bind:partsOrder={() => partsOrder, arrange}
       {ink}
       othersInk={othersInk(ink)}
       onpastend={next && (() => goto(pieceHref(next.pieceId)))}

@@ -115,6 +115,20 @@ export function arrangeParts(
 }
 
 /**
+ * The entries whose names the musician prefers, in their order of preference,
+ * or the full score when none of them draws a staff.
+ */
+export function preferredParts(
+  parts: Part[],
+  preferred: readonly string[],
+): PartsShown {
+  const ids = preferred.flatMap((name) =>
+    parts.filter((part) => part.name === name).map((part) => part.id),
+  );
+  return ids.some((id) => id !== CHORDS) ? ids : FULL_SCORE;
+}
+
+/**
  * The score with a single score showing only the given parts, top to bottom
  * in the order given. The full score keeps the order of the file's first
  * layout.
