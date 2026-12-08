@@ -62,11 +62,15 @@ MusicXML converter fills it only when called with
 - Slur and tie placement (above or below).
 - Explicit beam groupings.
 - Courtesy accidentals.
+- Chord symbol style (`_x.viritura.chordSymbolStyle`): how qualities such
+  as major seventh and minor are written, and whether extensions are
+  raised.
 
 The engine applies standard engraving practice when these are absent; for
 example, it beams notes automatically when a file has no explicit beams.
-Musicians may later get preferences for some of these, such as "beam by beat"
-or "always show courtesy accidentals."
+The chord symbol style is already the musician's to choose. Musicians may
+later get preferences for others, such as "beam by beat" or "always show
+courtesy accidentals."
 
 ### Starting points the musician can change: parts and staves
 
@@ -211,6 +215,9 @@ white page dazzles.
 - Staff size.
 - Light, dark or system theme.
 - Page size fitted to the device.
+- Chord symbol style: C△7, Cmaj7 or CM7; Dm7, Dmin7, D−7 or d7; symbols or
+  words for diminished, half-diminished and augmented; raised or baseline
+  extensions.
 
 **Later**
 
@@ -422,6 +429,7 @@ is too large for static assets and is kept in R2.
 | MusicXML to MNX in the browser         | `@viritura/musicxml` is unpublished      | Import from the submodule                                    |
 | Stale host claims in durable pieces    | Editor claims host on its first edit     | Server and clients delete claims (tested); or change Viritura |
 | Show any combination of parts          | Renders a layout from the MNX            | Engine option; until then, add a layout to the rendered MNX  |
+| Chord symbol style chosen by musician  | Read from the MNX only                   | Engine option; until then, set it in the rendered MNX        |
 | Page turns placed for performers       | Not supported                            | Engine option                                                |
 
 Seven of the band's charts were converted from MuseScore and rendered. The

@@ -1,4 +1,8 @@
 import type { LayoutOptions } from "#viritura/engine";
+import {
+  readChordSymbolStyle,
+  type ChordSymbolStyle,
+} from "./chord-symbol-style.js";
 
 export interface Range {
   min: number;
@@ -37,6 +41,7 @@ export interface ViewSettings {
   zoomLocked: boolean;
   /** Show every musician's ink, each in a color of their own. */
   everyonesInk: boolean;
+  chordSymbols: ChordSymbolStyle;
 }
 
 /** View settings from storage, with defaults for anything missing or invalid. */
@@ -54,6 +59,7 @@ export function readViewSettings(saved: unknown): ViewSettings {
     fillPages: fields.fillPages !== false,
     zoomLocked: fields.zoomLocked === true,
     everyonesInk: fields.everyonesInk === true,
+    chordSymbols: readChordSymbolStyle(fields.chordSymbols),
   };
 }
 
