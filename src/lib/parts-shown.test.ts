@@ -1,6 +1,12 @@
 import { expect, test } from "vitest";
 import type { Json } from "./json.js";
-import { FULL_SCORE, partsOf, showParts } from "./parts-shown.js";
+import {
+  arrangeParts,
+  FULL_SCORE,
+  partsOf,
+  showParts,
+  type PartsShown,
+} from "./parts-shown.js";
 
 const NOTE = { duration: { base: "whole" }, notes: [{ pitch: { step: "C" } }] };
 const REST = { duration: { base: "whole" }, rest: {} };
@@ -67,6 +73,37 @@ test("like-named parts are numbered", () => {
     "Bandoneon 1",
     "Voice",
     "Bandoneon 2",
+  ]);
+});
+
+test("parts keep their place in the musician's order whether shown or not", () => {
+  const parts = partsOf(score({ clarinet: "x", voice: "x", piano: "x" }));
+  const arranged = (shown: PartsShown, order: string[]) =>
+    arrangeParts(parts, shown, order).map((part) => part.id);
+
+  expect(arranged(["voice"], ["piano", "clarinet", "voice"])).toEqual([
+    "piano",
+    "clarinet",
+    "voice",
+  ]);
+  expect(arranged(FULL_SCORE, ["piano", "clarinet", "voice"])).toEqual([
+    "piano",
+    "clarinet",
+    "voice",
+  ]);
+});
+
+test("without a saved order, the parts shown come first and the rest follow in the file's order", () => {
+  const parts = partsOf(score({ clarinet: "x", voice: "x", piano: "x" }));
+  const arranged = (shown: PartsShown, order: string[]) =>
+    arrangeParts(parts, shown, order).map((part) => part.id);
+
+  expect(arranged(["piano"], [])).toEqual(["piano", "clarinet", "voice"]);
+  expect(arranged(FULL_SCORE, [])).toEqual(["clarinet", "voice", "piano"]);
+  expect(arranged(FULL_SCORE, ["voice", "gone"])).toEqual([
+    "voice",
+    "clarinet",
+    "piano",
   ]);
 });
 

@@ -34,6 +34,8 @@
     account: Account | undefined;
     settings: ViewSettings;
     shownParts: PartsShown;
+    /** Every part, in the order the musician listed them. */
+    partsOrder: readonly string[];
     ink: Ink;
     /** Other musicians' ink, when shown. */
     othersInk: MemberInk[];
@@ -52,6 +54,7 @@
     account,
     settings = $bindable(),
     shownParts = $bindable(),
+    partsOrder = $bindable(),
     ink,
     othersInk,
     onpastend,
@@ -323,7 +326,11 @@
           {#snippet trailing()}
             {@render end?.()}
             {#if parts.length > 1}
-              <PartsMenu {parts} bind:shown={shownParts} />
+              <PartsMenu
+                {parts}
+                bind:shown={shownParts}
+                bind:order={partsOrder}
+              />
             {/if}
             <ViewSettingsMenu bind:settings inkColors={othersInk} />
             <AccountMenu {account} />
