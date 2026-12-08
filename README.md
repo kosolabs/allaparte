@@ -55,6 +55,15 @@ It lays the score out on the Viritura editor's default page setup, stacks the
 pages into one SVG and crops it to the music. `pnpm render --help` lists the
 options.
 
+To draw a MusicXML file, convert it the way the app imports it and render the
+result. It takes the same options:
+
+```bash
+pnpm render:musicxml score.mxl -o score.svg
+```
+
+For a MuseScore score, export it as MusicXML from MuseScore first.
+
 To see how other engines draw the same scores as some of the engine's tests,
 give parts of the tests' names:
 
