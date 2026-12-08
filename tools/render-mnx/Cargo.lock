@@ -925,6 +925,8 @@ version = "0.1.0"
 dependencies = [
  "js-sys",
  "jsonschema",
+ "num-bigint",
+ "num-rational",
  "regress",
  "serde",
  "serde_json",
