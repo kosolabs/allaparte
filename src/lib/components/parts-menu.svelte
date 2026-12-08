@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     arrangeParts,
+    CHORDS,
     FULL_SCORE,
     type Part,
     type PartsShown,
@@ -28,14 +29,26 @@
   let anchorEl: HTMLElement | undefined = $state();
 
   const chosen = $derived(shown === FULL_SCORE ? [] : shown);
+  const chosenParts = $derived(
+    chosen.filter((chosenId) => chosenId !== CHORDS),
+  );
   const rows = $derived(arrangeParts(parts, shown, order));
 
-  function toggle(partId: string) {
+  /** Whether the musician may tick or untick the row. */
+  function changeable({ id }: Part): boolean {
+    if (id === CHORDS) return shown !== FULL_SCORE;
+    return !(chosenParts.length === 1 && chosenParts[0] === id);
+  }
+
+  /** Ticking a part from the full score keeps the chords the file shows on it. */
+  function toggle(part: Part) {
     arrange(
-      rows.map((part) => part.id),
-      chosen.includes(partId)
-        ? chosen.filter((chosenId) => chosenId !== partId)
-        : [...chosen, partId],
+      rows.map((row) => row.id),
+      chosen.includes(part.id)
+        ? chosen.filter((chosenId) => chosenId !== part.id)
+        : shown === FULL_SCORE && part.showsChords
+          ? [CHORDS, part.id]
+          : [...chosen, part.id],
     );
   }
 
@@ -93,17 +106,17 @@
   <MenuDivider />
   <List class="pt-0" aria-label="Parts" onReorder={reorder}>
     {#each rows as part (part.id)}
-      {@const checked = chosen.includes(part.id)}
+      {@const checkboxId = `${id}-${encodeURIComponent(part.id)}`}
       <ListItem reorderable>
         {#snippet leading()}
           <Checkbox
-            id="{id}-{part.id}"
-            {checked}
-            disabled={checked && chosen.length === 1}
-            onchange={() => toggle(part.id)}
+            id={checkboxId}
+            checked={chosen.includes(part.id)}
+            disabled={!changeable(part)}
+            onchange={() => toggle(part)}
           />
         {/snippet}
-        <label for="{id}-{part.id}" class="block">{part.name}</label>
+        <label for={checkboxId} class="block">{part.name}</label>
       </ListItem>
     {/each}
   </List>

@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import type { Json } from "./json.js";
 import {
   arrangeParts,
+  CHORDS,
   FULL_SCORE,
   partsOf,
   showParts,
@@ -53,15 +54,36 @@ function score(bars: Record<string, string>): Json {
   };
 }
 
+/** The score with chords in the given bars, shown in the file on the piano. */
+function withChords(mnx: Json, bars: string): Json {
+  const measures = (mnx.global as { measures: Json[] }).measures;
+  [...bars].forEach((bar, i) => {
+    if (bar === "-") return;
+    const hide = bar === "h" || undefined;
+    measures[i]!._x = { viritura: { chordSymbols: [{ position: {}, hide }] } };
+  });
+  const piano = (mnx.parts as Json[])[2]!;
+  piano._x = { viritura: { chordSymbolVisibility: "show" } };
+  return mnx;
+}
+
+const chordsShownOn = (mnx: Json) =>
+  (mnx.parts as Json[])
+    .filter((part) => {
+      const x = part._x as { viritura?: Json } | undefined;
+      return x?.viritura?.chordSymbolVisibility === "show";
+    })
+    .map((part) => part.id);
+
 const readerScore = (mnx: Json) => (mnx.scores as Json[])[0]!;
 const readerLayout = (mnx: Json) => (mnx.layouts as Json[]).at(-1)!;
 
 test("every part is listed, named or numbered", () => {
   const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
   expect(partsOf(mnx)).toEqual([
-    { id: "clarinet", name: "Clarinet in B♭" },
-    { id: "voice", name: "Voice" },
-    { id: "piano", name: "Part 3" },
+    { id: "clarinet", name: "Clarinet in B♭", showsChords: false },
+    { id: "voice", name: "Voice", showsChords: false },
+    { id: "piano", name: "Part 3", showsChords: false },
   ]);
 });
 
@@ -105,6 +127,32 @@ test("without a saved order, the parts shown come first and the rest follow in t
     "clarinet",
     "piano",
   ]);
+});
+
+test("Chords is listed before the first part the file shows them on", () => {
+  const mnx = withChords(score({ clarinet: "x", voice: "x", piano: "x" }), "c");
+  expect(partsOf(mnx).map((part) => part.id)).toEqual([
+    "clarinet",
+    "voice",
+    CHORDS,
+    "piano",
+  ]);
+});
+
+test("Chords isn't listed when the score's only chords are hidden", () => {
+  const mnx = withChords(score({ clarinet: "x", voice: "x", piano: "x" }), "h");
+  expect(partsOf(mnx).map((part) => part.id)).not.toContain(CHORDS);
+});
+
+test("chords are shown only over the part below Chords, or the last part when none is below", () => {
+  const mnx = withChords(score({ clarinet: "x", voice: "x", piano: "x" }), "c");
+
+  expect(chordsShownOn(showParts(mnx, [CHORDS, "clarinet", "piano"]))).toEqual([
+    "clarinet",
+  ]);
+  expect(chordsShownOn(showParts(mnx, ["voice", CHORDS]))).toEqual(["voice"]);
+  expect(chordsShownOn(showParts(mnx, ["voice", "piano"]))).toEqual([]);
+  expect(chordsShownOn(showParts(mnx, FULL_SCORE))).toEqual(["piano"]);
 });
 
 test("the shown parts are in the order given, in written pitch, each part's staves braced and labelled once", () => {
@@ -244,6 +292,23 @@ test("bars collapse into a multimeasure rest only where every shown part rests",
   expect(
     readerScore(showParts(mnx, ["clarinet", "piano"])).multimeasureRests,
   ).toEqual([]);
+});
+
+test("while chords are shown, a multimeasure rest breaks where the chord changes", () => {
+  const mnx = withChords(
+    score({ clarinet: "x-----", voice: "xxxxxx", piano: "xxxxxx" }),
+    "c--ch-",
+  );
+
+  expect(
+    readerScore(showParts(mnx, [CHORDS, "clarinet"])).multimeasureRests,
+  ).toEqual([
+    { start: "m1", duration: 2 },
+    { start: "m4", duration: 2 },
+  ]);
+  expect(readerScore(showParts(mnx, ["clarinet"])).multimeasureRests).toEqual([
+    { start: "m1", duration: 5 },
+  ]);
 });
 
 test("a multimeasure rest breaks where any shown part's rest breaks", () => {
