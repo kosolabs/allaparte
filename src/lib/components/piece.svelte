@@ -1,25 +1,47 @@
 <script lang="ts">
   import { docSubscriber } from "#lib/doc-subscriber.js";
+  import { editorUrl } from "#lib/editor.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
-  import { inkRoomId, moveDeviceInk } from "#lib/ink.svelte.js";
+  import {
+    Ink,
+    inkRoomId,
+    MEMBER_COLORS,
+    moveDeviceInk,
+    type MemberInk,
+  } from "#lib/ink.svelte.js";
+  import { readMetadata } from "#lib/metadata.js";
   import { Room } from "#lib/room.js";
   import { readRemovedBars, readScore } from "#lib/score.js";
-  import { Alert, CircularProgress } from "kosui";
+  import { neighbors } from "#lib/setlists.js";
+  import { goto } from "$app/navigation";
+  import { resolve } from "$app/paths";
+  import { ArrowLeft, SkipBack, SkipForward, SquarePen } from "@lucide/svelte";
+  import { Alert, Button, CircularProgress } from "kosui";
   import { onDestroy, untrack } from "svelte";
   import ScoreView from "./score-view.svelte";
+  import ShareButton from "./share-button.svelte";
 
   const { id, setlistId }: { id: string; setlistId?: string } = $props();
 
-  const { member } = getEnsembleSession();
+  const { id: ensembleId, library, member } = getEnsembleSession();
+  const { members } = library;
   const room = untrack(() => new Room(id));
   const inkRoom = untrack(() => new Room(inkRoomId(id)));
-  const ready = Promise.all([room.ready, inkRoom.ready]).then(() =>
-    moveDeviceInk(inkRoom.doc, member.id, id),
-  );
+  const ready = Promise.all([room.ready, inkRoom.ready]).then(() => {
+    moveDeviceInk(inkRoom.doc, member.id, id);
+    return new Ink(inkRoom.doc, member.id);
+  });
   onDestroy(() => {
     room.close();
     inkRoom.close();
   });
+
+  let settings = $state(members.viewSettings(member.id));
+  let shownParts = $state(untrack(() => members.partsShown(member.id, id)));
+  $effect(() => members.setViewSettings(member.id, $state.snapshot(settings)));
+  $effect(() =>
+    members.setPartsShown(member.id, id, $state.snapshot(shownParts)),
+  );
 
   const subscribe = docSubscriber(room.doc);
   const mnx = $derived.by(() => {
@@ -30,19 +52,99 @@
     subscribe();
     return readRemovedBars(room.doc);
   });
+  const title = $derived(
+    library.piece(id)?.title ?? (mnx && readMetadata(mnx).title) ?? "Untitled",
+  );
+
+  const setlist = $derived(
+    setlistId ? library.setlists.get(setlistId) : undefined,
+  );
+  const { previous, next } = $derived(setlist ? neighbors(setlist, id) : {});
+
+  function pieceHref(piece: string) {
+    return resolve("/e/[ensemble]/setlists/[setlist]/[piece]", {
+      ensemble: ensembleId,
+      setlist: setlistId!,
+      piece,
+    });
+  }
+
+  // The other musicians with ink on the piece, in name order.
+  function othersInk(ink: Ink): MemberInk[] {
+    if (!settings.everyonesInk) return [];
+    const { others } = ink;
+    return members.all
+      .filter(({ id }) => id in others)
+      .map(({ id, name }, index) => ({
+        id,
+        name,
+        color: MEMBER_COLORS[index % MEMBER_COLORS.length],
+        groups: others[id],
+      }));
+  }
 </script>
 
 {#await ready}
   <CircularProgress class="m-auto" aria-label="Loading" />
-{:then}
+{:then ink}
   {#if mnx}
     <ScoreView
       {mnx}
       {removedBars}
-      pieceId={id}
-      inkDoc={inkRoom.doc}
-      {setlistId}
-    />
+      {title}
+      bind:settings
+      bind:shownParts
+      {ink}
+      othersInk={othersInk(ink)}
+      onpastend={next && (() => goto(pieceHref(next.pieceId)))}
+    >
+      {#snippet start()}
+        {#if setlist}
+          <Button
+            href={resolve("/e/[ensemble]/setlists/[setlist]", {
+              ensemble: ensembleId,
+              setlist: setlist.id,
+            })}
+            icon={ArrowLeft}
+            aria-label="Back to {setlist.name}"
+            variant="plain"
+          />
+        {:else}
+          <Button
+            href={resolve("/e/[ensemble]/(library)", { ensemble: ensembleId })}
+            icon={ArrowLeft}
+            aria-label="All pieces"
+            variant="plain"
+          />
+        {/if}
+      {/snippet}
+      {#snippet end()}
+        {#if setlist}
+          <Button
+            href={previous && pieceHref(previous.pieceId)}
+            disabled={!previous}
+            icon={SkipBack}
+            aria-label="Previous piece"
+            variant="plain"
+          />
+          <Button
+            href={next && pieceHref(next.pieceId)}
+            disabled={!next}
+            icon={SkipForward}
+            aria-label="Next piece"
+            variant="plain"
+          />
+        {/if}
+        <ShareButton what={title} />
+        <Button
+          href={editorUrl(id)}
+          target="_blank"
+          icon={SquarePen}
+          aria-label="Edit in Viritura"
+          variant="plain"
+        />
+      {/snippet}
+    </ScoreView>
   {:else}
     <Alert color="error">This piece couldn't be loaded.</Alert>
   {/if}

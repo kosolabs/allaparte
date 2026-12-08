@@ -1,14 +1,12 @@
 <script lang="ts">
-  import { editorUrl } from "#lib/editor.js";
   import { scoreEngine } from "#lib/engine.js";
-  import { readMetadata } from "#lib/metadata.js";
   import { partsOf, showParts, type PartsShown } from "#lib/parts-shown.js";
   import { lastTurn, pagesShown } from "#lib/page-turns.js";
   import { toReaderPresentation } from "#lib/reader-presentation.js";
-  import { layoutSpacing } from "#lib/view-settings.js";
+  import { layoutSpacing, type ViewSettings } from "#lib/view-settings.js";
   import type { Json } from "#lib/json.js";
   import { latestOnly } from "#lib/latest-only.js";
-  import { Ink, MEMBER_COLORS } from "#lib/ink.svelte.js";
+  import type { Ink, MemberInk } from "#lib/ink.svelte.js";
   import { inkPlacement } from "#lib/ink-placement.js";
   import type {
     DisplayList,
@@ -16,34 +14,44 @@
     LayoutOptions,
     LayoutWorker,
   } from "#viritura/engine";
-  import { Alert, Button, CircularProgress } from "kosui";
-  import { goto } from "$app/navigation";
-  import { resolve } from "$app/paths";
-  import { neighbors } from "#lib/setlists.js";
-  import { untrack } from "svelte";
-  import { ArrowLeft, SkipBack, SkipForward, SquarePen } from "@lucide/svelte";
-  import type * as Y from "yjs";
-  import { getEnsembleSession } from "#lib/ensemble-session.js";
+  import { Alert, CircularProgress } from "kosui";
+  import type { Snippet } from "svelte";
   import InkLayer from "./ink-layer.svelte";
   import InkPalette from "./ink-palette.svelte";
   import PartsMenu from "./parts-menu.svelte";
   import ScoreRegion from "./score-region.svelte";
-  import ShareButton from "./share-button.svelte";
-  import ViewSettings from "./view-settings.svelte";
+  import ViewSettingsMenu from "./view-settings.svelte";
 
   interface Props {
     mnx: Json;
     /** Bars that revisions removed, and the bars their ink moved to. */
     removedBars: ReadonlyMap<string, string>;
-    pieceId: string;
-    inkDoc: Y.Doc;
-    /** The setlist the piece was opened from, which leads on to its next. */
-    setlistId?: string;
+    title: string;
+    settings: ViewSettings;
+    shownParts: PartsShown;
+    ink: Ink;
+    /** Other musicians' ink, when shown. */
+    othersInk: MemberInk[];
+    /** Called on turning past the last page, to go on to what follows. */
+    onpastend?: () => void;
+    /** The bar's controls before the title. */
+    start: Snippet;
+    /** The bar's controls between the title and the view's own. */
+    end: Snippet;
   }
 
-  const { mnx, removedBars, pieceId, inkDoc, setlistId }: Props = $props();
-  const { id: ensembleId, library, member } = getEnsembleSession();
-  const { members } = library;
+  let {
+    mnx,
+    removedBars,
+    title,
+    settings = $bindable(),
+    shownParts = $bindable(),
+    ink,
+    othersInk,
+    onpastend,
+    start,
+    end,
+  }: Props = $props();
 
   // Ink only answers the Apple Pencil, so its tools wait until this device
   // has written with one.
@@ -54,28 +62,13 @@
   // engine neither breaks it nor spreads systems apart.
   const SCROLL_PAGE_HEIGHT = 1_000_000;
 
-  const setlist = $derived(
-    setlistId ? library.setlists.get(setlistId) : undefined,
-  );
-  const { previous, next } = $derived(
-    setlist ? neighbors(setlist, pieceId) : {},
-  );
-
-  const title = $derived(
-    library.piece(pieceId)?.title ?? readMetadata(mnx).title ?? "Untitled",
-  );
-
   let height = $state(0);
   let content = $state<DOMRectReadOnly>();
-  let settings = $state(members.viewSettings(member.id));
   let turned = $state(0);
   let barShown = $state(true);
   let barHeight = $state(0);
   let pencilUsed = $state(localStorage.getItem(PENCIL_KEY) !== null);
   let paletteShown = $state(true);
-  let shownParts = $state<PartsShown>(
-    untrack(() => members.partsShown(member.id, pieceId)),
-  );
   let engine = $state.raw<Engine>();
   let worker = $state.raw<LayoutWorker>();
   let layout = $state.raw<DisplayList>();
@@ -86,20 +79,6 @@
   // Measured from the content box, which narrows when a scrollbar appears.
   // A clientWidth binding doesn't notice.
   const width = $derived(Math.floor(content?.width ?? 0));
-  const ink = $derived(new Ink(inkDoc, member.id));
-  // The other musicians with ink on the piece, in name order.
-  const othersInk = $derived.by(() => {
-    if (!settings.everyonesInk) return [];
-    const { others } = ink;
-    return members.all
-      .filter(({ id }) => id in others)
-      .map(({ id, name }, index) => ({
-        id,
-        name,
-        color: MEMBER_COLORS[index % MEMBER_COLORS.length],
-        groups: others[id],
-      }));
-  });
   const placement = $derived(
     engine && layout
       ? inkPlacement(engine, layout, spatium, removedBars)
@@ -158,24 +137,15 @@
     return strips;
   }
 
-  // Turning past the last page of a piece in a setlist opens the next.
   function turn(by: number) {
-    if (by > 0 && next && currentTurn === lastTurn(mode, pages.length)) {
-      goto(pieceHref(next.pieceId));
+    if (by > 0 && onpastend && currentTurn === lastTurn(mode, pages.length)) {
+      onpastend();
       return;
     }
     turned = Math.max(
       0,
       Math.min(currentTurn + by, lastTurn(mode, pages.length)),
     );
-  }
-
-  function pieceHref(piece: string) {
-    return resolve("/e/[ensemble]/setlists/[setlist]/[piece]", {
-      ensemble: ensembleId,
-      setlist: setlistId!,
-      piece,
-    });
   }
 
   function pageHeight() {
@@ -219,11 +189,6 @@
     if (third === 1) showBar(!barShown);
     else if (mode !== "scroll") turn(third === 0 ? -1 : 1);
   }
-
-  $effect(() => members.setViewSettings(member.id, $state.snapshot(settings)));
-  $effect(() =>
-    members.setPartsShown(member.id, pieceId, $state.snapshot(shownParts)),
-  );
 
   // Safari ignores the viewport's user-scalable, so pinches are refused here.
   $effect(() => {
@@ -339,57 +304,13 @@
         class="flex items-center gap-2 bg-m3-surface-container p-2 shadow-md shadow-m3-shadow/20"
         bind:clientHeight={barHeight}
       >
-        {#if setlist}
-          <Button
-            href={resolve("/e/[ensemble]/setlists/[setlist]", {
-              ensemble: ensembleId,
-              setlist: setlist.id,
-            })}
-            icon={ArrowLeft}
-            aria-label="Back to {setlist.name}"
-            variant="plain"
-          />
-        {:else}
-          <Button
-            href={resolve("/e/[ensemble]/(library)", { ensemble: ensembleId })}
-            icon={ArrowLeft}
-            aria-label="All pieces"
-            variant="plain"
-          />
-        {/if}
-        <h1 class="grow truncate text-lg">
-          {library.piece(pieceId)?.title ??
-            readMetadata(mnx).title ??
-            "Untitled"}
-        </h1>
-        {#if setlist}
-          <Button
-            href={previous && pieceHref(previous.pieceId)}
-            disabled={!previous}
-            icon={SkipBack}
-            aria-label="Previous piece"
-            variant="plain"
-          />
-          <Button
-            href={next && pieceHref(next.pieceId)}
-            disabled={!next}
-            icon={SkipForward}
-            aria-label="Next piece"
-            variant="plain"
-          />
-        {/if}
+        {@render start()}
+        <h1 class="grow truncate text-lg">{title}</h1>
+        {@render end()}
         {#if parts.length > 1}
           <PartsMenu {parts} bind:shown={shownParts} />
         {/if}
-        <ShareButton what={title} />
-        <ViewSettings bind:settings inkColors={othersInk} />
-        <Button
-          href={editorUrl(pieceId)}
-          target="_blank"
-          icon={SquarePen}
-          aria-label="Edit in Viritura"
-          variant="plain"
-        />
+        <ViewSettingsMenu bind:settings inkColors={othersInk} />
       </header>
     {/if}
     {#if error}<Alert color="error">{error}</Alert>{/if}
