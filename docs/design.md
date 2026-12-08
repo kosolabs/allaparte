@@ -109,11 +109,17 @@ that, the piece lives in Allaparte and Viritura.
 
 ## Ensembles and access
 
-Everyone signs in. Allaparte runs no login of its own: WorkOS AuthKit's
-hosted page signs people in (by email code, Apple or Google), and Allaparte
-keeps the account in a signed cookie for six months, renewed whenever the
-app opens. Offline, the app opens as the account last signed in on the
+Ensembles need an account. Allaparte runs no login of its own: WorkOS
+AuthKit's hosted page signs people in (by email code, Apple or Google), and
+Allaparte keeps the account in a signed cookie for six months, renewed
+whenever the app opens. Offline, the app opens as the account last signed in on the
 device, so an expired login never stops a musician opening music.
+
+Signed out, the app's front page offers to sign in or to open an MNX or
+MusicXML file, so anyone can try Allaparte. The file is read on the device,
+never uploaded, and nothing about it is kept: settings and ink last only as
+long as the page. Keeping music means signing in and starting an ensemble,
+which is free. An ensemble's link goes straight to sign-in.
 
 The ensemble API requires a signed-in account. Live documents (snapshots
 and signaling) are reached by room ID alone, the way Viritura's editor
