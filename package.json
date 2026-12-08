@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "pnpm run \"/^dev:/\"",
     "dev:app": "vite dev",
-    "dev:server": "wrangler d1 migrations apply allaparte --local && wrangler dev --port 8787 --assets static --infer-origin-from-routes=false --var SESSION_SECRET:dev",
+    "dev:server": "wrangler d1 migrations apply allaparte --local && wrangler dev --port 8787 --assets static --infer-origin-from-routes=false",
     "build": "vite build",
     "preview": "vite preview",
     "prepare": "svelte-kit sync && wrangler types --strict-vars=false",
