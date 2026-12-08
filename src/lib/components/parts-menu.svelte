@@ -40,14 +40,14 @@
     return !(chosenParts.length === 1 && chosenParts[0] === id);
   }
 
-  /** Ticking a part from the full score keeps the chords the file shows on it. */
+  /** Ticking a part from the full score keeps what the file shows with it. */
   function toggle(part: Part) {
     arrange(
       rows.map((row) => row.id),
       chosen.includes(part.id)
         ? chosen.filter((chosenId) => chosenId !== part.id)
-        : shown === FULL_SCORE && part.showsChords
-          ? [CHORDS, part.id]
+        : shown === FULL_SCORE
+          ? [...(part.comesWith ?? []), part.id]
           : [...chosen, part.id],
     );
   }
