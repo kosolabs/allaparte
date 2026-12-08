@@ -27,6 +27,14 @@ export interface InkGroup {
 
 export type InkTool = Brush | "eraser";
 
+/** A musician's ink as others see it, in a color of its own. */
+export interface MemberInk {
+  id: string;
+  name: string;
+  color: string;
+  groups: InkGroup[];
+}
+
 /**
  * Colors telling other musicians' ink apart when everyone's is shown,
  * unlike the brushes' colors.
