@@ -42,6 +42,21 @@ export function partsOf(mnx: Json): Part[] {
 }
 
 /**
+ * Every part in the musician's order, which doesn't change when they show or
+ * hide one: the saved order, then any other parts shown, then the rest in the
+ * file's order.
+ */
+export function arrangeParts(
+  parts: Part[],
+  shown: PartsShown,
+  order: readonly string[],
+): Part[] {
+  const chosen = shown === FULL_SCORE ? [] : shown;
+  const ids = new Set([...order, ...chosen, ...parts.map((part) => part.id)]);
+  return [...ids].flatMap((id) => parts.filter((part) => part.id === id));
+}
+
+/**
  * The score with a single score showing only the given parts, top to bottom
  * in the order given. The full score keeps the order of the file's first
  * layout.

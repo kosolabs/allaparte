@@ -173,8 +173,8 @@ importers:
         specifier: ^6.3.0
         version: 6.3.0
       kosui:
-        specifier: ^0.10.1
-        version: 0.10.1(svelte@5.59.1(@typescript-eslint/types@8.72.1))
+        specifier: 0.11.0
+        version: 0.11.0(svelte@5.59.1(@typescript-eslint/types@8.72.1))
       perfect-freehand:
         specifier: ^1.2.3
         version: 1.2.3
@@ -1579,8 +1579,8 @@ packages:
   known-css-properties@0.37.0:
     resolution: {integrity: sha512-JCDrsP4Z1Sb9JwG0aJ8Eo2r7k4Ou5MwmThS/6lcIe1ICyb7UBJKGRIUUdqc2ASdE/42lgz6zFUnzAIhtXnBVrQ==}
 
-  kosui@0.10.1:
-    resolution: {integrity: sha512-z6PwDKi92Yyyfpy3plX68mayou1KtDKBdYtV/oPYUGwZS2cMcv3faif+MWSUqaDoAU2et4A/MD6oMB74izD1xw==}
+  kosui@0.11.0:
+    resolution: {integrity: sha512-atuDzysNAuDPQuA95Rtu/nKwtYe+UkQCOZW7f6/N8GmCd7P6RyLyxRrHiyJoKHiSRWAILsE4Uy8FlIlTxv4Ncg==}
     engines: {node: '>= 20'}
     peerDependencies:
       svelte: ^5.0.0
@@ -3483,7 +3483,7 @@ snapshots:
 
   known-css-properties@0.37.0: {}
 
-  kosui@0.10.1(svelte@5.59.1(@typescript-eslint/types@8.72.1)):
+  kosui@0.11.0(svelte@5.59.1(@typescript-eslint/types@8.72.1)):
     dependencies:
       '@lucide/svelte': 1.77.0(svelte@5.59.1(@typescript-eslint/types@8.72.1))
       clsx: 2.1.1

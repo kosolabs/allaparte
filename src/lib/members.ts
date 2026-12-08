@@ -38,8 +38,10 @@ export class Members {
     this.#doc.transact(() => {
       this.#names.delete(memberId);
       this.#viewSettings.delete(memberId);
-      for (const key of this.#partsShown.keys()) {
-        if (key.startsWith(`${memberId}/`)) this.#partsShown.delete(key);
+      for (const perPiece of [this.#partsShown, this.#partsOrder]) {
+        for (const key of perPiece.keys()) {
+          if (key.startsWith(`${memberId}/`)) perPiece.delete(key);
+        }
       }
     });
   }
@@ -60,6 +62,14 @@ export class Members {
     setChanged(this.#partsShown, `${memberId}/${pieceId}`, shown);
   }
 
+  partsOrder(memberId: string, pieceId: string): readonly string[] {
+    return this.#partsOrder.get(`${memberId}/${pieceId}`) ?? [];
+  }
+
+  setPartsOrder(memberId: string, pieceId: string, order: readonly string[]) {
+    setChanged(this.#partsOrder, `${memberId}/${pieceId}`, order);
+  }
+
   get #names() {
     return this.#doc.getMap<{ name: string }>("members");
   }
@@ -70,6 +80,10 @@ export class Members {
 
   get #partsShown() {
     return this.#doc.getMap<PartsShown>("partsShown");
+  }
+
+  get #partsOrder() {
+    return this.#doc.getMap<readonly string[]>("partsOrder");
   }
 }
 

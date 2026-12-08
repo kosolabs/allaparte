@@ -18,6 +18,7 @@ test("a member's settings follow them to another device", () => {
   const settings = { ...readViewSettings(undefined), staffSize: 10 };
   onIpad.setViewSettings(ana.id, settings);
   onIpad.setPartsShown(ana.id, "piece", ["P2"]);
+  onIpad.setPartsOrder(ana.id, "piece", ["P2", "P1"]);
 
   sync(ipad, phone);
   const onPhone = new Members(phone);
@@ -25,6 +26,7 @@ test("a member's settings follow them to another device", () => {
   expect(onPhone.viewSettings(ana.id)).toEqual(settings);
   expect(onPhone.partsShown(ana.id, "piece")).toEqual(["P2"]);
   expect(onPhone.partsShown(ana.id, "other piece")).toBe(FULL_SCORE);
+  expect(onPhone.partsOrder(ana.id, "piece")).toEqual(["P2", "P1"]);
 });
 
 test("saving settings that didn't change adds nothing to the document", () => {
@@ -54,9 +56,11 @@ test("a removed member leaves the list, with their settings", () => {
     staffSize: 10,
   });
   members.setPartsShown("ana", "piece", ["P2"]);
+  members.setPartsOrder("ana", "piece", ["P2", "P1"]);
 
   members.remove("ana");
   expect(members.all).toEqual([{ id: "bea", name: "Bea" }]);
   expect(members.viewSettings("ana")).toEqual(readViewSettings(undefined));
   expect(members.partsShown("ana", "piece")).toBe(FULL_SCORE);
+  expect(members.partsOrder("ana", "piece")).toEqual([]);
 });

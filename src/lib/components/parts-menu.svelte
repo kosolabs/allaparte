@@ -1,45 +1,110 @@
 <script lang="ts">
-  import { FULL_SCORE, type Part, type PartsShown } from "#lib/parts-shown.js";
-  import { Button, Menu, MenuDivider, MenuItem } from "kosui";
+  import {
+    arrangeParts,
+    FULL_SCORE,
+    type Part,
+    type PartsShown,
+  } from "#lib/parts-shown.js";
+  import {
+    Button,
+    Checkbox,
+    List,
+    ListItem,
+    MenuDivider,
+    Popover,
+  } from "kosui";
   import { ListMusic } from "@lucide/svelte";
 
   interface Props {
     parts: Part[];
     shown: PartsShown;
+    order: readonly string[];
   }
 
-  let { parts, shown = $bindable() }: Props = $props();
+  let { parts, shown = $bindable(), order = $bindable() }: Props = $props();
+
+  const id = $props.id();
+  let open = $state(false);
+  let anchorEl: HTMLElement | undefined = $state();
 
   const chosen = $derived(shown === FULL_SCORE ? [] : shown);
+  const rows = $derived(arrangeParts(parts, shown, order));
 
-  function toggle(id: string) {
-    shown = chosen.includes(id)
-      ? chosen.filter((chosenId) => chosenId !== id)
-      : [...chosen, id];
+  function toggle(partId: string) {
+    arrange(
+      rows.map((part) => part.id),
+      chosen.includes(partId)
+        ? chosen.filter((chosenId) => chosenId !== partId)
+        : [...chosen, partId],
+    );
+  }
+
+  function reorder(from: number, to: number) {
+    const ids = rows.map((part) => part.id);
+    ids.splice(to, 0, ...ids.splice(from, 1));
+    arrange(ids, shown);
+  }
+
+  /** Saves the list's order, and draws the parts shown in that order. */
+  function arrange(ids: string[], ticked: PartsShown) {
+    order = ids;
+    shown =
+      ticked === FULL_SCORE
+        ? FULL_SCORE
+        : ids.filter((partId) => ticked.includes(partId));
   }
 </script>
 
-<Menu placement="bottom-end">
-  {#snippet trigger(props)}
-    <Button {...props} icon={ListMusic} variant="plain" aria-label="Parts" />
-  {/snippet}
-  <MenuItem
-    checked={shown === FULL_SCORE}
-    keepOpen
-    onSelect={() => (shown = FULL_SCORE)}
-  >
-    Full score
-  </MenuItem>
+<Button
+  bind:el={anchorEl}
+  icon={ListMusic}
+  variant="plain"
+  aria-label="Parts"
+  aria-expanded={open}
+  aria-controls="{id}-panel"
+  onclick={() => (open = !open)}
+/>
+<Popover
+  bind:open
+  {anchorEl}
+  id="{id}-panel"
+  placement="bottom-end"
+  role="dialog"
+  aria-label="Parts"
+  class="m3-menu w-72 p-0"
+>
+  <List class="pb-0">
+    <ListItem>
+      {#snippet leading()}
+        <Checkbox
+          id="{id}-full-score"
+          checked={shown === FULL_SCORE}
+          disabled={shown === FULL_SCORE}
+          onchange={() =>
+            arrange(
+              rows.map((part) => part.id),
+              FULL_SCORE,
+            )}
+        />
+      {/snippet}
+      <label for="{id}-full-score" class="block">Full score</label>
+    </ListItem>
+  </List>
   <MenuDivider />
-  {#each parts as part (part.id)}
-    {@const checked = chosen.includes(part.id)}
-    <MenuItem
-      {checked}
-      keepOpen
-      disabled={checked && chosen.length === 1}
-      onSelect={() => toggle(part.id)}
-    >
-      {part.name}
-    </MenuItem>
-  {/each}
-</Menu>
+  <List class="pt-0" aria-label="Parts" onReorder={reorder}>
+    {#each rows as part (part.id)}
+      {@const checked = chosen.includes(part.id)}
+      <ListItem reorderable>
+        {#snippet leading()}
+          <Checkbox
+            id="{id}-{part.id}"
+            {checked}
+            disabled={checked && chosen.length === 1}
+            onchange={() => toggle(part.id)}
+          />
+        {/snippet}
+        <label for="{id}-{part.id}" class="block">{part.name}</label>
+      </ListItem>
+    {/each}
+  </List>
+</Popover>

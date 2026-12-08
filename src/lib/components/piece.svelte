@@ -40,9 +40,13 @@
 
   let settings = $state(members.viewSettings(member.id));
   let shownParts = $state(untrack(() => members.partsShown(member.id, id)));
+  let partsOrder = $state(untrack(() => members.partsOrder(member.id, id)));
   $effect(() => members.setViewSettings(member.id, $state.snapshot(settings)));
   $effect(() =>
     members.setPartsShown(member.id, id, $state.snapshot(shownParts)),
+  );
+  $effect(() =>
+    members.setPartsOrder(member.id, id, $state.snapshot(partsOrder)),
   );
 
   const subscribe = docSubscriber(room.doc);
@@ -98,6 +102,7 @@
       {account}
       bind:settings
       bind:shownParts
+      bind:partsOrder
       {ink}
       othersInk={othersInk(ink)}
       onpastend={next && (() => goto(pieceHref(next.pieceId)))}

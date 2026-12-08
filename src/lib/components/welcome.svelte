@@ -16,6 +16,7 @@
   let opened = $state.raw<{ mnx: Json; title: string; ink: Ink }>();
   let settings = $state(readViewSettings(undefined));
   let shownParts = $state<PartsShown>(FULL_SCORE);
+  let partsOrder = $state<readonly string[]>([]);
   let opening = $state(false);
   let error = $state<string>();
   let input = $state<HTMLInputElement>();
@@ -32,6 +33,7 @@
         ink: new Ink(new Y.Doc(), "reader"),
       };
       shownParts = FULL_SCORE;
+      partsOrder = [];
     } catch (cause) {
       error = String(cause);
     }
@@ -60,6 +62,7 @@
     account={undefined}
     bind:settings
     bind:shownParts
+    bind:partsOrder
     ink={opened.ink}
     othersInk={[]}
   >
