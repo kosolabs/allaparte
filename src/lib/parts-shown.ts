@@ -105,7 +105,7 @@ function partName(mnx: Json, part: MnxPart): string {
       sourceParts(layout.content as Json[]).every((id) => id === part.id)
     );
   };
-  const score = (mnx.scores as Json[]).find((candidate) =>
+  const score = (mnx.scores as Json[] | undefined)?.find((candidate) =>
     showsOnlyPart(candidate.layout),
   );
   return (
