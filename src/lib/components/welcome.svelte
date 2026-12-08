@@ -6,7 +6,7 @@
   import type { Json } from "#lib/json.js";
   import { readMetadata } from "#lib/metadata.js";
   import { FULL_SCORE, type PartsShown } from "#lib/parts-shown.js";
-  import { readViewSettings } from "#lib/view-settings.js";
+  import { DEFAULT_VIEW_SETTINGS } from "#lib/view-settings.js";
   import { signIn } from "#lib/account.js";
   import { ArrowLeft, FolderOpen, LogIn } from "@lucide/svelte";
   import { Alert, Button } from "kosui";
@@ -14,7 +14,7 @@
 
   // Everything here lives only as long as the page.
   let opened = $state.raw<{ mnx: Json; title: string; ink: Ink }>();
-  let settings = $state(readViewSettings(undefined));
+  let settings = $state(structuredClone(DEFAULT_VIEW_SETTINGS));
   let shownParts = $state<PartsShown>(FULL_SCORE);
   let partsOrder = $state<readonly string[]>([]);
   let opening = $state(false);

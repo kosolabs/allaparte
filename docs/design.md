@@ -198,9 +198,11 @@ replaces the score, so for now it discards edits made in Allaparte.
 ## Musician view settings
 
 A musician's settings are stored in the ensemble's library document under
-their member ID, so they follow the musician to any device. Parts shown are
-chosen per piece, starting from the musician's preferred parts; the other
-settings apply to every piece.
+their member ID, so they follow the musician to any device. They're set at two
+levels, the ensemble and the piece, and a piece's own setting wins. Parts
+shown are chosen per piece, starting from the musician's preferred parts. The
+other settings apply to every piece, except those the musician pins in the
+settings menu to keep for that piece alone.
 
 The theme (light, dark, or following the system) is the exception: it's kept
 on the device and applies to every page of the app, including those outside

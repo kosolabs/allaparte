@@ -1,7 +1,11 @@
 import type * as Y from "yjs";
 import { docSubscriber } from "./doc-subscriber.js";
 import { FULL_SCORE, type PartsShown } from "./parts-shown.js";
-import { readViewSettings, type ViewSettings } from "./view-settings.js";
+import {
+  readViewOverrides,
+  type ViewLevels,
+  type ViewOverrides,
+} from "./view-settings.js";
 
 export interface Member {
   id: string;
@@ -45,7 +49,8 @@ export class Members {
       this.#names.delete(memberId);
       this.#viewSettings.delete(memberId);
       this.#preferredParts.delete(memberId);
-      for (const perPiece of [this.#partsShown, this.#partsOrder]) {
+      const maps = [this.#viewSettings, this.#partsShown, this.#partsOrder];
+      for (const perPiece of maps) {
         for (const key of perPiece.keys()) {
           if (key.startsWith(`${memberId}/`)) perPiece.delete(key);
         }
@@ -53,12 +58,25 @@ export class Members {
     });
   }
 
-  viewSettings(memberId: string): ViewSettings {
-    return readViewSettings(this.#viewSettings.get(memberId));
+  viewLevels(memberId: string, pieceId: string): ViewLevels {
+    const read = (key: string) =>
+      readViewOverrides(this.#viewSettings.get(key));
+    return { ensemble: read(memberId), piece: read(`${memberId}/${pieceId}`) };
   }
 
-  setViewSettings(memberId: string, settings: ViewSettings) {
-    setChanged(this.#viewSettings, memberId, settings);
+  setViewLevels(memberId: string, pieceId: string, levels: ViewLevels) {
+    this.#doc.transact(() => {
+      this.#setOverrides(memberId, levels.ensemble);
+      this.#setOverrides(`${memberId}/${pieceId}`, levels.piece);
+    });
+  }
+
+  #setOverrides(key: string, overrides: ViewOverrides) {
+    if (Object.keys(overrides).length > 0) {
+      setChanged(this.#viewSettings, key, overrides);
+    } else if (this.#viewSettings.has(key)) {
+      this.#viewSettings.delete(key);
+    }
   }
 
   /** The parts they chose for the piece, if they chose any. */
@@ -94,6 +112,7 @@ export class Members {
     return this.#doc.getMap<{ name: string }>("members");
   }
 
+  /** Keyed by member for the ensemble, and by member and piece for a piece. */
   get #viewSettings() {
     return this.#doc.getMap<unknown>("viewSettings");
   }
