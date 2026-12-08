@@ -15,8 +15,22 @@ pnpm build:viritura
 pnpm dev
 ```
 
-`pnpm dev` runs the app and a local copy of its server. Locally, signing in asks
-only for a name, and anyone can be anyone.
+`pnpm dev` runs the app and a local copy of its server, which signs in through
+WorkOS's staging environment. Put its credentials in `.env`:
+
+```bash
+WORKOS_CLIENT_ID=client_…
+WORKOS_API_KEY=sk_test_…
+SESSION_SECRET=dev
+```
+
+Staging needs `http://localhost:5180/auth/callback` as a redirect URI, and
+`http://localhost:5180/` as a sign-out redirect, plus the same with the Mac's
+`.local` name for testing from other devices.
+
+To test with several accounts, run the server with `pnpm dev:server --var
+LOGIN:dev` (and the app with `pnpm dev:app`). Signing in then asks only for a
+name, and anyone can be anyone.
 
 To edit a piece with its **Edit in Viritura** button, also run Viritura's editor
 against the local server:
