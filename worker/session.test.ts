@@ -8,7 +8,12 @@ async function signIn(url: string, secret = env.SESSION_SECRET) {
   const setCookie = await sessionCookie(
     new Request(url),
     { ...env, SESSION_SECRET: secret },
-    { id: "user_1", name: "Ana", providerSession: "session_1" },
+    {
+      id: "user_1",
+      name: "Ana",
+      picture: "https://pictures.example/ana.jpg",
+      providerSession: "session_1",
+    },
   );
   return { setCookie, cookie: setCookie.split(";")[0] };
 }
@@ -21,6 +26,7 @@ test("a session cookie is read back as the account that signed in", async () => 
   expect(await readSession(request, env)).toEqual({
     id: "user_1",
     name: "Ana",
+    picture: "https://pictures.example/ana.jpg",
     providerSession: "session_1",
   });
 });

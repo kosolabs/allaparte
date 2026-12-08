@@ -1,7 +1,9 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
+  import { getSignedIn } from "#lib/account.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
+  import AccountMenu from "./account-menu.svelte";
   import ShareButton from "./share-button.svelte";
   import type { Entry } from "#lib/setlists.js";
   import {
@@ -17,10 +19,11 @@
     Trash2,
     X,
   } from "@lucide/svelte";
-  import { Alert, Button, getDialogs, Menu, MenuItem } from "kosui";
+  import { Alert, Button, getDialogs, Menu, MenuItem, TopAppBar } from "kosui";
 
   const { id }: { id: string } = $props();
 
+  const { account } = getSignedIn();
   const { id: ensemble, library } = getEnsembleSession();
   const { setlists } = library;
   const dialogs = getDialogs();
@@ -76,15 +79,17 @@
   }
 </script>
 
-<main class="mx-auto flex max-w-2xl flex-col gap-4 p-4">
-  <header class="flex items-center gap-2">
+<TopAppBar>
+  {#snippet leading()}
     <Button
       href={resolve("/e/[ensemble]/(library)/setlists", { ensemble })}
       icon={ArrowLeft}
       aria-label="All setlists"
       variant="plain"
     />
-    <h1 class="grow truncate text-2xl">{setlist?.name ?? "Setlist"}</h1>
+  {/snippet}
+  <h1 class="truncate">{setlist?.name ?? "Setlist"}</h1>
+  {#snippet trailing()}
     {#if setlist}
       <ShareButton what={setlist.name} />
       {#if editing}
@@ -113,8 +118,10 @@
         </Button>
       {/if}
     {/if}
-  </header>
-
+    <AccountMenu {account} />
+  {/snippet}
+</TopAppBar>
+<main class="mx-auto flex max-w-2xl flex-col gap-4 p-4">
   {#if !setlist}
     <Alert color="error">This setlist was deleted.</Alert>
   {:else}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Account } from "#lib/account.js";
   import { scoreEngine } from "#lib/engine.js";
   import { partsOf, showParts, type PartsShown } from "#lib/parts-shown.js";
   import { lastTurn, pagesShown } from "#lib/page-turns.js";
@@ -15,8 +16,9 @@
     LayoutOptions,
     LayoutWorker,
   } from "#viritura/engine";
-  import { Alert, CircularProgress } from "kosui";
+  import { Alert, CircularProgress, TopAppBar } from "kosui";
   import type { Snippet } from "svelte";
+  import AccountMenu from "./account-menu.svelte";
   import InkLayer from "./ink-layer.svelte";
   import InkPalette from "./ink-palette.svelte";
   import PartsMenu from "./parts-menu.svelte";
@@ -28,6 +30,8 @@
     /** Bars that revisions removed, and the bars their ink moved to. */
     removedBars: ReadonlyMap<string, string>;
     title: string;
+    /** Whoever is signed in, for the account menu. */
+    account: Account | undefined;
     settings: ViewSettings;
     shownParts: PartsShown;
     ink: Ink;
@@ -45,6 +49,7 @@
     mnx,
     removedBars,
     title,
+    account,
     settings = $bindable(),
     shownParts = $bindable(),
     ink,
@@ -307,20 +312,24 @@
   </main>
   <div class="absolute inset-x-0 top-0">
     {#if barShown}
-      <header
-        role="toolbar"
-        aria-label="Piece"
-        class="flex items-center gap-2 bg-m3-surface-container p-2 shadow-md shadow-m3-shadow/20"
-        bind:clientHeight={barHeight}
-      >
-        {@render start()}
-        <h1 class="grow truncate text-lg">{title}</h1>
-        {@render end?.()}
-        {#if parts.length > 1}
-          <PartsMenu {parts} bind:shown={shownParts} />
-        {/if}
-        <ViewSettingsMenu bind:settings inkColors={othersInk} />
-      </header>
+      <div bind:clientHeight={barHeight}>
+        <TopAppBar
+          role="toolbar"
+          aria-label="Piece"
+          class="bg-m3-surface-container shadow-md shadow-m3-shadow/20"
+        >
+          {#snippet leading()}{@render start()}{/snippet}
+          <h1 class="truncate">{title}</h1>
+          {#snippet trailing()}
+            {@render end?.()}
+            {#if parts.length > 1}
+              <PartsMenu {parts} bind:shown={shownParts} />
+            {/if}
+            <ViewSettingsMenu bind:settings inkColors={othersInk} />
+            <AccountMenu {account} />
+          {/snippet}
+        </TopAppBar>
+      </div>
     {/if}
     {#if error}<Alert color="error">{error}</Alert>{/if}
   </div>

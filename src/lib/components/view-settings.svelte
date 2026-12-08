@@ -5,7 +5,6 @@
     type Range,
     type ViewSettings,
   } from "#lib/view-settings.js";
-  import { appearance } from "#lib/theme.svelte.js";
   import {
     Button,
     Popover,
@@ -74,11 +73,6 @@
       <Switch bind:checked={settings.fillPages} />
     </label>
   {/if}
-  <ToggleGroup bind:value={appearance.theme} aria-label="Theme">
-    <ToggleButton value="light">Light</ToggleButton>
-    <ToggleButton value="dark">Dark</ToggleButton>
-    <ToggleButton value="system">System</ToggleButton>
-  </ToggleGroup>
   <label class="flex items-center justify-between gap-2 text-sm">
     Lock zoom
     <Switch bind:checked={settings.zoomLocked} />

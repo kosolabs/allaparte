@@ -4,6 +4,7 @@ import { readCookie, setCookie } from "./cookies";
 export interface Account {
   id: string;
   name: string;
+  picture?: string;
 }
 
 /** A signed-in account, and the login provider's session to end with it. */
@@ -28,6 +29,7 @@ export async function readSession(
     return {
       id: payload.sub,
       name: payload.name,
+      ...(typeof payload.picture === "string" && { picture: payload.picture }),
       ...(typeof payload.sid === "string" && { providerSession: payload.sid }),
     };
   } catch {
@@ -39,9 +41,9 @@ export async function readSession(
 export async function sessionCookie(
   request: Request,
   env: Env,
-  { id, name, providerSession }: Session,
+  { id, name, picture, providerSession }: Session,
 ): Promise<string> {
-  const token = await new SignJWT({ name, sid: providerSession })
+  const token = await new SignJWT({ name, picture, sid: providerSession })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(id)
     .setIssuedAt()

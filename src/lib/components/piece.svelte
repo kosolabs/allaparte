@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getSignedIn } from "#lib/account.js";
   import { docSubscriber } from "#lib/doc-subscriber.js";
   import { editorUrl } from "#lib/editor.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
@@ -23,6 +24,7 @@
 
   const { id, setlistId }: { id: string; setlistId?: string } = $props();
 
+  const { account } = getSignedIn();
   const { id: ensembleId, library, member } = getEnsembleSession();
   const { members } = library;
   const room = untrack(() => new Room(id));
@@ -93,6 +95,7 @@
       {mnx}
       {removedBars}
       {title}
+      {account}
       bind:settings
       bind:shownParts
       {ink}

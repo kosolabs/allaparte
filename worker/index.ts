@@ -86,10 +86,12 @@ async function api(
   session: Session,
 ): Promise<Response> {
   if (pathname === "/api/me" && request.method === "GET") {
-    const { id, name } = session;
+    const { id, name, picture } = session;
     return Response.json(
-      { id, name },
-      { headers: { "Set-Cookie": await sessionCookie(request, env, session) } },
+      { id, name, picture },
+      {
+        headers: { "Set-Cookie": await sessionCookie(request, env, session) },
+      },
     );
   }
 

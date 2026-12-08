@@ -57,6 +57,7 @@
     mnx={opened.mnx}
     removedBars={new Map()}
     title={opened.title}
+    account={undefined}
     bind:settings
     bind:shownParts
     ink={opened.ink}
