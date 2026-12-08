@@ -70,7 +70,7 @@ test("like-named parts are numbered", () => {
   ]);
 });
 
-test("the shown parts keep the file's order and braces, in written pitch, each part labelled once", () => {
+test("the shown parts are in the order given, in written pitch, each part's staves braced and labelled once", () => {
   const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
 
   const shown = showParts(mnx, ["piano", "clarinet"]);
@@ -80,12 +80,12 @@ test("the shown parts keep the file's order and braces, in written pitch, each p
     useWritten: true,
   });
   expect(readerLayout(shown).content).toEqual([
-    staff("clarinet"),
     {
       type: "group",
       symbol: "brace",
       content: [staff("piano", 1), staff("piano", 2)],
     },
+    staff("clarinet"),
   ]);
   expect(showParts(mnx, ["voice"]).scores).toHaveLength(1);
 });
@@ -122,6 +122,50 @@ test("a group of several parts keeps its label", () => {
 
   expect(readerLayout(showParts(mnx, ["clarinet", "voice"])).content).toEqual([
     section,
+  ]);
+});
+
+test("a group of several parts stays around its shown parts while they're next to each other", () => {
+  const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
+  const section = (content: Json[]) => ({
+    type: "group",
+    symbol: "bracket",
+    label: "Melody",
+    content,
+  });
+  (mnx.layouts as Json[])[0]!.content = [
+    section([staff("clarinet"), staff("voice")]),
+    staff("piano", 1),
+  ];
+
+  const content = (shown: string[]) =>
+    readerLayout(showParts(mnx, shown)).content;
+
+  expect(content(["voice", "clarinet", "piano"])).toEqual([
+    section([staff("voice"), staff("clarinet")]),
+    staff("piano", 1),
+  ]);
+  expect(content(["clarinet", "piano", "voice"])).toEqual([
+    staff("clarinet"),
+    staff("piano", 1),
+    staff("voice"),
+  ]);
+});
+
+test("a group of several parts draws as if its hidden parts weren't in the file", () => {
+  const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
+  const section = (content: Json[]) => ({
+    type: "group",
+    symbol: "bracket",
+    label: "Band",
+    content,
+  });
+  (mnx.layouts as Json[])[0]!.content = [
+    section([staff("clarinet"), staff("voice"), staff("piano", 1)]),
+  ];
+
+  expect(readerLayout(showParts(mnx, ["piano", "clarinet"])).content).toEqual([
+    section([staff("piano", 1), staff("clarinet")]),
   ]);
 });
 

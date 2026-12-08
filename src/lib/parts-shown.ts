@@ -10,6 +10,12 @@ export interface Part {
 /** Every part in concert pitch, or the chosen parts in written pitch. */
 export type PartsShown = typeof FULL_SCORE | readonly string[];
 
+/** Staves or a group, and the parts they show. */
+interface Arranged {
+  item: Json;
+  parts: Set<string>;
+}
+
 interface MultimeasureRest {
   start: string;
   duration: number;
@@ -36,17 +42,19 @@ export function partsOf(mnx: Json): Part[] {
 }
 
 /**
- * The score with a single score showing only the given parts. Staves keep the
- * order, brackets and braces of the file's first layout.
+ * The score with a single score showing only the given parts, top to bottom
+ * in the order given. The full score keeps the order of the file's first
+ * layout.
  */
 export function showParts(mnx: Json, shown: PartsShown): Json {
   const fullScore = shown === FULL_SCORE;
   const parts = (mnx.parts as MnxPart[]).filter(
     (part) => fullScore || shown.includes(part.id ?? ""),
   );
-  const partIds = new Set(parts.map((part) => part.id ?? ""));
   const layouts = mnx.layouts as Json[];
-  const content = keepParts(layouts[0]!.content as Json[], partIds);
+  const fileContent = layouts[0]!.content as Json[];
+  const order = fullScore ? [...new Set(sourceParts(fileContent))] : shown;
+  const content = arrange(fileContent, order);
   const measures = (mnx.global as { measures: MnxGlobalMeasure[] }).measures;
   return {
     ...mnx,
@@ -91,15 +99,74 @@ function partName(mnx: Json, part: MnxPart): string {
   );
 }
 
-function keepParts(content: Json[], partIds: Set<string>): Json[] {
-  return content.flatMap((item) => {
-    if (item.type === "group") {
-      const kept = keepParts(item.content as Json[], partIds);
-      return kept.length > 0 ? [labelOnce({ ...item, content: kept })] : [];
+/**
+ * The given parts' staves in the given order. A part's own staves move
+ * together with their group, such as a piano's brace. A group of several
+ * parts stays wherever its shown parts are next to each other.
+ */
+function arrange(content: Json[], order: readonly string[]): Json[] {
+  const items = new Map<string, Json[]>();
+  const groups: Json[] = [];
+  collectParts(content, new Set(order), items, groups);
+  let arranged = order.flatMap((part) =>
+    (items.get(part) ?? []).map((item) => ({ item, parts: new Set([part]) })),
+  );
+  for (const group of groups) arranged = regroup(arranged, group);
+  return arranged.map(({ item }) => item);
+}
+
+/**
+ * Sorts the shown parts' staves and single-part groups by part, and lists
+ * the groups of several parts, inner groups before the groups around them.
+ */
+function collectParts(
+  content: Json[],
+  shown: Set<string>,
+  items: Map<string, Json[]>,
+  groups: Json[],
+) {
+  for (const item of content) {
+    const parts = new Set(item.type === "group" ? sourceParts([item]) : []);
+    if (item.type === "group" && parts.size > 1) {
+      collectParts(item.content as Json[], shown, items, groups);
+      groups.push(item);
+      continue;
     }
-    const sources = item.sources as { part: string }[];
-    return sources.some((source) => partIds.has(source.part)) ? [item] : [];
-  });
+    const part =
+      item.type === "group" ? [...parts][0] : shownSource(item, shown);
+    if (part === undefined || !shown.has(part)) continue;
+    const kept = item.type === "group" ? labelOnce(item) : item;
+    items.set(part, [...(items.get(part) ?? []), kept]);
+  }
+}
+
+/** The part a staff is listed under: its first shown source. */
+function shownSource(staff: Json, shown: Set<string>): string | undefined {
+  const sources = staff.sources as { part: string }[];
+  return sources.find((source) => shown.has(source.part))?.part;
+}
+
+/** The arranged items with the group around its parts, if they're adjacent. */
+function regroup(arranged: Arranged[], group: Json): Arranged[] {
+  const groupParts = new Set(sourceParts(group.content as Json[]));
+  const inGroup = arranged.map(({ parts }) =>
+    [...parts].some((part) => groupParts.has(part)),
+  );
+  const first = inGroup.indexOf(true);
+  const last = inGroup.lastIndexOf(true);
+  if (first < 0) return arranged;
+  const run = arranged.slice(first, last + 1);
+  const fits = run.every(({ parts }) =>
+    [...parts].every((part) => groupParts.has(part)),
+  );
+  if (!fits) return arranged;
+  const parts = new Set(run.flatMap(({ parts }) => [...parts]));
+  const item = labelOnce({ ...group, content: run.map(({ item }) => item) });
+  return [
+    ...arranged.slice(0, first),
+    { item, parts },
+    ...arranged.slice(last + 1),
+  ];
 }
 
 /**
