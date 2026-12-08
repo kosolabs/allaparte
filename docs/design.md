@@ -171,7 +171,8 @@ ones.
 5. **Prepare for offline.** While online, the app downloads every piece and
    shows which are ready offline. Musicians install it on their Home Screen.
 6. **Rehearse and perform.** Open a setlist, tap a piece, and it opens with
-   your parts and settings. Turn pages with a tap or a Bluetooth pedal.
+   your parts and settings. Turn pages with a tap or a Bluetooth pedal;
+   turning past a piece's last page opens the next piece in the setlist.
 7. **Fix things.** Quick fixes in Allaparte's edit mode (later); bigger
    changes in the self-hosted Viritura editor, on the same live document.
 

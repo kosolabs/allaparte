@@ -17,9 +17,11 @@
     LayoutWorker,
   } from "#viritura/engine";
   import { Alert, Button, CircularProgress } from "kosui";
+  import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
+  import { neighbors } from "#lib/setlists.js";
   import { untrack } from "svelte";
-  import { ArrowLeft, SquarePen } from "@lucide/svelte";
+  import { ArrowLeft, SkipBack, SkipForward, SquarePen } from "@lucide/svelte";
   import type * as Y from "yjs";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import InkLayer from "./ink-layer.svelte";
@@ -34,9 +36,11 @@
     removedBars: ReadonlyMap<string, string>;
     pieceId: string;
     inkDoc: Y.Doc;
+    /** The setlist the piece was opened from, which leads on to its next. */
+    setlistId?: string;
   }
 
-  const { mnx, removedBars, pieceId, inkDoc }: Props = $props();
+  const { mnx, removedBars, pieceId, inkDoc, setlistId }: Props = $props();
   const { id: ensembleId, library, member } = getEnsembleSession();
   const { members } = library;
 
@@ -48,6 +52,13 @@
   // Scroll mode lays the piece out on one page too tall to fill, so the
   // engine neither breaks it nor spreads systems apart.
   const SCROLL_PAGE_HEIGHT = 1_000_000;
+
+  const setlist = $derived(
+    setlistId ? library.setlists.get(setlistId) : undefined,
+  );
+  const { previous, next } = $derived(
+    setlist ? neighbors(setlist, pieceId) : {},
+  );
 
   let height = $state(0);
   let content = $state<DOMRectReadOnly>();
@@ -142,11 +153,24 @@
     return strips;
   }
 
+  // Turning past the last page of a piece in a setlist opens the next.
   function turn(by: number) {
+    if (by > 0 && next && currentTurn === lastTurn(mode, pages.length)) {
+      goto(pieceHref(next.pieceId));
+      return;
+    }
     turned = Math.max(
       0,
       Math.min(currentTurn + by, lastTurn(mode, pages.length)),
     );
+  }
+
+  function pieceHref(piece: string) {
+    return resolve("/e/[ensemble]/setlists/[setlist]/[piece]", {
+      ensemble: ensembleId,
+      setlist: setlistId!,
+      piece,
+    });
   }
 
   function pageHeight() {
@@ -310,15 +334,45 @@
         class="flex items-center gap-2 bg-m3-surface-container p-2 shadow-md shadow-m3-shadow/20"
         bind:clientHeight={barHeight}
       >
-        <Button
-          href={resolve("/e/[ensemble]/(library)", { ensemble: ensembleId })}
-          icon={ArrowLeft}
-          aria-label="All pieces"
-          variant="plain"
-        />
+        {#if setlist}
+          <Button
+            href={resolve("/e/[ensemble]/setlists/[setlist]", {
+              ensemble: ensembleId,
+              setlist: setlist.id,
+            })}
+            icon={ArrowLeft}
+            aria-label="Back to {setlist.name}"
+            variant="plain"
+          />
+        {:else}
+          <Button
+            href={resolve("/e/[ensemble]/(library)", { ensemble: ensembleId })}
+            icon={ArrowLeft}
+            aria-label="All pieces"
+            variant="plain"
+          />
+        {/if}
         <h1 class="grow truncate text-lg">
-          {readMetadata(mnx).title ?? "Untitled"}
+          {library.piece(pieceId)?.title ??
+            readMetadata(mnx).title ??
+            "Untitled"}
         </h1>
+        {#if setlist}
+          <Button
+            href={previous && pieceHref(previous.pieceId)}
+            disabled={!previous}
+            icon={SkipBack}
+            aria-label="Previous piece"
+            variant="plain"
+          />
+          <Button
+            href={next && pieceHref(next.pieceId)}
+            disabled={!next}
+            icon={SkipForward}
+            aria-label="Next piece"
+            variant="plain"
+          />
+        {/if}
         {#if parts.length > 1}
           <PartsMenu {parts} bind:shown={shownParts} />
         {/if}

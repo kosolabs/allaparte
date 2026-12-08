@@ -5,6 +5,7 @@ import { Members } from "./members.js";
 import { readMetadata, type Metadata } from "./metadata.js";
 import { revise, type Revision } from "./revision.js";
 import { Room } from "./room.js";
+import { Setlists } from "./setlists.js";
 import { addRemovedBars, readScore, writeScore } from "./score.js";
 
 export interface Piece extends Metadata {
@@ -14,6 +15,7 @@ export interface Piece extends Metadata {
 
 export class Library {
   readonly members: Members;
+  readonly setlists: Setlists;
   readonly #ensembleId: string;
   readonly #room: Room;
   readonly #subscribe: () => void;
@@ -23,10 +25,17 @@ export class Library {
     this.#room = new Room(ensembleId);
     this.#subscribe = docSubscriber(this.#room.doc);
     this.members = new Members(this.#room.doc);
+    this.setlists = new Setlists(this.#room.doc, (id) => this.#pieces.has(id));
   }
 
   get ready() {
     return this.#room.ready;
+  }
+
+  piece(id: string): Piece | undefined {
+    this.#subscribe();
+    const piece = this.#pieces.get(id);
+    return piece && { id, ...piece };
   }
 
   get pieces(): Piece[] {
