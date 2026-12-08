@@ -262,6 +262,12 @@ test("one part without a score of its own is headed with its menu name", () => {
   expect(readerScore(showParts(mnx, ["piano"])).name).toBe("Part 3");
 });
 
+test("one part of a file without scores is headed with its menu name", () => {
+  const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
+  delete mnx.scores;
+  expect(readerScore(showParts(mnx, ["voice"])).name).toBe("Voice");
+});
+
 test("several parts are a score, which has no header", () => {
   const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
   expect(readerScore(showParts(mnx, ["clarinet", "voice"]))).toMatchObject({
