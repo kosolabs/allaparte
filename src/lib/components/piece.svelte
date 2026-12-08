@@ -5,7 +5,6 @@
   import {
     Ink,
     inkRoomId,
-    MEMBER_COLORS,
     moveDeviceInk,
     type MemberInk,
   } from "#lib/ink.svelte.js";
@@ -13,6 +12,7 @@
   import { Room } from "#lib/room.js";
   import { readRemovedBars, readScore } from "#lib/score.js";
   import { neighbors } from "#lib/setlists.js";
+  import { appearance, palette } from "#lib/theme.svelte.js";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { ArrowLeft, SkipBack, SkipForward, SquarePen } from "@lucide/svelte";
@@ -73,12 +73,13 @@
   function othersInk(ink: Ink): MemberInk[] {
     if (!settings.everyonesInk) return [];
     const { others } = ink;
+    const colors = palette(appearance.dark).members;
     return members.all
       .filter(({ id }) => id in others)
       .map(({ id, name }, index) => ({
         id,
         name,
-        color: MEMBER_COLORS[index % MEMBER_COLORS.length],
+        color: colors[index % colors.length],
         groups: others[id],
       }));
   }

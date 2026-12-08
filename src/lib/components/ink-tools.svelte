@@ -21,7 +21,7 @@
 
 <ToggleGroup bind:value={ink.tool} {orientation} aria-label="Apple Pencil">
   <ToggleButton value="red" aria-label="Red pen">
-    <PenLine size={18} class="text-red-600" />
+    <PenLine size={18} class="text-red-600 dark:text-red-400" />
   </ToggleButton>
   <ToggleButton value="pencil" aria-label="Pencil">
     <Pencil size={18} />
