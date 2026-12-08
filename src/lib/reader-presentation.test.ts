@@ -1,9 +1,12 @@
 import { expect, test } from "vitest";
+import { readChordSymbolStyle } from "./chord-symbol-style.js";
 import { toReaderPresentation } from "./reader-presentation.js";
 
-test("strips the arranger's page layout and engraving choices, keeping the music", () => {
+test("replaces the arranger's page layout and engraving choices with the musician's, keeping the music", () => {
   const pitch = { octave: 4, step: "C" };
+  const chordSymbolStyle = readChordSymbolStyle({ majorSeventh: "maj" });
   const source = {
+    _x: { viritura: { chordSymbolStyle: { minor: "minus" }, other: 2 } },
     scores: [
       {
         name: "Violin",
@@ -45,7 +48,8 @@ test("strips the arranger's page layout and engraving choices, keeping the music
   };
   const before = structuredClone(source);
 
-  expect(toReaderPresentation(source)).toEqual({
+  expect(toReaderPresentation(source, chordSymbolStyle)).toEqual({
+    _x: { viritura: { chordSymbolStyle, other: 2 } },
     scores: [
       { name: "Violin", layout: "violin", _x: { viritura: { other: 1 } } },
     ],

@@ -94,7 +94,9 @@
       : undefined,
   );
   const parts = $derived(partsOf(mnx));
-  const reader = $derived(showParts(toReaderPresentation(mnx), shownParts));
+  const reader = $derived(
+    showParts(toReaderPresentation(mnx, settings.chordSymbols), shownParts),
+  );
   const mode = $derived(settings.mode);
   const colors = $derived(palette(appearance.dark));
   // In scroll mode the music scrolls below the bar rather than under it.

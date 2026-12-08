@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { DEFAULT_CHORD_SYMBOL_STYLE } from "#viritura/core/model/score.ts";
 import { readViewSettings, SPACING, STAFF_SIZE } from "./view-settings.js";
 
 test("saved view settings come back", () => {
@@ -10,6 +11,15 @@ test("saved view settings come back", () => {
     fillPages: false,
     zoomLocked: true,
     everyonesInk: true,
+    chordSymbols: {
+      rootCase: "lowercaseMinor",
+      majorSeventh: "maj",
+      minor: "none",
+      diminished: "dim",
+      halfDiminished: "minorFlatFive",
+      augmented: "aug",
+      extensions: "baseline",
+    },
   } as const;
   expect(readViewSettings(JSON.parse(JSON.stringify(settings)))).toEqual(
     settings,
@@ -25,6 +35,7 @@ test("the defaults are used when nothing usable was saved", () => {
     fillPages: true,
     zoomLocked: false,
     everyonesInk: false,
+    chordSymbols: DEFAULT_CHORD_SYMBOL_STYLE,
   };
   expect(readViewSettings(undefined)).toEqual(defaults);
   expect(
@@ -33,6 +44,7 @@ test("the defaults are used when nothing usable was saved", () => {
       staffSize: "huge",
       noteSpacing: 0,
       staffSpacing: 100,
+      chordSymbols: { minor: "minor", extensions: 7 },
     }),
   ).toEqual(defaults);
 });

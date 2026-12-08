@@ -14,6 +14,7 @@
     ToggleGroup,
   } from "kosui";
   import { SlidersHorizontal } from "@lucide/svelte";
+  import ChordSymbolSettings from "./chord-symbol-settings.svelte";
 
   interface Props {
     settings: ViewSettings;
@@ -48,7 +49,7 @@
   placement="bottom-end"
   role="dialog"
   aria-label="View settings"
-  class="flex w-72 flex-col gap-4 rounded-md bg-m3-surface-container p-4 text-m3-on-surface shadow-md shadow-m3-shadow/20"
+  class="flex max-h-[calc(100dvh-2rem)] w-72 flex-col gap-4 overflow-y-auto rounded-md bg-m3-surface-container p-4 text-m3-on-surface shadow-md shadow-m3-shadow/20"
 >
   <label class="flex flex-col gap-2 text-sm">
     Staff size
@@ -92,4 +93,5 @@
       {/each}
     </ul>
   {/if}
+  <ChordSymbolSettings bind:style={settings.chordSymbols} />
 </Popover>

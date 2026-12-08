@@ -1,10 +1,20 @@
+import type { ChordSymbolStyle } from "./chord-symbol-style.js";
 import type { Json } from "./json.js";
 
 const LAYOUT_EXTENSIONS = ["pageSetup", "layoutBreaks", "textFrames"];
 
-/** The score without the arranger's page layout and engraving choices. */
-export function toReaderPresentation(mnx: Json): Json {
+/**
+ * The score without the arranger's page layout and engraving choices, and
+ * with the musician's chord symbol style.
+ */
+export function toReaderPresentation(
+  mnx: Json,
+  chordSymbolStyle: ChordSymbolStyle,
+): Json {
   const reader = structuredClone(mnx);
+  const extensions = (reader._x ??= {}) as Json;
+  const viritura = (extensions.viritura ??= {}) as Json;
+  viritura.chordSymbolStyle = chordSymbolStyle;
   objects(reader.scores).forEach(stripPageLayout);
   for (const part of objects(reader.parts)) {
     objects(part.measures).forEach(stripMeasure);
