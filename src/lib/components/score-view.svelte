@@ -37,7 +37,7 @@
     /** The bar's controls before the title. */
     start: Snippet;
     /** The bar's controls between the title and the view's own. */
-    end: Snippet;
+    end?: Snippet;
   }
 
   let {
@@ -306,7 +306,7 @@
       >
         {@render start()}
         <h1 class="grow truncate text-lg">{title}</h1>
-        {@render end()}
+        {@render end?.()}
         {#if parts.length > 1}
           <PartsMenu {parts} bind:shown={shownParts} />
         {/if}

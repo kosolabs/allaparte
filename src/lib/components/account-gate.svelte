@@ -1,12 +1,20 @@
 <script lang="ts">
-  import { setSignedIn, signedInAccount, type Account } from "#lib/account.js";
+  import {
+    currentAccount,
+    setSignedIn,
+    signIn,
+    type Account,
+  } from "#lib/account.js";
   import { Alert, CircularProgress } from "kosui";
   import type { Snippet } from "svelte";
 
   const { children }: { children: Snippet } = $props();
 
   let account = $state.raw<Account>();
-  const ready = signedInAccount().then((signedIn) => (account = signedIn));
+  const ready = currentAccount().then((current) => {
+    if (current) account = current;
+    else signIn();
+  });
 
   setSignedIn({
     get account() {
@@ -18,7 +26,11 @@
 {#await ready}
   <CircularProgress class="m-auto" aria-label="Loading" />
 {:then}
-  {@render children()}
+  {#if account}
+    {@render children()}
+  {:else}
+    <CircularProgress class="m-auto" aria-label="Signing in" />
+  {/if}
 {:catch error}
   <Alert class="m-4" color="error">{error.message}</Alert>
 {/await}

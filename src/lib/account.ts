@@ -15,16 +15,13 @@ export const [getSignedIn, setSignedIn] = createContext<SignedIn>();
 const ACCOUNT_KEY = "allaparte.account";
 
 /**
- * The signed-in account. Without one, the browser goes to sign in. Offline,
- * it's the account last signed in on this device, so music still opens.
+ * The signed-in account, or `undefined` when the server says there is none.
+ * Offline, it's the account last signed in on this device, so music still
+ * opens.
  */
-export async function signedInAccount(): Promise<Account> {
+export async function currentAccount(): Promise<Account | undefined> {
   const response = await fetch("/api/me").catch(() => undefined);
-  if (response?.status === 401) {
-    const here = location.pathname + location.search;
-    location.assign(`/auth/login?return=${encodeURIComponent(here)}`);
-    return new Promise(() => {});
-  }
+  if (response?.status === 401) return undefined;
   if (response?.ok) {
     const account: Account = await response.json();
     localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account));
@@ -33,6 +30,12 @@ export async function signedInAccount(): Promise<Account> {
   const stored = localStorage.getItem(ACCOUNT_KEY);
   if (stored) return JSON.parse(stored);
   throw new Error("Connect to the internet to sign in.");
+}
+
+/** Signs in, coming back to this page. */
+export function signIn() {
+  const here = location.pathname + location.search;
+  location.assign(`/auth/login?return=${encodeURIComponent(here)}`);
 }
 
 export function signOut() {
