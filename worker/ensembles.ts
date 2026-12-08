@@ -1,14 +1,53 @@
-export async function getEnsemble(
+import { generateRoomId } from "../vendor/viritura/packages/crdt/src/roomId";
+
+/** Opening an ensemble's link makes the account a member. */
+export async function joinEnsemble(
   db: D1Database,
-  id: string,
+  ensembleId: string,
+  accountId: string,
 ): Promise<Response> {
   const ensemble = await db
     .prepare("SELECT name FROM ensembles WHERE id = ?")
-    .bind(id)
-    .first();
-  return ensemble
-    ? Response.json(ensemble)
-    : new Response("Not found", { status: 404 });
+    .bind(ensembleId)
+    .first<{ name: string }>();
+  if (!ensemble) return new Response("Not found", { status: 404 });
+
+  const memberId =
+    (await memberIdOf(db, ensembleId, accountId)) ??
+    (await addMember(db, ensembleId, accountId));
+  return Response.json({ name: ensemble.name, memberId });
+}
+
+async function addMember(
+  db: D1Database,
+  ensembleId: string,
+  accountId: string,
+): Promise<string> {
+  const memberId = generateRoomId();
+  const { meta } = await db
+    .prepare(
+      `INSERT INTO memberships (ensemble_id, account_id, member_id)
+       VALUES (?, ?, ?) ON CONFLICT DO NOTHING`,
+    )
+    .bind(ensembleId, accountId, memberId)
+    .run();
+  if (meta.changes) return memberId;
+  // The same account joined at the same moment on another device.
+  return (await memberIdOf(db, ensembleId, accountId))!;
+}
+
+export async function memberIdOf(
+  db: D1Database,
+  ensembleId: string,
+  accountId: string,
+): Promise<string | undefined> {
+  const membership = await db
+    .prepare(
+      "SELECT member_id FROM memberships WHERE ensemble_id = ? AND account_id = ?",
+    )
+    .bind(ensembleId, accountId)
+    .first<{ member_id: string }>();
+  return membership?.member_id;
 }
 
 export async function registerPiece(
@@ -16,13 +55,9 @@ export async function registerPiece(
   ensembleId: string,
   pieceId: string,
 ): Promise<Response> {
-  const { meta } = await db
-    .prepare(
-      "INSERT INTO rooms (id, ensemble_id) SELECT ?, id FROM ensembles WHERE id = ?",
-    )
+  await db
+    .prepare("INSERT INTO rooms (id, ensemble_id) VALUES (?, ?)")
     .bind(pieceId, ensembleId)
     .run();
-  return meta.changes
-    ? new Response(null, { status: 204 })
-    : new Response("Not found", { status: 404 });
+  return new Response(null, { status: 204 });
 }

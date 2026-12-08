@@ -12,8 +12,9 @@ test("a member's settings follow them to another device", () => {
   const ipad = new Y.Doc();
   const phone = new Y.Doc();
   const onIpad = new Members(ipad);
-  const ana = onIpad.add("Ana");
-  onIpad.add("Bea");
+  const ana = { id: "ana", name: "Ana" };
+  onIpad.join(ana);
+  onIpad.join({ id: "bea", name: "Bea" });
   const settings = { ...readViewSettings(undefined), staffSize: 10 };
   onIpad.setViewSettings(ana.id, settings);
   onIpad.setPartsShown(ana.id, "piece", ["P2"]);
@@ -29,9 +30,17 @@ test("a member's settings follow them to another device", () => {
 test("saving settings that didn't change adds nothing to the document", () => {
   const doc = new Y.Doc();
   const members = new Members(doc);
-  const { id } = members.add("Ana");
+  const id = "ana";
+  members.join({ id, name: "Ana" });
   members.setViewSettings(id, members.viewSettings(id));
   const before = Y.encodeStateAsUpdate(doc);
   members.setViewSettings(id, members.viewSettings(id));
   expect(Y.encodeStateAsUpdate(doc)).toEqual(before);
+});
+
+test("a member's name follows their account's", () => {
+  const members = new Members(new Y.Doc());
+  members.join({ id: "ana", name: "Ana" });
+  members.join({ id: "ana", name: "Ana Ruiz" });
+  expect(members.all).toEqual([{ id: "ana", name: "Ana Ruiz" }]);
 });

@@ -1,6 +1,5 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { fetchEnsembleName } from "#lib/ensemble.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { importScore } from "#lib/import-score.js";
   import type { MnxDiagnostic } from "#viritura/musicxml";
@@ -8,7 +7,6 @@
   import type { Revision } from "#lib/revision.js";
   import { Alert, Button, getDialogs } from "kosui";
   import { FileUp, Trash2, Upload } from "@lucide/svelte";
-  import { untrack } from "svelte";
 
   interface Report {
     file: string;
@@ -16,10 +14,7 @@
     diagnostics: readonly MnxDiagnostic[];
   }
 
-  const session = getEnsembleSession();
-  const { id, library } = session;
-
-  const name = untrack(() => fetchEnsembleName(id));
+  const { id, name, library } = getEnsembleSession();
   const dialogs = getDialogs();
 
   let input: HTMLInputElement;
@@ -116,13 +111,7 @@
 
 <main class="mx-auto flex max-w-2xl flex-col gap-4 p-4">
   <header class="flex items-center justify-between">
-    <h1 class="text-2xl">
-      {#await name then name}
-        {name ?? "No ensemble has this link"}
-      {:catch}
-        Offline
-      {/await}
-    </h1>
+    <h1 class="text-2xl">{name}</h1>
     <Button
       variant="filled"
       icon={Upload}
@@ -147,13 +136,6 @@
       onchange={update}
     />
   </header>
-
-  <p class="flex items-center gap-2 text-sm">
-    Playing as {session.member.name}
-    <Button variant="text" onclick={() => session.switchMember()}>
-      Not you?
-    </Button>
-  </p>
 
   {#each reports.filter((r) => r.error || r.diagnostics.length) as report (report.file)}
     <Alert color={report.error ? "error" : "secondary"}>
