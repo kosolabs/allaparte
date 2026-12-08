@@ -172,9 +172,11 @@ ones.
    breaks and short notes.
 4. **Musicians join.** They open the link, or scan the QR code that Share
    shows for the ensemble, a setlist or a piece, and sign in, which makes
-   them members. They choose what to see in each piece. A choice carries over to other pieces by part name, so
-   "Trumpet 1" finds "Trumpet in B♭ 1" or "Tpt. 1"; they adjust it where it
-   doesn't.
+   them members. Under Your parts, they tick the names they want to see
+   from every part name in the ensemble's music (each spelling, such as
+   "Trumpet in B♭ 1" and "Tpt. 1", is a name of its own) and put them in
+   order. A piece opens with those parts until they choose its parts
+   themselves.
 5. **Prepare for offline.** While online, the app downloads every piece and
    shows which are ready offline. Musicians install it on their Home Screen.
 6. **Rehearse and perform.** Open a setlist, tap a piece, and it opens with
@@ -193,7 +195,8 @@ replaces the score, so for now it discards edits made in Allaparte.
 
 A musician's settings are stored in the ensemble's library document under
 their member ID, so they follow the musician to any device. Parts shown are
-chosen per piece; the other settings apply to every piece.
+chosen per piece, starting from the musician's preferred parts; the other
+settings apply to every piece.
 
 The theme (light, dark, or following the system) is the exception: it's kept
 on the device and applies to every page of the app, including those outside

@@ -19,14 +19,17 @@ test("a member's settings follow them to another device", () => {
   onIpad.setViewSettings(ana.id, settings);
   onIpad.setPartsShown(ana.id, "piece", ["P2"]);
   onIpad.setPartsOrder(ana.id, "piece", ["P2", "P1"]);
+  const preference = { shown: ["Tpt. 1"], order: ["Tpt. 1", "Voice"] };
+  onIpad.setPreferredParts(ana.id, preference);
 
   sync(ipad, phone);
   const onPhone = new Members(phone);
   expect(onPhone.all.map((member) => member.name)).toEqual(["Ana", "Bea"]);
   expect(onPhone.viewSettings(ana.id)).toEqual(settings);
   expect(onPhone.partsShown(ana.id, "piece")).toEqual(["P2"]);
-  expect(onPhone.partsShown(ana.id, "other piece")).toBe(FULL_SCORE);
+  expect(onPhone.partsShown(ana.id, "other piece")).toBeUndefined();
   expect(onPhone.partsOrder(ana.id, "piece")).toEqual(["P2", "P1"]);
+  expect(onPhone.preferredParts(ana.id)).toEqual(preference);
 });
 
 test("saving settings that didn't change adds nothing to the document", () => {
@@ -57,10 +60,19 @@ test("a removed member leaves the list, with their settings", () => {
   });
   members.setPartsShown("ana", "piece", ["P2"]);
   members.setPartsOrder("ana", "piece", ["P2", "P1"]);
+  members.setPreferredParts("ana", { shown: ["Voice"], order: ["Voice"] });
 
   members.remove("ana");
   expect(members.all).toEqual([{ id: "bea", name: "Bea" }]);
   expect(members.viewSettings("ana")).toEqual(readViewSettings(undefined));
-  expect(members.partsShown("ana", "piece")).toBe(FULL_SCORE);
+  expect(members.partsShown("ana", "piece")).toBeUndefined();
   expect(members.partsOrder("ana", "piece")).toEqual([]);
+  expect(members.preferredParts("ana")).toEqual({ shown: [], order: [] });
+});
+
+test("choosing the full score clears a member's choice for the piece", () => {
+  const members = new Members(new Y.Doc());
+  members.setPartsShown("ana", "piece", ["P2"]);
+  members.setPartsShown("ana", "piece", FULL_SCORE);
+  expect(members.partsShown("ana", "piece")).toBeUndefined();
 });

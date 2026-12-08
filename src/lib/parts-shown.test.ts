@@ -5,6 +5,7 @@ import {
   CHORDS,
   FULL_SCORE,
   partsOf,
+  preferredParts,
   showParts,
   type PartsShown,
 } from "./parts-shown.js";
@@ -213,6 +214,19 @@ test("tablature alone shows its part", () => {
     "tab",
   ]);
   expect(readerScore(shown).name).toBe("Voice");
+});
+
+test("a piece shows the parts the musician prefers, in their order", () => {
+  const mnx = withChords(score({ clarinet: "x", voice: "x", piano: "x" }), "c");
+  const parts = partsOf(mnx);
+
+  expect(preferredParts(parts, ["Part 3", "Tuba", "Chords", "Voice"])).toEqual([
+    "piano",
+    CHORDS,
+    "voice",
+  ]);
+  expect(preferredParts(parts, ["Chords", "Tuba"])).toBe(FULL_SCORE);
+  expect(preferredParts(parts, [])).toBe(FULL_SCORE);
 });
 
 test("the shown parts are in the order given, in written pitch, each part's staves braced and labelled once", () => {

@@ -15,6 +15,7 @@
     Popover,
   } from "kosui";
   import { ListMusic } from "@lucide/svelte";
+  import PartsChecklist from "./parts-checklist.svelte";
 
   interface Props {
     parts: Part[];
@@ -32,39 +33,23 @@
   const chosenParts = $derived(
     chosen.filter((chosenId) => chosenId !== CHORDS),
   );
-  const rows = $derived(arrangeParts(parts, shown, order));
 
-  /** Whether the musician may tick or untick the row. */
+  /** Whether the musician may tick or untick the entry. */
   function changeable({ id }: Part): boolean {
     if (id === CHORDS) return shown !== FULL_SCORE;
     return !(chosenParts.length === 1 && chosenParts[0] === id);
   }
 
   /** Ticking a part from the full score keeps what the file shows with it. */
-  function toggle(part: Part) {
-    arrange(
-      rows.map((row) => row.id),
-      chosen.includes(part.id)
-        ? chosen.filter((chosenId) => chosenId !== part.id)
-        : shown === FULL_SCORE
-          ? [...(part.comesWith ?? []), part.id]
-          : [...chosen, part.id],
-    );
+  function tick(part: Part): readonly string[] {
+    return shown === FULL_SCORE
+      ? [...(part.comesWith ?? []), part.id]
+      : [...chosen, part.id];
   }
 
-  function reorder(from: number, to: number) {
-    const ids = rows.map((part) => part.id);
-    ids.splice(to, 0, ...ids.splice(from, 1));
-    arrange(ids, shown);
-  }
-
-  /** Saves the list's order, and draws the parts shown in that order. */
-  function arrange(ids: string[], ticked: PartsShown) {
-    order = ids;
-    shown =
-      ticked === FULL_SCORE
-        ? FULL_SCORE
-        : ids.filter((partId) => ticked.includes(partId));
+  function showFullScore() {
+    order = arrangeParts(parts, shown, order).map((part) => part.id);
+    shown = FULL_SCORE;
   }
 </script>
 
@@ -93,31 +78,24 @@
           id="{id}-full-score"
           checked={shown === FULL_SCORE}
           disabled={shown === FULL_SCORE}
-          onchange={() =>
-            arrange(
-              rows.map((part) => part.id),
-              FULL_SCORE,
-            )}
+          onchange={showFullScore}
         />
       {/snippet}
       <label for="{id}-full-score" class="block">Full score</label>
     </ListItem>
   </List>
   <MenuDivider />
-  <List class="pt-0" aria-label="Parts" onReorder={reorder}>
-    {#each rows as part (part.id)}
-      {@const checkboxId = `${id}-${encodeURIComponent(part.id)}`}
-      <ListItem reorderable>
-        {#snippet leading()}
-          <Checkbox
-            id={checkboxId}
-            checked={chosen.includes(part.id)}
-            disabled={!changeable(part)}
-            onchange={() => toggle(part)}
-          />
-        {/snippet}
-        <label for={checkboxId} class="block">{part.name}</label>
-      </ListItem>
-    {/each}
-  </List>
+  <PartsChecklist
+    class="pt-0"
+    label="Parts"
+    entries={parts}
+    ticked={chosen}
+    {order}
+    {changeable}
+    {tick}
+    onarrange={(ids, ticked) => {
+      order = ids;
+      shown = ticked.length > 0 ? ticked : FULL_SCORE;
+    }}
+  />
 </Popover>

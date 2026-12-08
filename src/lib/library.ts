@@ -3,6 +3,7 @@ import { docSubscriber } from "./doc-subscriber.js";
 import type { Json } from "./json.js";
 import { Members } from "./members.js";
 import { readMetadata, type Metadata } from "./metadata.js";
+import { partsOf } from "./parts-shown.js";
 import { revise, type Revision } from "./revision.js";
 import { Room } from "./room.js";
 import { Setlists } from "./setlists.js";
@@ -11,6 +12,8 @@ import { addRemovedBars, readScore, writeScore } from "./score.js";
 export interface Piece extends Metadata {
   id: string;
   title: string;
+  /** The names in its parts list, since it was last imported or opened. */
+  parts?: string[];
 }
 
 export class Library {
@@ -43,6 +46,20 @@ export class Library {
     return Array.from(this.#pieces, ([id, piece]) => ({ id, ...piece })).sort(
       (a, b) => a.title.localeCompare(b.title),
     );
+  }
+
+  /** Every name in the pieces' parts lists, in alphabetical order. */
+  get repertoire(): string[] {
+    const names = new Set(this.pieces.flatMap((piece) => piece.parts ?? []));
+    return [...names].sort((a, b) => a.localeCompare(b));
+  }
+
+  /** Keeps the piece's part names current with its score. */
+  recordParts(id: string, mnx: Json) {
+    const piece = this.#pieces.get(id);
+    const parts = partsOf(mnx).map((part) => part.name);
+    if (!piece || JSON.stringify(piece.parts) === JSON.stringify(parts)) return;
+    this.#pieces.set(id, { ...piece, parts });
   }
 
   async add(mnx: Json, fallbackTitle: string) {
@@ -98,11 +115,12 @@ export class Library {
       title: title ?? fallbackTitle,
       ...(composer && { composer }),
       ...(arranger && { arranger }),
+      parts: partsOf(mnx).map((part) => part.name),
     });
   }
 
   get #pieces() {
-    return this.#room.doc.getMap<Metadata & { title: string }>("pieces");
+    return this.#room.doc.getMap<Omit<Piece, "id">>("pieces");
   }
 }
 
