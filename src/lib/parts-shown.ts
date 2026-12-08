@@ -7,8 +7,8 @@ import type { Json } from "./json.js";
 export interface Part {
   id: string;
   name: string;
-  /** The file shows chord symbols on this part. */
-  showsChords?: boolean;
+  /** Entries ticked along with the part when it's chosen from the full score. */
+  comesWith?: string[];
 }
 
 /** Every part in concert pitch, or the chosen parts in written pitch. */
@@ -28,31 +28,57 @@ interface MultimeasureRest {
 export const FULL_SCORE = "full score";
 /** The chord symbols' entry in the parts list. No part's ID has a space. */
 export const CHORDS = "chord symbols";
+/** Ends the ID of a part's tablature entry. */
+const TAB = " tab";
 const READER_LAYOUT = "allaparte-reader";
 const MIN_REST_RUN = 2;
 
 /**
- * The score's parts, with like-named parts numbered as the engine labels
- * them, and Chords before the first part the file shows them on, if the score
- * has any.
+ * The entries of the parts list: the score's parts, with like-named parts
+ * numbered as the engine labels them, each part's tablature just after it,
+ * and Chords before the first part the file shows them on.
  */
 export function partsOf(mnx: Json): Part[] {
-  const parts: Part[] = (mnx.parts as MnxPart[]).map((part, index) => ({
-    id: part.id ?? "",
+  const chords = hasChords(mnx);
+  const named = (mnx.parts as MnxPart[]).map((part, index) => ({
+    part,
     name: part.name ?? `Part ${index + 1}`,
-    showsChords: showsChords(part),
   }));
-  const numbered = parts.map((part) => {
-    const alike = parts.filter(({ name }) => name === part.name);
-    if (alike.length === 1) return part;
-    return { ...part, name: `${part.name} ${alike.indexOf(part) + 1}` };
+  const entries = named.flatMap(({ part, name }): Part[] => {
+    const alike = named.filter((other) => other.name === name);
+    const number = alike.findIndex((other) => other.part === part) + 1;
+    const label = alike.length === 1 ? name : `${name} ${number}`;
+    const tab = hasTab(part)
+      ? [{ id: `${part.id}${TAB}`, name: `${label} tab` }]
+      : [];
+    const comesWith = [
+      ...(chords && showsChords(part) ? [CHORDS] : []),
+      ...tab.map((entry) => entry.id),
+    ];
+    return [{ id: part.id, name: label, comesWith }, ...tab];
   });
-  if (!hasChords(mnx)) return numbered;
-  const first = Math.max(
-    0,
-    numbered.findIndex((part) => part.showsChords),
-  );
-  return numbered.toSpliced(first, 0, { id: CHORDS, name: "Chords" });
+  if (!chords) return entries;
+  const first = entries.findIndex((entry) => entry.comesWith?.includes(CHORDS));
+  return entries.toSpliced(Math.max(0, first), 0, {
+    id: CHORDS,
+    name: "Chords",
+  });
+}
+
+/** The part an entry draws: a tablature entry's part, or the entry itself. */
+function partOf(entry: string): string {
+  return entry.endsWith(TAB) ? entry.slice(0, -TAB.length) : entry;
+}
+
+function hasTab(part: MnxPart): boolean {
+  return containsTab(part.measures);
+}
+
+/** Notes are the only things in a part that carry `tab`. */
+function containsTab(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(containsTab);
+  if (typeof value !== "object" || value === null) return false;
+  return "tab" in value || Object.values(value).some(containsTab);
 }
 
 /** Viritura's rule, given the part as its model holds it. */
@@ -96,12 +122,16 @@ export function arrangeParts(
 export function showParts(mnx: Json, shown: PartsShown): Json {
   const fullScore = shown === FULL_SCORE;
   const parts = (mnx.parts as MnxPart[]).filter(
-    (part) => fullScore || shown.includes(part.id ?? ""),
+    (part) => fullScore || shown.some((entry) => partOf(entry) === part.id),
+  );
+  const tabbed = new Set(
+    (mnx.parts as MnxPart[]).filter(hasTab).map((part) => part.id),
   );
   const layouts = mnx.layouts as Json[];
   const fileContent = layouts[0]!.content as Json[];
-  const order = fullScore ? [...new Set(sourceParts(fileContent))] : shown;
-  const content = arrange(fileContent, order);
+  const content = fullScore
+    ? arrange(fileContent, [...new Set(sourceParts(fileContent))], new Set())
+    : arrange(fileContent, shown, tabbed);
   const measures = (mnx.global as { measures: MnxGlobalMeasure[] }).measures;
   const chordsShown = !fullScore && shown.includes(CHORDS);
   return {
@@ -127,8 +157,11 @@ function placeChords(mnx: Json, shown: readonly string[]): Json[] {
   const parts = mnx.parts as Json[];
   const ids = new Set(parts.map((part) => part.id));
   const chords = shown.indexOf(CHORDS);
-  const shownParts = shown.filter((id) => ids.has(id));
-  const below = shown.slice(chords + 1).find((id) => ids.has(id));
+  const shownParts = shown.map(partOf).filter((id) => ids.has(id));
+  const below = shown
+    .slice(chords + 1)
+    .map(partOf)
+    .find((id) => ids.has(id));
   const target = chords < 0 ? undefined : (below ?? shownParts.at(-1));
   return parts.map((part) => {
     const x = (part._x ?? {}) as { viritura?: Json };
@@ -170,17 +203,35 @@ function partName(mnx: Json, part: MnxPart): string {
 }
 
 /**
- * The given parts' staves in the given order. A part's own staves move
+ * The given entries' staves in the given order. A part's own staves move
  * together with their group, such as a piano's brace. A group of several
- * parts stays wherever its shown parts are next to each other.
+ * parts stays wherever its shown parts are next to each other. A part with
+ * tablature shows its notation through its own entry and its tablature
+ * through its tablature entry, paired on one staff when the tablature comes
+ * just after the notation.
  */
-function arrange(content: Json[], order: readonly string[]): Json[] {
+function arrange(
+  content: Json[],
+  order: readonly string[],
+  tabbed: Set<string>,
+): Json[] {
   const items = new Map<string, Json[]>();
   const groups: Json[] = [];
-  collectParts(content, new Set(order), items, groups);
-  let arranged = order.flatMap((part) =>
-    (items.get(part) ?? []).map((item) => ({ item, parts: new Set([part]) })),
-  );
+  collectParts(content, new Set(order.map(partOf)), items, groups);
+  const drawn = order.filter((entry) => items.has(partOf(entry)));
+  const paired = (i: number) => {
+    const part = drawn[i];
+    return part !== undefined && drawn[i + 1] === `${part}${TAB}`;
+  };
+  let arranged = drawn.flatMap((entry, i) => {
+    const part = partOf(entry);
+    if (entry !== part && paired(i - 1)) return [];
+    const tablature = entry !== part ? "tab" : paired(i) ? "both" : "notation";
+    return items.get(part)!.map((item) => ({
+      item: tabbed.has(part) ? withTablature(item, tablature) : item,
+      parts: new Set([part]),
+    }));
+  });
   for (const group of groups) arranged = regroup(arranged, group);
   return arranged.map(({ item }) => item);
 }
@@ -208,6 +259,17 @@ function collectParts(
     const kept = item.type === "group" ? labelOnce(item) : item;
     items.set(part, [...(items.get(part) ?? []), kept]);
   }
+}
+
+function withTablature(item: Json, tablature: string): Json {
+  if (item.type === "group") {
+    const content = (item.content as Json[]).map((staff) =>
+      withTablature(staff, tablature),
+    );
+    return { ...item, content };
+  }
+  const x = (item._x ?? {}) as { viritura?: Json };
+  return { ...item, _x: { ...x, viritura: { ...x.viritura, tablature } } };
 }
 
 /** The part a staff is listed under: its first shown source. */

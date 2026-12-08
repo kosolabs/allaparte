@@ -67,6 +67,18 @@ function withChords(mnx: Json, bars: string): Json {
   return mnx;
 }
 
+/** The score with tablature on the voice, as if it were a guitar. */
+function withTab(mnx: Json): Json {
+  const voice = (mnx.parts as Json[])[1]!;
+  voice.measures = [
+    { sequences: [{ content: [{ ...NOTE, notes: [{ tab: { fret: 3 } }] }] }] },
+  ];
+  return mnx;
+}
+
+const tablature = (staff: Json) =>
+  (staff._x as { viritura?: Json } | undefined)?.viritura?.tablature;
+
 const chordsShownOn = (mnx: Json) =>
   (mnx.parts as Json[])
     .filter((part) => {
@@ -81,9 +93,9 @@ const readerLayout = (mnx: Json) => (mnx.layouts as Json[]).at(-1)!;
 test("every part is listed, named or numbered", () => {
   const mnx = score({ clarinet: "x", voice: "x", piano: "x" });
   expect(partsOf(mnx)).toEqual([
-    { id: "clarinet", name: "Clarinet in B♭", showsChords: false },
-    { id: "voice", name: "Voice", showsChords: false },
-    { id: "piano", name: "Part 3", showsChords: false },
+    { id: "clarinet", name: "Clarinet in B♭", comesWith: [] },
+    { id: "voice", name: "Voice", comesWith: [] },
+    { id: "piano", name: "Part 3", comesWith: [] },
   ]);
 });
 
@@ -153,6 +165,54 @@ test("chords are shown only over the part below Chords, or the last part when no
   expect(chordsShownOn(showParts(mnx, ["voice", CHORDS]))).toEqual(["voice"]);
   expect(chordsShownOn(showParts(mnx, ["voice", "piano"]))).toEqual([]);
   expect(chordsShownOn(showParts(mnx, FULL_SCORE))).toEqual(["piano"]);
+});
+
+test("a part's tablature is listed just after it, and comes with it", () => {
+  const mnx = withTab(score({ clarinet: "x", voice: "x", piano: "x" }));
+  expect(partsOf(mnx).slice(1, 3)).toEqual([
+    { id: "voice", name: "Voice", comesWith: ["voice tab"] },
+    { id: "voice tab", name: "Voice tab" },
+  ]);
+});
+
+test("a part's notation and tablature are drawn where their entries are", () => {
+  const mnx = withTab(score({ clarinet: "x", voice: "x", piano: "x" }));
+
+  const content = readerLayout(
+    showParts(mnx, ["voice", "clarinet", "voice tab"]),
+  ).content as Json[];
+
+  expect(content.map(tablature)).toEqual(["notation", undefined, "tab"]);
+  expect(content.map((staff) => (staff.sources as Json[])[0]!.part)).toEqual([
+    "voice",
+    "clarinet",
+    "voice",
+  ]);
+});
+
+test("tablature just after its part's notation is paired with it on one staff", () => {
+  const mnx = withChords(
+    withTab(score({ clarinet: "x", voice: "x", piano: "x" })),
+    "c",
+  );
+  const staves = (shown: string[]) =>
+    (readerLayout(showParts(mnx, shown)).content as Json[]).map(tablature);
+
+  expect(staves(["voice", "voice tab"])).toEqual(["both"]);
+  expect(staves(["voice", CHORDS, "voice tab", "clarinet"])).toEqual([
+    "both",
+    undefined,
+  ]);
+  expect(staves(["voice tab", "voice"])).toEqual(["tab", "notation"]);
+});
+
+test("tablature alone shows its part", () => {
+  const mnx = withTab(score({ clarinet: "x", voice: "x", piano: "x" }));
+  const shown = showParts(mnx, ["voice tab"]);
+  expect((readerLayout(shown).content as Json[]).map(tablature)).toEqual([
+    "tab",
+  ]);
+  expect(readerScore(shown).name).toBe("Voice");
 });
 
 test("the shown parts are in the order given, in written pitch, each part's staves braced and labelled once", () => {
