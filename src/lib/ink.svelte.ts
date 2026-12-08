@@ -5,9 +5,9 @@ import type { InkAnchor, InkPlacement, PagePoint } from "./ink-placement.js";
 
 /** Sizes are stroke widths in staff spaces. */
 export const BRUSHES = {
-  red: { color: "#dc2626", size: 0.35, thinning: 0.6 },
-  pencil: { color: "#334155", size: 0.3, thinning: 0.6 },
-  white: { color: "#ffffff", size: 1.5, thinning: 0.2 },
+  red: { size: 0.35, thinning: 0.6 },
+  pencil: { size: 0.3, thinning: 0.6 },
+  white: { size: 1.5, thinning: 0.2 },
 };
 export type Brush = keyof typeof BRUSHES;
 
@@ -34,20 +34,6 @@ export interface MemberInk {
   color: string;
   groups: InkGroup[];
 }
-
-/**
- * Colors telling other musicians' ink apart when everyone's is shown,
- * unlike the brushes' colors.
- */
-export const MEMBER_COLORS = [
-  "#2563eb",
-  "#16a34a",
-  "#9333ea",
-  "#ea580c",
-  "#0891b2",
-  "#db2777",
-  "#a16207",
-];
 
 /** A stroke joins the last group if it starts this soon after it ends… */
 const GROUP_PAUSE_MS = 1500;

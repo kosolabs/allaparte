@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Palette } from "#lib/theme.svelte.js";
   import type { DisplayList, Engine, Rect } from "#viritura/engine";
   import type { Snippet } from "svelte";
 
@@ -7,10 +8,11 @@
     layout: DisplayList;
     page: number;
     region: Rect;
+    palette: Palette;
     children?: Snippet;
   }
 
-  const { engine, layout, page, region, children }: Props = $props();
+  const { engine, layout, page, region, palette, children }: Props = $props();
 
   let near = $state(false);
 
@@ -31,12 +33,18 @@
     const context = canvas.getContext("2d")!;
     context.scale(scale, scale);
     context.translate(-region.x, -region.y);
-    engine.paint(context, layout, { page, region, background: "#fff" });
+    engine.paint(context, layout, {
+      page,
+      region,
+      ink: palette.music,
+      background: palette.page,
+    });
   }
 </script>
 
 <div
-  class="relative bg-white"
+  class="relative"
+  style:background-color={palette.page}
   style:width="{region.width}px"
   style:height="{region.height}px"
   {@attach watch}

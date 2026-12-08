@@ -8,6 +8,7 @@
   import { latestOnly } from "#lib/latest-only.js";
   import type { Ink, MemberInk } from "#lib/ink.svelte.js";
   import { inkPlacement } from "#lib/ink-placement.js";
+  import { appearance, palette } from "#lib/theme.svelte.js";
   import type {
     DisplayList,
     Engine,
@@ -87,6 +88,7 @@
   const parts = $derived(partsOf(mnx));
   const reader = $derived(showParts(toReaderPresentation(mnx), shownParts));
   const mode = $derived(settings.mode);
+  const colors = $derived(palette(appearance.dark));
   // In scroll mode the music scrolls below the bar rather than under it.
   const clearance = $derived(mode === "scroll" && barShown ? barHeight : 0);
   const pages = $derived(engine && layout ? engine.measure(layout).pages : []);
@@ -285,9 +287,16 @@
         style:transform="scale({pageScale})"
       >
         {#each regions as { page, region } (`${page}:${region.y}`)}
-          <ScoreRegion {engine} {layout} {page} {region}>
+          <ScoreRegion {engine} {layout} {page} {region} palette={colors}>
             {#if placement}
-              <InkLayer {ink} {placement} {page} {region} others={othersInk} />
+              <InkLayer
+                {ink}
+                {placement}
+                {page}
+                {region}
+                brushes={colors.brushes}
+                others={othersInk}
+              />
             {/if}
           </ScoreRegion>
         {/each}

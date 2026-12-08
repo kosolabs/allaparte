@@ -7,6 +7,7 @@
     type InkStroke,
   } from "#lib/ink.svelte.js";
   import type { InkPlacement } from "#lib/ink-placement.js";
+  import type { Palette } from "#lib/theme.svelte.js";
   import { getStroke } from "perfect-freehand";
 
   interface Props {
@@ -14,11 +15,19 @@
     placement: InkPlacement;
     page: number;
     region: Rect;
+    brushes: Palette["brushes"];
     /** Other musicians' ink, when shown, each in a color of their own. */
     others?: { color: string; groups: InkGroup[] }[];
   }
 
-  const { ink, placement, page, region, others = [] }: Props = $props();
+  const {
+    ink,
+    placement,
+    page,
+    region,
+    brushes,
+    others = [],
+  }: Props = $props();
 
   // perfect-freehand's thresholds are in absolute units, so outlines are
   // computed at a fixed size per staff space and scaled to the layout.
@@ -125,7 +134,7 @@
             d={outline(stroke)}
             fill={ink.isErasing(stroke)
               ? ERASING
-              : (color ?? BRUSHES[stroke.brush].color)}
+              : (color ?? brushes[stroke.brush])}
             fill-opacity={color && stroke.brush === "white"
               ? WHITE_OUT_OPACITY
               : undefined}

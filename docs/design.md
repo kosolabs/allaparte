@@ -195,13 +195,18 @@ A musician's settings are stored in the ensemble's library document under
 their member ID, so they follow the musician to any device. Parts shown are
 chosen per piece; the other settings apply to every piece.
 
+The theme (light, dark, or following the system) is the exception: it's kept
+on the device and applies to every page of the app, including those outside
+an ensemble. Dark draws the music light on a dark page, for dim venues where a
+white page dazzles.
+
 **First version**
 
 - Parts shown: any combination.
 - Paged or scrolling view, whichever is simpler to build first; the other
   follows.
 - Staff size.
-- Light or dark display.
+- Light, dark or system theme.
 - Page size fitted to the device.
 
 **Later**
