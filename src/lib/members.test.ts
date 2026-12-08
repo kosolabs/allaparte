@@ -44,3 +44,19 @@ test("a member's name follows their account's", () => {
   members.join({ id: "ana", name: "Ana Ruiz" });
   expect(members.all).toEqual([{ id: "ana", name: "Ana Ruiz" }]);
 });
+
+test("a removed member leaves the list, with their settings", () => {
+  const members = new Members(new Y.Doc());
+  members.join({ id: "ana", name: "Ana" });
+  members.join({ id: "bea", name: "Bea" });
+  members.setViewSettings("ana", {
+    ...readViewSettings(undefined),
+    staffSize: 10,
+  });
+  members.setPartsShown("ana", "piece", ["P2"]);
+
+  members.remove("ana");
+  expect(members.all).toEqual([{ id: "bea", name: "Bea" }]);
+  expect(members.viewSettings("ana")).toEqual(readViewSettings(undefined));
+  expect(members.partsShown("ana", "piece")).toBe(FULL_SCORE);
+});

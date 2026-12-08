@@ -127,6 +127,10 @@ everything; there are no roles. A member has an ID of its own, kept with
 the ensemble's memberships, so personal settings and annotations have an
 owner.
 
+Any member can remove a member, or leave. That takes the ensemble off the
+removed member's home page and drops their settings; their ink stays. It
+doesn't lock them out: opening the link again joins them again.
+
 Any account can create an ensemble. The home page lists the ensembles the
 account belongs to.
 

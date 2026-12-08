@@ -21,7 +21,7 @@
     if (!name?.trim()) return;
     try {
       const { id } = await createEnsemble(name.trim());
-      await goto(resolve("/e/[ensemble]", { ensemble: id }));
+      await goto(resolve("/e/[ensemble]/(library)", { ensemble: id }));
     } catch (cause) {
       await dialogs.alert({
         title: "Couldn't create it",
@@ -45,7 +45,7 @@
         <li class="rounded-lg border">
           <a
             class="block p-3"
-            href={resolve("/e/[ensemble]", { ensemble: ensemble.id })}
+            href={resolve("/e/[ensemble]/(library)", { ensemble: ensemble.id })}
           >
             {ensemble.name}
           </a>

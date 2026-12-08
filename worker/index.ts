@@ -5,6 +5,7 @@ import {
   listEnsembles,
   memberIdOf,
   registerPiece,
+  removeMember,
 } from "./ensembles";
 import { isRegistered, ROOM_NAME } from "./rooms";
 import { readSession, sessionCookie, type Session } from "./session";
@@ -16,6 +17,7 @@ export { Signaling } from "./signaling";
 const ID = "([a-z2-9]{16})";
 const JOIN = new RegExp(`^/api/ensembles/${ID}/join$`);
 const PIECE = new RegExp(`^/api/ensembles/${ID}/pieces/${ID}$`);
+const MEMBER = new RegExp(`^/api/ensembles/${ID}/members/${ID}$`);
 const SNAPSHOT = new RegExp(`^/live/room/(${ROOM_NAME})/snapshot$`);
 const SOUND = /^\/sounds\/([^/]+)$/;
 const LOCATION_HINT = "wnam";
@@ -108,6 +110,12 @@ async function api(
   if (piece && request.method === "PUT") {
     if (!(await memberIdOf(env.DB, piece[1], session.id))) return forbidden();
     return registerPiece(env.DB, piece[1], piece[2]);
+  }
+
+  const member = MEMBER.exec(pathname);
+  if (member && request.method === "DELETE") {
+    if (!(await memberIdOf(env.DB, member[1], session.id))) return forbidden();
+    return removeMember(env.DB, member[1], member[2]);
   }
 
   return new Response("Not found", { status: 404 });
