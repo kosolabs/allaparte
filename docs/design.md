@@ -258,7 +258,7 @@ flowchart TB
   Editor["Viritura editor: editor.allaparte.com<br/>self-hosted build of Viritura,<br/>API address = Allaparte server"]
 
   subgraph Cloudflare
-    Static["Static assets: app and editor"]
+    Static["Static assets: app, editor and landing page"]
     Worker["Worker: sign-in, ensemble API"]
     Signaling["Durable Object: signaling (one)"]
     Snapshots["Durable Objects: snapshot store (one per room)"]
@@ -311,7 +311,8 @@ month minimum; the paid plan's per-request CPU limit is needed for merging
 large snapshots.
 
 - **Static assets:** the app is served by Allaparte's Worker, and the
-  self-hosted Viritura editor by a Worker of its own that has no code.
+  self-hosted Viritura editor and the landing page at allaparte.com each by a
+  Worker of their own that has no code.
 - **WebRTC signaling** (`/live/signal`): one Durable Object holding every
   connection, using the WebSocket Hibernation API so idle connections cost
   nothing. It is a single object because the editor connects to a fixed

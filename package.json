@@ -21,6 +21,7 @@
     "export:musescore": "tsx tools/export-musescore/export.ts",
     "deploy:app": "wrangler d1 migrations apply allaparte --remote && wrangler deploy",
     "deploy:editor": "wrangler deploy --config wrangler.editor.jsonc",
+    "deploy:landing": "wrangler deploy --config wrangler.landing.jsonc",
     "build:editor": "cd vendor/viritura && VIRITURA_EXTERNAL_SOUNDFONT=true VITE_VIRITURA_API_BASE_URL=https://editor.allaparte.com pnpm --filter @viritura/editor build",
     "build:viritura": "cd vendor/viritura && pnpm install --frozen-lockfile && pnpm wasm:build && pnpm build:npm-packages && cd ../.. && tsx scripts/stage-engine.ts"
   },

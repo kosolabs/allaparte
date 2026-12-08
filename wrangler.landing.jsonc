@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "allaparte-landing",
+  "compatibility_date": "2026-11-01",
+  "routes": [{ "pattern": "allaparte.com", "custom_domain": true }],
+  "assets": { "directory": "landing" },
+}

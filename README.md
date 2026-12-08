@@ -61,9 +61,9 @@ and described in its `tools/render-report/README.md`. All of them, and
 
 ## Deploying
 
-Allaparte runs on Cloudflare: the app and its server at `app.allaparte.com`, and
-Viritura's editor at `editor.allaparte.com`. Merging to `main` deploys both, once
-the tests pass. D1 migrations apply before the new server starts, so they must
+Allaparte runs on Cloudflare: the app and its server at `app.allaparte.com`,
+Viritura's editor at `editor.allaparte.com`, and the landing page (`landing/`) at
+`allaparte.com`. Merging to `main` deploys all three, once the tests pass. D1 migrations apply before the new server starts, so they must
 also work with the old one.
 
 Setting up a new Cloudflare account, before the first deploy:
