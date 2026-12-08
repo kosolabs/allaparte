@@ -2,6 +2,7 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import ShareButton from "#lib/components/share-button.svelte";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { ArrowLeft } from "@lucide/svelte";
   import { Button, Tab, TabList, TabPanel, Tabs } from "kosui";
@@ -34,6 +35,7 @@
       variant="plain"
     />
     <h1 class="grow truncate text-2xl">{name}</h1>
+    <ShareButton what={name} />
   </header>
   <Tabs
     class="flex flex-col gap-4"
