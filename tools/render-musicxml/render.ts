@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { basename } from "node:path";
+import { basename, join } from "node:path";
 import { importScore } from "../../src/lib/import-score.ts";
 
 const USAGE = `Usage: pnpm render:musicxml FILE [OPTIONS]
@@ -28,7 +28,7 @@ const render = spawnSync(
     "run",
     "-q",
     "--manifest-path",
-    "tools/render-mnx/Cargo.toml",
+    join(import.meta.dirname, "../render-mnx/Cargo.toml"),
     "--",
     ...options,
   ],

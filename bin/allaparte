@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+shopt -s nocasematch
+
+repo=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+
+usage() {
+  cat <<EOF
+Usage: allaparte COMMAND [ARGS]
+
+Runs Allaparte's tools from any folder.
+
+Commands:
+  render FILE [OPTIONS]  Draw an MNX or MusicXML (.musicxml, .xml, .mxl) file
+                         to SVG. \`allaparte render --help\` lists the options.
+  export SCORE.mscz...   Convert MuseScore scores to MNX, written beside them.
+EOF
+}
+
+render() {
+  case "${1:-}" in
+    *.mxl | *.musicxml | *.xml)
+      exec "$repo/node_modules/.bin/tsx" "$repo/tools/render-musicxml/render.ts" "$@"
+      ;;
+    *)
+      exec cargo run -q --manifest-path "$repo/tools/render-mnx/Cargo.toml" -- "$@"
+      ;;
+  esac
+}
+
+export_musescore() {
+  exec "$repo/node_modules/.bin/tsx" "$repo/tools/export-musescore/export.ts" "$@"
+}
+
+case "${1:-}" in
+  render) shift && render "$@" ;;
+  export) shift && export_musescore "$@" ;;
+  -h | --help) usage ;;
+  *) usage >&2 && exit 2 ;;
+esac

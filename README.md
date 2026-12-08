@@ -64,6 +64,17 @@ pnpm render:musicxml score.mxl -o score.svg
 
 For a MuseScore score, export it as MusicXML from MuseScore first.
 
+To run these tools from any folder, put `bin/allaparte` on your path:
+
+```bash
+ln -s "$PWD/bin/allaparte" ~/.local/bin/allaparte
+allaparte render score.mxl -o score.svg
+allaparte export score.mscz
+```
+
+`allaparte render` draws MNX or MusicXML, and `allaparte export` writes
+`score.mnx` the way `pnpm export:musescore` does.
+
 To see how other engines draw the same scores as some of the engine's tests,
 give parts of the tests' names:
 
