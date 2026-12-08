@@ -1,5 +1,48 @@
 import { generateRoomId } from "../vendor/viritura/packages/crdt/src/roomId";
 
+export async function listEnsembles(
+  db: D1Database,
+  accountId: string,
+): Promise<Response> {
+  const { results } = await db
+    .prepare(
+      `SELECT ensembles.id, ensembles.name, memberships.member_id AS memberId
+       FROM memberships JOIN ensembles ON ensembles.id = memberships.ensemble_id
+       WHERE memberships.account_id = ?
+       ORDER BY ensembles.name`,
+    )
+    .bind(accountId)
+    .all();
+  return Response.json(results);
+}
+
+/** A new ensemble, with the account that created it as its first member. */
+export async function createEnsemble(
+  db: D1Database,
+  accountId: string,
+  name: unknown,
+): Promise<Response> {
+  if (typeof name !== "string" || !name.trim()) {
+    return new Response("An ensemble needs a name", { status: 400 });
+  }
+  const ensemble = { id: generateRoomId(), name: name.trim() };
+  const memberId = generateRoomId();
+  await db.batch([
+    db
+      .prepare("INSERT INTO ensembles (id, name) VALUES (?, ?)")
+      .bind(ensemble.id, ensemble.name),
+    db
+      .prepare("INSERT INTO rooms (id, ensemble_id) VALUES (?, ?)")
+      .bind(ensemble.id, ensemble.id),
+    db
+      .prepare(
+        "INSERT INTO memberships (ensemble_id, account_id, member_id) VALUES (?, ?, ?)",
+      )
+      .bind(ensemble.id, accountId, memberId),
+  ]);
+  return Response.json({ ...ensemble, memberId }, { status: 201 });
+}
+
 /** Opening an ensemble's link makes the account a member. */
 export async function joinEnsemble(
   db: D1Database,

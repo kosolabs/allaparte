@@ -1,5 +1,11 @@
 import { auth } from "./auth";
-import { joinEnsemble, memberIdOf, registerPiece } from "./ensembles";
+import {
+  createEnsemble,
+  joinEnsemble,
+  listEnsembles,
+  memberIdOf,
+  registerPiece,
+} from "./ensembles";
 import { isRegistered, ROOM_NAME } from "./rooms";
 import { readSession, sessionCookie, type Session } from "./session";
 import { getSound } from "./sounds";
@@ -83,6 +89,14 @@ async function api(
       { id, name },
       { headers: { "Set-Cookie": await sessionCookie(request, env, session) } },
     );
+  }
+
+  if (pathname === "/api/ensembles") {
+    if (request.method === "GET") return listEnsembles(env.DB, session.id);
+    if (request.method === "POST") {
+      const { name } = await request.json<{ name?: unknown }>();
+      return createEnsemble(env.DB, session.id, name);
+    }
   }
 
   const join = JOIN.exec(pathname);
