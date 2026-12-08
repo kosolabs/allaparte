@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Allaparte: sheet music that follows the player</title>
+    <meta
+      name="description"
+      content="A free, open-source app for ensembles. Everyone reads the same up-to-date score, and each musician decides how their part looks on their own screen."
+    />
+    <meta property="og:title" content="Allaparte" />
+    <meta
+      property="og:description"
+      content="Sheet music for ensembles. Everyone reads the same up-to-date score, and each musician decides how their part looks."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #fbf8f1;
+        --raised: #ffffff;
+        --ink: #1d1b16;
+        --muted: #5d584e;
+        --rule: #e4ddcd;
+        --accent: rgb(17 102 130);
+        --on-accent: #ffffff;
+        --pencil: #c2410c;
+        --bezel: #1c1c1e;
+        --serif:
+          "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+          Georgia, serif;
+        --sans:
+          system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+          sans-serif;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #14130f;
+          --raised: #1d1c17;
+          --ink: #f2eee5;
+          --muted: #aaa396;
+          --rule: #34312a;
+          --accent: rgb(139 208 237);
+          --on-accent: #00344a;
+          --bezel: #3a3a3c;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 1.0625rem/1.6 var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        font-weight: 600;
+        line-height: 1.15;
+        margin: 0;
+        text-wrap: balance;
+      }
+
+      p {
+        margin: 0;
+        text-wrap: pretty;
+      }
+
+      .wrap {
+        max-width: 72rem;
+        margin-inline: auto;
+        padding-inline: 1.5rem;
+      }
+
+      /* Header */
+
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 1.25rem;
+        padding-bottom: 1.25rem;
+      }
+
+      .wordmark {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font: 600 1.375rem var(--serif);
+        text-decoration: none;
+      }
+
+      .wordmark img {
+        width: 1.75rem;
+        height: 1.75rem;
+      }
+
+      .top nav {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        font-size: 0.9375rem;
+      }
+
+      .top nav a:not(.button) {
+        text-decoration: none;
+        color: var(--muted);
+      }
+
+      .top nav a:not(.button):hover {
+        color: var(--ink);
+      }
+
+      .button {
+        display: inline-block;
+        padding: 0.7rem 1.3rem;
+        border-radius: 999px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        border: 1px solid var(--accent);
+      }
+
+      .button.filled {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+
+      .button.outlined {
+        color: var(--accent);
+      }
+
+      .button:hover {
+        filter: brightness(1.08);
+      }
+
+      .top .button {
+        padding: 0.45rem 1rem;
+      }
+
+      /* Hero */
+
+      .hero {
+        text-align: center;
+        padding-top: 3.5rem;
+      }
+
+      .eyebrow {
+        color: var(--accent);
+        font-size: 0.875rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .hero h1 {
+        margin-top: 0.75rem;
+        font-size: clamp(2.5rem, 7vw, 4.75rem);
+        letter-spacing: -0.01em;
+      }
+
+      .hero .lede {
+        max-width: 38rem;
+        margin: 1.25rem auto 0;
+        font-size: 1.25rem;
+        color: var(--muted);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 2rem;
+      }
+
+      /* Devices */
+
+      .devices {
+        position: relative;
+        max-width: 58rem;
+        margin: 4rem auto 0;
+        padding-right: 9%;
+      }
+
+      .tablet,
+      .phone {
+        background: var(--bezel);
+        box-shadow:
+          0 1px 2px rgb(0 0 0 / 0.15),
+          0 24px 48px -12px rgb(0 0 0 / 0.3);
+      }
+
+      .tablet {
+        padding: 2.2%;
+        border-radius: 2.5% / 3.3%;
+      }
+
+      .phone {
+        position: absolute;
+        right: 0;
+        bottom: -10%;
+        width: 26%;
+        padding: 1.6%;
+        border-radius: 14% / 6.5%;
+      }
+
+      .devices svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #ffffff;
+      }
+
+      .tablet svg {
+        border-radius: 1% / 1.3%;
+      }
+
+      .phone svg {
+        border-radius: 11% / 5%;
+      }
+
+      .ink {
+        fill: none;
+        stroke: var(--pencil);
+        stroke-width: 0.45;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0.9;
+      }
+
+      .caption {
+        max-width: 34rem;
+        margin: 6rem auto 0;
+        text-align: center;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+
+      .caption .mark {
+        color: var(--pencil);
+        font-weight: 600;
+      }
+
+      /* Sections */
+
+      section {
+        margin-top: 7rem;
+      }
+
+      .staff {
+        height: 2.25rem;
+        margin: 0 auto;
+        max-width: 72rem;
+        background: repeating-linear-gradient(
+          to bottom,
+          var(--rule) 0 1px,
+          transparent 1px 0.5625rem
+        );
+        background-size: 100% 2.25rem;
+        background-repeat: no-repeat;
+        mask-image: linear-gradient(
+          to right,
+          transparent,
+          #000 15%,
+          #000 85%,
+          transparent
+        );
+      }
+
+      .section-head {
+        max-width: 40rem;
+      }
+
+      .section-head h2 {
+        font-size: clamp(2rem, 4.5vw, 2.75rem);
+      }
+
+      .section-head p {
+        margin-top: 1rem;
+        font-size: 1.1875rem;
+        color: var(--muted);
+      }
+
+      /* Problem */
+
+      .problem {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+        gap: 1.5rem 3rem;
+        margin-top: 2.5rem;
+      }
+
+      .problem h3 {
+        font-size: 1.375rem;
+      }
+
+      .problem p {
+        margin-top: 0.5rem;
+        color: var(--muted);
+      }
+
+      .principle {
+        margin-top: 3rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+        border: 1px solid var(--rule);
+        border-radius: 1rem;
+        overflow: hidden;
+        background: var(--raised);
+      }
+
+      .principle div {
+        padding: 1.5rem 1.75rem;
+      }
+
+      .principle div + div {
+        border-left: 1px solid var(--rule);
+      }
+
+      .principle h3 {
+        font-size: 1.25rem;
+      }
+
+      .principle p {
+        margin-top: 0.4rem;
+        color: var(--muted);
+      }
+
+      /* Features */
+
+      .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+        gap: 1rem;
+        margin-top: 2.5rem;
+        padding: 0;
+        list-style: none;
+      }
+
+      .features li {
+        padding: 1.75rem;
+        border: 1px solid var(--rule);
+        border-radius: 1rem;
+        background: var(--raised);
+      }
+
+      .features svg {
+        width: 1.75rem;
+        height: 1.75rem;
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .features h3 {
+        margin-top: 1rem;
+        font-size: 1.3125rem;
+      }
+
+      .features p {
+        margin-top: 0.5rem;
+        color: var(--muted);
+      }
+
+      /* Steps */
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+        gap: 2rem;
+        margin: 2.5rem 0 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+      }
+
+      .steps li {
+        counter-increment: step;
+        border-top: 2px solid var(--ink);
+        padding-top: 1rem;
+      }
+
+      .steps li::before {
+        content: counter(step);
+        font: 600 2.5rem/1 var(--serif);
+        color: var(--accent);
+      }
+
+      .steps h3 {
+        margin-top: 0.75rem;
+        font-size: 1.25rem;
+      }
+
+      .steps p {
+        margin-top: 0.4rem;
+        color: var(--muted);
+      }
+
+      /* Name */
+
+      .name {
+        text-align: center;
+      }
+
+      .name blockquote {
+        margin: 0;
+        font: italic 400 clamp(1.75rem, 4vw, 2.5rem) / 1.3 var(--serif);
+        text-wrap: balance;
+      }
+
+      .name p {
+        max-width: 36rem;
+        margin: 1.25rem auto 0;
+        color: var(--muted);
+      }
+
+      .cta {
+        text-align: center;
+        margin-bottom: 7rem;
+      }
+
+      .cta h2 {
+        font-size: clamp(2rem, 4.5vw, 2.75rem);
+      }
+
+      .cta p {
+        margin-top: 0.75rem;
+        color: var(--muted);
+      }
+
+      footer {
+        border-top: 1px solid var(--rule);
+        padding: 2rem 0 3rem;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+
+      footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      footer nav {
+        display: flex;
+        gap: 1.25rem;
+      }
+
+      @media (max-width: 40rem) {
+        .top nav .secondary {
+          display: none;
+        }
+
+        .hero {
+          padding-top: 2rem;
+        }
+
+        .principle div + div {
+          border-left: 0;
+          border-top: 1px solid var(--rule);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="wrap top">
+      <a class="wordmark" href="/">
+        <img src="favicon.svg" alt="" />
+        Allaparte
+      </a>
+      <nav>
+        <a class="secondary" href="#features">Features</a>
+        <a class="secondary" href="https://github.com/kosolabs/allaparte"
+          >GitHub</a
+        >
+        <a class="button filled" href="https://app.allaparte.com">Open app</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="wrap hero">
+        <p class="eyebrow">Sheet music for ensembles</p>
+        <h1>The score follows the player.</h1>
+        <p class="lede">
+          Everyone in the band reads the same up-to-date score. Each musician
+          decides how their part looks on their own screen.
+        </p>
+        <div class="actions">
+          <a class="button filled" href="https://app.allaparte.com"
+            >Start an ensemble</a
+          >
+          <a class="button outlined" href="#how">See how it works</a>
+        </div>
+
+        <figure class="devices" aria-labelledby="devices-caption">
+          <div class="tablet">
+            <svg
+              viewBox="8 8 194 145.5"
+              role="img"
+              aria-label="The Violin 1 part laid out across an iPad screen"
+            >
+              <image
+                href="violin-tablet.svg"
+                x="13.938"
+                y="13.938"
+                width="182.162"
+                height="114.333"
+              />
+              <use href="#mark" x="22.9" y="53.6" />
+            </svg>
+          </div>
+          <div class="phone">
+            <svg
+              viewBox="11 25 88 190.7"
+              role="img"
+              aria-label="The same part reflowed for a phone"
+            >
+              <defs>
+                <path
+                  id="mark"
+                  class="ink"
+                  d="M-2.4-2.3C-.6-4.7 8.4-4.8 9.7-1.7 10.6.7 7.6 2.7 3.4 2.7-.8 2.7-3.5 1.4-3.3-.6-3.1-2.1-1.1-3.3 1.2-3.7"
+                />
+              </defs>
+              <image
+                href="violin-phone.svg"
+                x="13.938"
+                y="13.938"
+                width="82.162"
+                height="268.823"
+              />
+              <use href="#mark" x="49.5" y="80.4" />
+            </svg>
+          </div>
+        </figure>
+        <p class="caption" id="devices-caption">
+          The same Violin 1 part from Beethoven's Fifth, laid out for an iPad
+          and for a phone. The <span class="mark">pencil mark</span> stays on
+          its bar.
+        </p>
+      </div>
+
+      <section class="wrap">
+        <div class="section-head">
+          <h2>PDFs weren't made for bands</h2>
+          <p>
+            Most ensembles pass PDFs around and read them on tablets. Two things
+            keep going wrong.
+          </p>
+        </div>
+        <div class="problem">
+          <div>
+            <h3>Markings get left behind</h3>
+            <p>
+              When the arranger sends a revision, every pencil mark stays on the
+              old copy and has to be redone by hand.
+            </p>
+          </div>
+          <div>
+            <h3>The page can't change</h3>
+            <p>
+              A PDF has one staff size and one set of page breaks, whatever your
+              eyesight, your device or your stand.
+            </p>
+          </div>
+        </div>
+        <div class="principle">
+          <div>
+            <h3>The arranger owns the music</h3>
+            <p>
+              Pitches, rhythms, dynamics, articulations, text and cues come from
+              one shared score that everyone reads.
+            </p>
+          </div>
+          <div>
+            <h3>The musician owns the page</h3>
+            <p>
+              Layout, size and spacing are yours. Allaparte engraves the music
+              afresh for your screen, your way.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" id="features">
+        <div class="section-head">
+          <h2>Everything a stand needs</h2>
+        </div>
+        <ul class="features">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6" />
+            </svg>
+            <h3>One score, always current</h3>
+            <p>
+              Import MusicXML or MNX from MuseScore or any notation app. When
+              the arranger revises a chart, everyone's copy updates, and edits
+              in the Viritura editor show up live on every stand.
+            </p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h10M18 15l2 2-2 2" />
+            </svg>
+            <h3>Your page, your way</h3>
+            <p>
+              Set the staff size and spacing. Turn whole pages, half pages, or
+              scroll. The music reflows to fit your screen, never the arranger's
+              page breaks.
+            </p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18M3 10h18M3 15h18M3 19h18M8 4v4M15 13v4" />
+            </svg>
+            <h3>Any parts you like</h3>
+            <p>
+              Read your own part, add the vocal line above it, or follow the
+              full score. Your choice carries over by name, so "Trumpet 1" finds
+              "Tpt. 1" in the next chart.
+            </p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 4l5 5L9 20H4v-5L15 4zM12.5 6.5l5 5" />
+            </svg>
+            <h3>Ink that keeps its place</h3>
+            <p>
+              Mark up your part with Apple Pencil. Marks attach to a bar and
+              beat, so they move with the music when the layout changes, and
+              survive the arranger's revisions.
+            </p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"
+              />
+            </svg>
+            <h3>Setlists for the gig</h3>
+            <p>
+              Put pieces in order with set breaks and notes. Turn pages with a
+              tap or a Bluetooth pedal, and turning past the last page opens the
+              next piece.
+            </p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"
+              />
+            </svg>
+            <h3>Join with a link</h3>
+            <p>
+              An ensemble is one link. Send it, or show its QR code at
+              rehearsal. Everyone who opens it joins, and every member can do
+              everything.
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="wrap" id="how">
+        <div class="section-head">
+          <h2>From chart to stand</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Start an ensemble</h3>
+            <p>Sign in, name it, and share its link with the band.</p>
+          </li>
+          <li>
+            <h3>Bring your charts</h3>
+            <p>
+              Drop in full scores as MusicXML or MNX. Check the title, credits
+              and parts, and they're in.
+            </p>
+          </li>
+          <li>
+            <h3>Build the setlist</h3>
+            <p>Order the pieces for rehearsal or the next gig.</p>
+          </li>
+          <li>
+            <h3>Play</h3>
+            <p>
+              Each musician opens the setlist, picks their parts, and reads the
+              music their way.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="wrap">
+        <div class="staff" aria-hidden="true"></div>
+      </section>
+
+      <section class="wrap name">
+        <blockquote>
+          <i>Colla parte</i> tells an accompanist to follow the soloist.
+        </blockquote>
+        <p>
+          That's where the name comes from. In Allaparte, the score follows the
+          player.
+        </p>
+      </section>
+
+      <section class="wrap cta">
+        <h2>Bring your band</h2>
+        <p>
+          Free and open source. Runs in the browser, made for iPad and Apple
+          Pencil. Early, and improving every week.
+        </p>
+        <div class="actions">
+          <a class="button filled" href="https://app.allaparte.com"
+            >Start an ensemble</a
+          >
+          <a
+            class="button outlined"
+            href="https://github.com/kosolabs/allaparte"
+            >View on GitHub</a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>
+          MIT licensed. Music engraved by
+          <a href="https://viritura.com">Viritura</a>'s engine.
+        </p>
+        <nav>
+          <a href="https://app.allaparte.com">App</a>
+          <a href="https://github.com/kosolabs/allaparte">GitHub</a>
+          <a
+            href="https://github.com/kosolabs/allaparte/blob/main/docs/design.md"
+            >Design</a
+          >
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
