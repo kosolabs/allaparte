@@ -1,3 +1,5 @@
+import { partShowsChordSymbols } from "#viritura/core/model/chordSymbolVisibility.ts";
+import type { Part as CorePart } from "#viritura/core/model/part.ts";
 import { computeMultimeasureRests } from "#viritura/musicxml/convert/multimeasureRests.ts";
 import type { MnxGlobalMeasure, MnxPart } from "#viritura/musicxml";
 import type { Json } from "./json.js";
@@ -5,6 +7,8 @@ import type { Json } from "./json.js";
 export interface Part {
   id: string;
   name: string;
+  /** The file shows chord symbols on this part. */
+  showsChords?: boolean;
 }
 
 /** Every part in concert pitch, or the chosen parts in written pitch. */
@@ -22,23 +26,51 @@ interface MultimeasureRest {
 }
 
 export const FULL_SCORE = "full score";
+/** The chord symbols' entry in the parts list. No part's ID has a space. */
+export const CHORDS = "chord symbols";
 const READER_LAYOUT = "allaparte-reader";
 const MIN_REST_RUN = 2;
 
-/** The score's parts, with like-named parts numbered as the engine labels them. */
+/**
+ * The score's parts, with like-named parts numbered as the engine labels
+ * them, and Chords before the first part the file shows them on, if the score
+ * has any.
+ */
 export function partsOf(mnx: Json): Part[] {
-  const parts = mnx.parts as MnxPart[];
-  const names = parts.map((part, index) => part.name ?? `Part ${index + 1}`);
-  const numbers = new Map<string, number>();
-  return parts.map((part, index) => {
-    const name = names[index]!;
-    if (names.indexOf(name) === names.lastIndexOf(name)) {
-      return { id: part.id ?? "", name };
-    }
-    const number = (numbers.get(name) ?? 0) + 1;
-    numbers.set(name, number);
-    return { id: part.id ?? "", name: `${name} ${number}` };
+  const parts: Part[] = (mnx.parts as MnxPart[]).map((part, index) => ({
+    id: part.id ?? "",
+    name: part.name ?? `Part ${index + 1}`,
+    showsChords: showsChords(part),
+  }));
+  const numbered = parts.map((part) => {
+    const alike = parts.filter(({ name }) => name === part.name);
+    if (alike.length === 1) return part;
+    return { ...part, name: `${part.name} ${alike.indexOf(part) + 1}` };
   });
+  if (!hasChords(mnx)) return numbered;
+  const first = Math.max(
+    0,
+    numbered.findIndex((part) => part.showsChords),
+  );
+  return numbered.toSpliced(first, 0, { id: CHORDS, name: "Chords" });
+}
+
+/** Viritura's rule, given the part as its model holds it. */
+function showsChords(part: MnxPart): boolean {
+  const chordSymbolVisibility = part._x?.viritura?.chordSymbolVisibility;
+  return partShowsChordSymbols({ ...part, chordSymbolVisibility } as CorePart);
+}
+
+function hasChords(mnx: Json): boolean {
+  const measures = (mnx.global as { measures: MnxGlobalMeasure[] }).measures;
+  return measures.some(changesChord);
+}
+
+/** Whether a visible chord symbol starts in the measure. */
+function changesChord(measure: MnxGlobalMeasure): boolean {
+  const viritura = (measure as Json)._x as
+    { viritura?: { chordSymbols?: { hide?: boolean }[] } } | undefined;
+  return (viritura?.viritura?.chordSymbols ?? []).some((chord) => !chord.hide);
 }
 
 /**
@@ -71,18 +103,41 @@ export function showParts(mnx: Json, shown: PartsShown): Json {
   const order = fullScore ? [...new Set(sourceParts(fileContent))] : shown;
   const content = arrange(fileContent, order);
   const measures = (mnx.global as { measures: MnxGlobalMeasure[] }).measures;
+  const chordsShown = !fullScore && shown.includes(CHORDS);
   return {
     ...mnx,
+    parts: fullScore ? mnx.parts : placeChords(mnx, shown),
     layouts: [...layouts, { id: READER_LAYOUT, content }],
     scores: [
       {
         ...header(mnx, parts),
         layout: READER_LAYOUT,
         useWritten: !fullScore,
-        multimeasureRests: sharedRests(parts, measures),
+        multimeasureRests: sharedRests(parts, measures, chordsShown),
       },
     ],
   };
+}
+
+/**
+ * The parts with chord symbols shown only on the part just below Chords, or
+ * on the last part when none is below it.
+ */
+function placeChords(mnx: Json, shown: readonly string[]): Json[] {
+  const parts = mnx.parts as Json[];
+  const ids = new Set(parts.map((part) => part.id));
+  const chords = shown.indexOf(CHORDS);
+  const shownParts = shown.filter((id) => ids.has(id));
+  const below = shown.slice(chords + 1).find((id) => ids.has(id));
+  const target = chords < 0 ? undefined : (below ?? shownParts.at(-1));
+  return parts.map((part) => {
+    const x = (part._x ?? {}) as { viritura?: Json };
+    const chordSymbolVisibility = part.id === target ? "show" : "hide";
+    return {
+      ...part,
+      _x: { ...x, viritura: { ...x.viritura, chordSymbolVisibility } },
+    };
+  });
 }
 
 /**
@@ -202,15 +257,21 @@ function sourceParts(content: Json[]): string[] {
   );
 }
 
-/** Multimeasure rests where every part rests, broken wherever any part's are. */
+/**
+ * Multimeasure rests where every part rests, broken wherever any part's are
+ * and, while chords are shown, wherever the chord changes.
+ */
 function sharedRests(
   parts: MnxPart[],
   measures: MnxGlobalMeasure[],
+  chordsShown: boolean,
 ): MultimeasureRest[] {
   const runs = parts.map((part) =>
     runPerMeasure(computeMultimeasureRests(part, measures), measures),
   );
-  const resting = (i: number) => runs.every((run) => run[i] !== undefined);
+  const resting = (i: number) =>
+    runs.every((run) => run[i] !== undefined) &&
+    !(chordsShown && changesChord(measures[i]!));
   const continues = (i: number) =>
     resting(i) && runs.every((run) => run[i] === run[i - 1]);
 

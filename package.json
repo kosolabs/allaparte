@@ -29,6 +29,7 @@
   "imports": {
     "#lib/*": "./src/lib/*",
     "#viritura/engine": "./vendor/viritura/packages/score-engine/dist/index.js",
+    "#viritura/core/*": "./vendor/viritura/packages/core/src/*",
     "#viritura/musicxml": "./vendor/viritura/packages/musicxml/src/index.ts",
     "#viritura/musicxml/*": "./vendor/viritura/packages/musicxml/src/*",
     "#viritura/crdt/*": "./vendor/viritura/packages/crdt/src/*"
