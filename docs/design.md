@@ -205,6 +205,12 @@ dark, or following the system) applies to every page of the app, including
 those outside an ensemble. Dark draws the music light on a dark page, for dim
 venues where a white page dazzles.
 
+The settings page, opened from the account menu, sets this device's view
+settings and theme beside a preview: a short sample score
+(`src/lib/sample-score.mnx`) drawn the way a piece would be, at the screen's
+height. It shows what each setting does without opening a piece, and is a
+quick visual check of the engine.
+
 The parts a musician sees are about the music, not the screen, so they follow
 the musician to any device in the ensemble's library document, under their
 member ID. Parts shown are chosen per piece, starting from the musician's
