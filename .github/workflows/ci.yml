@@ -52,6 +52,7 @@ jobs:
           path: |
             build
             vendor/viritura/apps/editor/dist
+          include-hidden-files: true # .well-known
           if-no-files-found: error
           retention-days: 1
 
