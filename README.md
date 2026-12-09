@@ -15,7 +15,8 @@ pnpm build:viritura
 pnpm dev
 ```
 
-`pnpm dev` runs the app and a local copy of its server, which signs in through
+`pnpm dev` runs the app, a local copy of its server, and Viritura's editor
+(for a piece's **Edit in Viritura** button). The server signs in through
 WorkOS's staging environment. Put its credentials in `.env`:
 
 ```bash
@@ -29,16 +30,9 @@ Staging needs `http://localhost:5180/auth/callback` as a redirect URI, and
 `.local` name for testing from other devices.
 
 To test with several accounts, run the server with `pnpm dev:server --var
-LOGIN:dev` (and the app with `pnpm dev:app`). Signing in then asks only for a
-name, and anyone can be anyone.
-
-To edit a piece with its **Edit in Viritura** button, also run Viritura's editor
-against the local server:
-
-```bash
-cd vendor/viritura
-VITE_VIRITURA_API_BASE_URL=http://localhost:8787 pnpm dev:editor
-```
+LOGIN:dev` (and the app with `pnpm dev:app`, and the editor with `pnpm
+dev:editor` if you need it). Signing in then asks only for a name, and anyone
+can be anyone.
 
 Run `pnpm build:viritura` again whenever `vendor/viritura` changes.
 `pnpm test` builds, checks, lints and tests.
