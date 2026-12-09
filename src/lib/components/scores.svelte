@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
-  import { importScore } from "#lib/import-score.js";
+  import { importScore, SCORE_FILES } from "#lib/import-score.js";
   import type { MnxDiagnostic } from "#viritura/musicxml";
   import type { Piece } from "#lib/library.js";
   import type { Revision } from "#lib/revision.js";
@@ -123,7 +123,7 @@
       bind:this={input}
       class="hidden"
       type="file"
-      accept=".mxl,.musicxml,.xml,.mnx,.json"
+      accept={SCORE_FILES}
       multiple
       onchange={chooseFiles}
     />
@@ -131,7 +131,7 @@
       bind:this={updateInput}
       class="hidden"
       type="file"
-      accept=".mxl,.musicxml,.xml,.mnx,.json"
+      accept={SCORE_FILES}
       onchange={update}
     />
   </div>
