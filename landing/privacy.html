@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy policy · Allaparte</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #fbf8f1;
+        --ink: #1d1b16;
+        --muted: #5d584e;
+        --serif:
+          "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+          Georgia, serif;
+        --sans:
+          system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+          sans-serif;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #14130f;
+          --ink: #f2eee5;
+          --muted: #aaa396;
+        }
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 1.0625rem/1.6 var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      main {
+        max-width: 42rem;
+        margin-inline: auto;
+        padding: 2rem 1.5rem 4rem;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      h1,
+      h2 {
+        font-family: var(--serif);
+        font-weight: 600;
+        line-height: 1.15;
+      }
+
+      h2 {
+        margin-top: 2.25rem;
+      }
+
+      .home {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .updated {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="home" href="/">← Allaparte</a>
+      <h1>Privacy policy</h1>
+      <p class="updated">Last updated December 9, 2026</p>
+
+      <p>
+        Allaparte is a free, open-source app for ensemble musicians, run by Koso
+        Labs at app.allaparte.com. This page explains what information it
+        collects, how it is used, and who can see it. Allaparte has no ads, no
+        analytics and no tracking, and it never sells information.
+      </p>
+
+      <h2>Using Allaparte without an account</h2>
+      <p>
+        You can open an MNX or MusicXML file without signing in. The file is
+        read on your device and never uploaded, and nothing about it is kept
+        once you leave the page.
+      </p>
+
+      <h2>Signing in</h2>
+      <p>
+        Sign-in is handled by WorkOS, which offers sign-in with Google, with
+        Apple, or with a code sent to your email address. When you sign in,
+        Allaparte receives an account ID, your name, your email address and your
+        profile picture, if you have one. With Google, it asks only for this
+        basic profile information (the <code>openid</code>,
+        <code>email</code> and <code>profile</code> scopes) and nothing else
+        from your Google account.
+      </p>
+      <p>Allaparte uses that information only to run the app:</p>
+      <ul>
+        <li>
+          Your account ID, name and picture are kept in a cookie on your device
+          that keeps you signed in for six months.
+        </li>
+        <li>
+          Your account ID is stored on Allaparte's server to record which
+          ensembles you belong to.
+        </li>
+        <li>
+          Your name is shown to the other members of your ensembles. If your
+          account has no name, your email address is shown in its place.
+          Otherwise Allaparte doesn't store your email address; WorkOS keeps it
+          as part of your account.
+        </li>
+      </ul>
+
+      <h2>What you add to an ensemble</h2>
+      <p>
+        An ensemble stores what its members add: scores and the files they were
+        imported from, setlists, which parts each member wants to see, and the
+        ink each member draws on the music. Everyone who has the ensemble's link
+        can see this content, including each member's ink. It is stored on
+        Allaparte's server and on the devices of members who open it, so it can
+        be used offline.
+      </p>
+
+      <h2>On your device</h2>
+      <p>
+        View settings, such as staff size and theme, are kept only on your
+        device. Allaparte also keeps a copy of your ensembles' music on your
+        device so it works offline.
+      </p>
+
+      <h2>Live editing</h2>
+      <p>
+        When several people have the same score open, their devices connect
+        directly to each other to share changes. To make that connection, your
+        device's IP address is shared with the other devices in the same score
+        and with a Google STUN server, which helps devices find each other.
+      </p>
+
+      <h2>Services Allaparte relies on</h2>
+      <ul>
+        <li>
+          <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>
+          hosts the app and stores ensemble data. Like any web host, it
+          processes your IP address and the requests your browser makes.
+        </li>
+        <li>
+          <a href="https://workos.com/legal/privacy">WorkOS</a> runs sign-in and
+          keeps your account.
+        </li>
+        <li>
+          <a href="https://policies.google.com/privacy">Google</a>, if you sign
+          in with Google, and for the STUN server above.
+        </li>
+        <li>
+          <a href="https://www.apple.com/legal/privacy/">Apple</a>, if you sign
+          in with Apple.
+        </li>
+      </ul>
+      <p>
+        Allaparte shares information with these services only to run the app,
+        and with no one else unless the law requires it.
+      </p>
+
+      <h2>Google user data</h2>
+      <p>
+        Allaparte's use and transfer of information received from Google APIs
+        adheres to the
+        <a
+          href="https://developers.google.com/terms/api-services-user-data-policy"
+          >Google API Services User Data Policy</a
+        >, including the Limited Use requirements. Information from Google is
+        used only to sign you in and to show your name and picture as described
+        above. It is never used for advertising, never sold, and never used to
+        train AI models.
+      </p>
+
+      <h2>Keeping and deleting your information</h2>
+      <p>
+        Leaving an ensemble, or being removed from it, deletes your settings
+        there, but your ink stays in the ensemble. Ensemble content is kept
+        until the ensemble's members delete it. To have your account and
+        everything Allaparte holds about you deleted, contact us below, and we
+        will do it within 30 days. You can also remove Allaparte's access to
+        your Google account at any time at
+        <a href="https://myaccount.google.com/permissions"
+          >myaccount.google.com/permissions</a
+        >.
+      </p>
+
+      <h2>Children</h2>
+      <p>Allaparte is not directed at children under 13.</p>
+
+      <h2>Changes</h2>
+      <p>
+        If this policy changes, the new version will be posted on this page with
+        a new date.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions and deletion requests:
+        <a href="https://github.com/kosolabs/allaparte/issues"
+          >github.com/kosolabs/allaparte/issues</a
+        >.
+      </p>
+    </main>
+  </body>
+</html>
