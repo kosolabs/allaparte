@@ -108,6 +108,16 @@
         height: 1.75rem;
       }
 
+      .badge {
+        padding: 0.1rem 0.5rem;
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        color: var(--accent);
+        font: 600 0.6875rem var(--sans);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
       .top nav {
         display: flex;
         align-items: center;
@@ -185,6 +195,13 @@
         justify-content: center;
         gap: 0.75rem;
         margin-top: 2rem;
+      }
+
+      .notice {
+        max-width: 34rem;
+        margin: 1.25rem auto 0;
+        font-size: 0.9375rem;
+        color: var(--muted);
       }
 
       /* Devices */
@@ -484,6 +501,7 @@
       <a class="wordmark" href="/">
         <img src="favicon.svg" alt="" />
         Allaparte
+        <span class="badge">Alpha</span>
       </a>
       <nav>
         <a class="secondary" href="#features">Features</a>
@@ -510,6 +528,10 @@
             >Try it with a score</a
           >
         </div>
+        <p class="notice">
+          Allaparte is in alpha and in active development. Expect rough edges,
+          and keep your original files: ensembles may be reset as it changes.
+        </p>
 
         <figure class="devices" aria-labelledby="devices-caption">
           <div class="tablet">
@@ -727,7 +749,7 @@
         <h2>Bring your band</h2>
         <p>
           Free and open source. Runs in the browser, made for iPad and Apple
-          Pencil. Early, and improving every week.
+          Pencil. In alpha, and in active development.
         </p>
         <div class="actions">
           <a class="button filled" href="https://app.allaparte.com"
