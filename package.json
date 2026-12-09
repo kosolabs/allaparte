@@ -8,6 +8,7 @@
     "dev": "pnpm run \"/^dev:/\"",
     "dev:app": "vite dev",
     "dev:server": "wrangler d1 migrations apply allaparte --local && wrangler dev --port 8787 --assets static --infer-origin-from-routes=false",
+    "dev:editor": "cd vendor/viritura && BROWSER=none VITE_VIRITURA_API_BASE_URL=http://localhost:8787 pnpm dev:editor",
     "build": "vite build",
     "preview": "vite preview",
     "prepare": "svelte-kit sync && wrangler types --strict-vars=false",
