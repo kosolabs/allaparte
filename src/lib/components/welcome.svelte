@@ -1,7 +1,7 @@
 <script lang="ts">
   import { asset } from "$app/paths";
   import ScoreView from "#lib/components/score-view.svelte";
-  import { importScore } from "#lib/import-score.js";
+  import { importScore, SCORE_FILES } from "#lib/import-score.js";
   import { Ink } from "#lib/ink.svelte.js";
   import type { Json } from "#lib/json.js";
   import { readMetadata } from "#lib/metadata.js";
@@ -102,7 +102,7 @@
       bind:this={input}
       class="hidden"
       type="file"
-      accept=".mxl,.musicxml,.xml,.mnx,.json"
+      accept={SCORE_FILES}
       onchange={choose}
     />
     {#if error}<Alert color="error">{error}</Alert>{/if}
