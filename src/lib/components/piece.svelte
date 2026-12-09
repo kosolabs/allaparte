@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getSignedIn } from "#lib/account.js";
+  import { DeviceSettings } from "#lib/device-settings.js";
   import { docSubscriber } from "#lib/doc-subscriber.js";
   import { editorUrl } from "#lib/editor.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
@@ -51,7 +52,8 @@
     inkRoom.close();
   });
 
-  let viewLevels = $state(untrack(() => members.viewLevels(member.id, id)));
+  const deviceSettings = new DeviceSettings(localStorage);
+  let viewLevels = $state(untrack(() => deviceSettings.levels(id)));
   const settings = boundViewSettings(
     () => viewLevels,
     (key, value) => saveViewLevels(changeViewSetting(viewLevels, key, value)),
@@ -68,7 +70,7 @@
 
   function saveViewLevels(levels: ViewLevels) {
     viewLevels = levels;
-    members.setViewLevels(member.id, id, levels);
+    deviceSettings.setLevels(id, levels);
   }
 
   function choose(shown: PartsShown) {
