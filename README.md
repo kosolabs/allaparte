@@ -40,6 +40,11 @@ Run `pnpm build:viritura` again whenever `vendor/viritura` changes.
 The iOS app is a shell around the web app. Open `ios/Allaparte.xcodeproj` in
 Xcode and run it; it loads app.allaparte.com.
 
+To run it against `pnpm dev`, duplicate the scheme in Xcode and set the
+environment variable `ALLAPARTE_URL` to `http://<your Mac>.local:5180` under
+Run. The address applies only when Xcode launches the app; opened from the Home
+Screen, it loads app.allaparte.com.
+
 To see how the engine draws an MNX file, render it to SVG. This uses the engine
 source in `vendor/viritura`, so it needs no `pnpm build:viritura`:
 
