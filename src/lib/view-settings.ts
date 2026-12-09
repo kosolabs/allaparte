@@ -48,11 +48,11 @@ export interface ViewSettings {
 export type ViewOverrides = Partial<ViewSettings>;
 
 /**
- * A musician's settings for a piece: those set for the ensemble, and those
- * set for this piece alone.
+ * The settings for a piece on this device: those for every piece, and those
+ * for this piece alone.
  */
 export interface ViewLevels {
-  ensemble: ViewOverrides;
+  device: ViewOverrides;
   piece: ViewOverrides;
 }
 
@@ -109,13 +109,13 @@ export function readViewOverrides(saved: unknown): ViewOverrides {
   );
 }
 
-export function resolveViewSettings({ ensemble, piece }: ViewLevels) {
-  return { ...DEFAULT_VIEW_SETTINGS, ...ensemble, ...piece };
+export function resolveViewSettings({ device, piece }: ViewLevels) {
+  return { ...DEFAULT_VIEW_SETTINGS, ...device, ...piece };
 }
 
 /**
  * Keeps a change for the piece alone if the setting is kept for it,
- * otherwise for the ensemble, which only keeps what differs from the default.
+ * otherwise for every piece, which only keeps what differs from the default.
  */
 export function changeViewSetting<K extends keyof ViewSettings>(
   levels: ViewLevels,
@@ -125,18 +125,18 @@ export function changeViewSetting<K extends keyof ViewSettings>(
   if (key in levels.piece) {
     return { ...levels, piece: { ...levels.piece, [key]: value } };
   }
-  const { [key]: _, ...ensemble } = levels.ensemble;
+  const { [key]: _, ...device } = levels.device;
   const isDefault =
     JSON.stringify(value) === JSON.stringify(DEFAULT_VIEW_SETTINGS[key]);
   return {
     ...levels,
-    ensemble: isDefault ? ensemble : { ...ensemble, [key]: value },
+    device: isDefault ? device : { ...device, [key]: value },
   };
 }
 
 /**
  * Keeps a setting for the piece alone, starting from its current value, or
- * returns it to the ensemble's.
+ * returns it to the one for every piece.
  */
 export function keepForPiece(
   levels: ViewLevels,

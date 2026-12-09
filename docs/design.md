@@ -197,17 +197,18 @@ replaces the score, so for now it discards edits made in Allaparte.
 
 ## Musician view settings
 
-A musician's settings are stored in the ensemble's library document under
-their member ID, so they follow the musician to any device. They're set at two
-levels, the ensemble and the piece, and a piece's own setting wins. Parts
-shown are chosen per piece, starting from the musician's preferred parts. The
-other settings apply to every piece, except those the musician pins in the
-settings menu to keep for that piece alone.
+View settings are kept on the device, because most of them depend on the
+screen: a staff size that suits an iPad on a stand is too big on a phone. A
+change in the settings menu applies to every piece on the device, unless the
+musician pins the setting to keep it for that piece alone. The theme (light,
+dark, or following the system) applies to every page of the app, including
+those outside an ensemble. Dark draws the music light on a dark page, for dim
+venues where a white page dazzles.
 
-The theme (light, dark, or following the system) is the exception: it's kept
-on the device and applies to every page of the app, including those outside
-an ensemble. Dark draws the music light on a dark page, for dim venues where a
-white page dazzles.
+The parts a musician sees are about the music, not the screen, so they follow
+the musician to any device in the ensemble's library document, under their
+member ID. Parts shown are chosen per piece, starting from the musician's
+preferred parts.
 
 **First version**
 

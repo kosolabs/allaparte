@@ -47,9 +47,9 @@ test("settings that weren't saved or are invalid are left to the level above", (
   ).toEqual({});
 });
 
-test("a piece's own setting wins over the ensemble's, which wins over the default", () => {
+test("a piece's own setting wins over the one for every piece, which wins over the default", () => {
   const settings = resolveViewSettings({
-    ensemble: { staffSize: 10, mode: "scroll" },
+    device: { staffSize: 10, mode: "scroll" },
     piece: { staffSize: 8 },
   });
   expect(settings).toEqual({
@@ -59,31 +59,31 @@ test("a piece's own setting wins over the ensemble's, which wins over the defaul
   });
 });
 
-test("a change is kept for the piece if the setting is, otherwise for the ensemble", () => {
-  let levels: ViewLevels = { ensemble: {}, piece: { staffSize: 8 } };
+test("a change is kept for the piece if the setting is, otherwise for every piece", () => {
+  let levels: ViewLevels = { device: {}, piece: { staffSize: 8 } };
   levels = changeViewSetting(levels, "staffSize", 9);
   levels = changeViewSetting(levels, "noteSpacing", 1.5);
   expect(levels).toEqual({
-    ensemble: { noteSpacing: 1.5 },
+    device: { noteSpacing: 1.5 },
     piece: { staffSize: 9 },
   });
 });
 
-test("the ensemble doesn't keep a setting changed back to the default", () => {
+test("a setting for every piece changed back to the default isn't kept", () => {
   const levels = changeViewSetting(
-    { ensemble: { fillPages: false }, piece: {} },
+    { device: { fillPages: false }, piece: {} },
     "fillPages",
     true,
   );
-  expect(levels.ensemble).toEqual({});
+  expect(levels.device).toEqual({});
 });
 
-test("a setting kept for the piece starts from its value, and can go back to the ensemble's", () => {
-  let levels: ViewLevels = { ensemble: { staffSize: 10 }, piece: {} };
+test("a setting kept for the piece starts from its value, and can go back to the one for every piece", () => {
+  let levels: ViewLevels = { device: { staffSize: 10 }, piece: {} };
   levels = keepForPiece(levels, "staffSize", true);
   expect(levels.piece).toEqual({ staffSize: 10 });
   levels = changeViewSetting(levels, "staffSize", 8);
-  expect(levels.ensemble).toEqual({ staffSize: 10 });
+  expect(levels.device).toEqual({ staffSize: 10 });
 
   levels = keepForPiece(levels, "staffSize", false);
   expect(levels.piece).toEqual({});
@@ -91,14 +91,14 @@ test("a setting kept for the piece starts from its value, and can go back to the
 });
 
 test("bound settings read their levels and pass on assignments", () => {
-  let levels: ViewLevels = { ensemble: {}, piece: {} };
+  let levels: ViewLevels = { device: {}, piece: {} };
   const settings = boundViewSettings(
     () => levels,
     (key, value) => (levels = changeViewSetting(levels, key, value)),
   );
   settings.staffSize = 10;
-  expect(levels.ensemble).toEqual({ staffSize: 10 });
-  levels = { ensemble: {}, piece: { mode: "scroll" } };
+  expect(levels.device).toEqual({ staffSize: 10 });
+  levels = { device: {}, piece: { mode: "scroll" } };
   expect(settings.mode).toBe("scroll");
   expect(settings.staffSize).toBe(DEFAULT_VIEW_SETTINGS.staffSize);
 });
