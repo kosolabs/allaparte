@@ -8,3 +8,4 @@ target/
 /static/score-engine/
 /worker-configuration.d.ts
 .env
+xcuserdata/

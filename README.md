@@ -37,6 +37,9 @@ can be anyone.
 Run `pnpm build:viritura` again whenever `vendor/viritura` changes.
 `pnpm test` builds, checks, lints and tests.
 
+The iOS app is a shell around the web app. Open `ios/Allaparte.xcodeproj` in
+Xcode and run it; it loads app.allaparte.com.
+
 To see how the engine draws an MNX file, render it to SVG. This uses the engine
 source in `vendor/viritura`, so it needs no `pnpm build:viritura`:
 
