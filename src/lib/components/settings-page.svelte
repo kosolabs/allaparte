@@ -2,7 +2,8 @@
   import { getSignedIn } from "#lib/account.js";
   import { DeviceSettings } from "#lib/device-settings.js";
   import sample from "#lib/sample-score.mnx?raw";
-  import { appearance, THEME_LABELS, THEMES } from "#lib/theme.svelte.js";
+  import { THEME_LABELS, THEMES } from "#lib/appearance.svelte.js";
+  import { appearance } from "#lib/theme.svelte.js";
   import { boundViewSettings, changeViewSetting } from "#lib/view-settings.js";
   import { afterNavigate, goto } from "$app/navigation";
   import { resolve } from "$app/paths";

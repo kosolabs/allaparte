@@ -1,6 +1,7 @@
 <script lang="ts">
   import { signIn, signOut, type Account } from "#lib/account.js";
-  import { appearance, THEME_LABELS, THEMES } from "#lib/theme.svelte.js";
+  import { THEME_LABELS, THEMES } from "#lib/appearance.svelte.js";
+  import { appearance } from "#lib/theme.svelte.js";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { CircleUser, LogIn, LogOut, Settings } from "@lucide/svelte";

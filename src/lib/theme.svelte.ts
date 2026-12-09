@@ -1,17 +1,6 @@
 import { MediaQuery } from "svelte/reactivity";
+import { Appearance } from "./appearance.svelte.js";
 import type { Brush } from "./ink.svelte.js";
-
-export const THEMES = ["light", "dark", "system"] as const;
-export type Theme = (typeof THEMES)[number];
-
-export const THEME_LABELS: Record<Theme, string> = {
-  light: "Light",
-  dark: "Dark",
-  system: "System",
-};
-
-// app.html reads it too, to set the theme before the app loads.
-const THEME_KEY = "allaparte.theme";
 
 /** The colors a score and its ink are drawn in. */
 export interface Palette {
@@ -58,29 +47,7 @@ export function palette(dark: boolean): Palette {
   return dark ? DARK : LIGHT;
 }
 
-/** This device's choice of light or dark, which every page follows. */
-class Appearance {
-  #theme = $state<Theme>(
-    THEMES.find((theme) => theme === localStorage.getItem(THEME_KEY)) ??
-      "light",
-  );
-  #systemDark = new MediaQuery("prefers-color-scheme: dark");
-
-  get theme(): Theme {
-    return this.#theme;
-  }
-
-  set theme(theme: Theme) {
-    this.#theme = theme;
-    localStorage.setItem(THEME_KEY, theme);
-  }
-
-  get dark(): boolean {
-    return (
-      this.#theme === "dark" ||
-      (this.#theme === "system" && this.#systemDark.current)
-    );
-  }
-}
-
-export const appearance = new Appearance();
+export const appearance = new Appearance(
+  localStorage,
+  new MediaQuery("prefers-color-scheme: dark"),
+);
