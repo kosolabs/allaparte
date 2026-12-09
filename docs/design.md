@@ -380,10 +380,15 @@ app for iPad and iPhone: a thin native shell (`ios/`) whose `WKWebView` opens
 app.allaparte.com. The shell adds only what Safari can't give a web page, such
 as Pencil double-tap; everything else belongs in the web app.
 
-It opens the live site rather than a bundled copy. Sign-in cookies stay on the
-app's own origin, and a change to the web app reaches musicians without an
-App Store release. A fully native app is only worth it if performance demands
-it.
+Signing in is one of those things. It happens in iOS's own sign-in sheet,
+because an app's web view can't use passkeys for other sites, such as
+Google's. The sheet's callback address finishes the sign-in in the web view,
+so the server treats the app like any browser.
+
+The shell opens the live site rather than a bundled copy. Sign-in cookies
+stay on the app's own origin, and a change to the web app reaches musicians
+without an App Store release. A fully native app is only worth it if
+performance demands it.
 
 ## Rendering
 
