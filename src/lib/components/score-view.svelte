@@ -1,25 +1,14 @@
 <script lang="ts">
   import type { Account } from "#lib/account.js";
-  import { scoreEngine } from "#lib/engine.js";
   import { partsOf, showParts, type PartsShown } from "#lib/parts-shown.js";
-  import { lastTurn, pagesShown } from "#lib/page-turns.js";
+  import { lastTurn } from "#lib/page-turns.js";
   import { toReaderPresentation } from "#lib/reader-presentation.js";
-  import {
-    layoutSpacing,
-    type PieceOnly,
-    type ViewSettings,
-  } from "#lib/view-settings.js";
+  import { ScoreLayout } from "#lib/score-layout.svelte.js";
+  import type { PieceOnly, ViewSettings } from "#lib/view-settings.js";
   import type { Json } from "#lib/json.js";
-  import { latestOnly } from "#lib/latest-only.js";
   import type { Ink, MemberInk } from "#lib/ink.svelte.js";
   import { inkPlacement } from "#lib/ink-placement.js";
   import { appearance, palette } from "#lib/theme.svelte.js";
-  import type {
-    DisplayList,
-    Engine,
-    LayoutOptions,
-    LayoutWorker,
-  } from "#viritura/engine";
   import { Alert, CircularProgress, TopAppBar } from "kosui";
   import type { Snippet } from "svelte";
   import AccountMenu from "./account-menu.svelte";
@@ -74,9 +63,6 @@
   const PENCIL_KEY = "allaparte.pencil";
   const FORWARD_KEYS = ["ArrowRight", "ArrowDown", "PageDown"];
   const BACK_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
-  // Scroll mode lays the piece out on one page too tall to fill, so the
-  // engine neither breaks it nor spreads systems apart.
-  const SCROLL_PAGE_HEIGHT = 1_000_000;
 
   let height = $state(0);
   let content = $state<DOMRectReadOnly>();
@@ -85,76 +71,38 @@
   let barHeight = $state(0);
   let pencilUsed = $state(localStorage.getItem(PENCIL_KEY) !== null);
   let paletteShown = $state(true);
-  let engine = $state.raw<Engine>();
-  let worker = $state.raw<LayoutWorker>();
-  let layout = $state.raw<DisplayList>();
-  // The staff size the layout was made at, which lags the setting.
-  let spatium = $state(0);
-  let error = $state<string>();
 
   // Measured from the content box, which narrows when a scrollbar appears.
   // A clientWidth binding doesn't notice.
   const width = $derived(Math.floor(content?.width ?? 0));
-  const placement = $derived(
-    engine && layout
-      ? inkPlacement(engine, layout, spatium, removedBars)
-      : undefined,
-  );
-  const parts = $derived(partsOf(mnx));
   const reader = $derived(
     showParts(toReaderPresentation(mnx, settings.chordSymbols), shownParts),
   );
+  const score = new ScoreLayout(() => ({
+    mnx: reader,
+    settings,
+    width,
+    height,
+  }));
+  const { engine, layout, error } = $derived(score);
+  const placement = $derived(
+    engine && layout
+      ? inkPlacement(engine, layout, score.spatium, removedBars)
+      : undefined,
+  );
+  const parts = $derived(partsOf(mnx));
   const mode = $derived(settings.mode);
   const colors = $derived(palette(appearance.dark));
   // In scroll mode the music scrolls below the bar rather than under it.
   const clearance = $derived(mode === "scroll" && barShown ? barHeight : 0);
-  const pages = $derived(engine && layout ? engine.measure(layout).pages : []);
-  // Staff spaces: the engine puts the page number inside the top margin.
-  const margins = $derived({
-    top: 4 * settings.staffSize,
-    right: 2 * settings.staffSize,
-    bottom: 2 * settings.staffSize,
-    left: 2 * settings.staffSize,
-  });
+  const pages = $derived(score.pages);
   // A page shrinks to clear the bar rather than being laid out again, which
   // would move its page breaks each time the bar is shown or hidden.
   const pageScale = $derived(
     barShown && mode !== "scroll" && height ? (height - barHeight) / height : 1,
   );
   const currentTurn = $derived(Math.min(turned, lastTurn(mode, pages.length)));
-  const regions = $derived(
-    !engine || !layout
-      ? []
-      : mode === "scroll"
-        ? scrollStrips(engine, layout)
-        : pagesShown(mode, currentTurn, pages.length).map(wholePage),
-  );
-
-  function wholePage(index: number) {
-    const { width, height } = pages[index];
-    return { page: index, region: { x: 0, y: 0, width, height } };
-  }
-
-  // Strips a screen tall, because Safari limits the size of one canvas.
-  function scrollStrips(engine: Engine, layout: DisplayList) {
-    const { width } = pages[0];
-    const systems = engine
-      .systems(layout)
-      .filter((system) => system.page === 0);
-    const bottoms = systems.map((system) => system.y + system.height);
-    // System heights stop at the staves, so leave room below the last one for
-    // what hangs beneath it, as much as the engine leaves between systems.
-    const gaps = systems.slice(1).map((system, i) => system.y - bottoms[i]);
-    const bottom = Math.ceil(
-      bottoms.at(-1)! + Math.max(margins.bottom, ...gaps),
-    );
-    const strips = [];
-    for (let y = 0; y < bottom; y += height) {
-      const region = { x: 0, y, width, height: Math.min(height, bottom - y) };
-      strips.push({ page: 0, region });
-    }
-    return strips;
-  }
+  const regions = $derived(score.regions(currentTurn));
 
   function turn(by: number) {
     if (by > 0 && onpastend && currentTurn === lastTurn(mode, pages.length)) {
@@ -165,12 +113,6 @@
       0,
       Math.min(currentTurn + by, lastTurn(mode, pages.length)),
     );
-  }
-
-  function pageHeight() {
-    if (mode === "pages") return height;
-    if (mode === "halves") return Math.floor(height / 2);
-    return SCROLL_PAGE_HEIGHT;
   }
 
   // An open menu takes Escape for itself, so it closes before the bar does.
@@ -225,60 +167,6 @@
   $effect(() => {
     void [layout, currentTurn];
     ink.breakGroup();
-  });
-
-  $effect(() => {
-    let current: LayoutWorker | undefined;
-    let closed = false;
-    scoreEngine().then(
-      (loaded) => {
-        if (closed) return;
-        engine = loaded;
-        worker = current = loaded.createLayoutWorker();
-      },
-      (cause) => (error = String(cause)),
-    );
-    return () => {
-      closed = true;
-      current?.dispose();
-    };
-  });
-
-  // A slider fires faster than the engine lays out, so layouts that would
-  // only be replaced are skipped.
-  const requestLayout = $derived.by(() => {
-    const current = worker;
-    if (!current) return;
-    return latestOnly(
-      async ({
-        mnx,
-        options,
-      }: {
-        mnx: Json;
-        options: LayoutOptions & { spatium: number };
-      }) => {
-        try {
-          layout = await current.layout(mnx, options);
-          spatium = options.spatium;
-          error = undefined;
-        } catch (cause) {
-          error = String(cause);
-        }
-      },
-    );
-  });
-
-  $effect(() => {
-    if (!requestLayout || !width || !height) return;
-    requestLayout({
-      mnx: reader,
-      options: {
-        pageWidth: width,
-        pageSetup: { height: pageHeight(), margins },
-        ...layoutSpacing(settings),
-        spatium: settings.staffSize,
-      },
-    });
   });
 </script>
 

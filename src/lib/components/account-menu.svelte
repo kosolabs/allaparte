@@ -1,7 +1,9 @@
 <script lang="ts">
   import { signIn, signOut, type Account } from "#lib/account.js";
-  import { appearance, THEMES, type Theme } from "#lib/theme.svelte.js";
-  import { CircleUser, LogIn, LogOut } from "@lucide/svelte";
+  import { appearance, THEME_LABELS, THEMES } from "#lib/theme.svelte.js";
+  import { goto } from "$app/navigation";
+  import { resolve } from "$app/paths";
+  import { CircleUser, LogIn, LogOut, Settings } from "@lucide/svelte";
   import {
     Avatar,
     Button,
@@ -12,12 +14,6 @@
   } from "kosui";
 
   const { account }: { account: Account | undefined } = $props();
-
-  const labels: Record<Theme, string> = {
-    light: "Light",
-    dark: "Dark",
-    system: "System",
-  };
 </script>
 
 <Menu placement="bottom-end">
@@ -43,13 +39,17 @@
         checked={appearance.theme === theme}
         onSelect={() => (appearance.theme = theme)}
       >
-        {labels[theme]}
+        {THEME_LABELS[theme]}
       </MenuItem>
     {/each}
   </MenuGroup>
   <MenuDivider />
   {#if account}
     <MenuGroup label={account.name}>
+      <MenuItem onSelect={() => goto(resolve("/settings"))}>
+        <Settings size={16} />
+        Settings
+      </MenuItem>
       <MenuItem onSelect={signOut}>
         <LogOut size={16} />
         Sign out
