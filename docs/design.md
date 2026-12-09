@@ -203,7 +203,10 @@ change in the settings menu applies to every piece on the device, unless the
 musician pins the setting to keep it for that piece alone. The theme (light,
 dark, or following the system) applies to every page of the app, including
 those outside an ensemble. Dark draws the music light on a dark page, for dim
-venues where a white page dazzles.
+venues where a white page dazzles. The theme follows the system until the
+musician chooses, but holds while a piece is open, through a setlist's page
+turns, so an automatic switch at sunset doesn't invert the music
+mid-performance.
 
 The settings page, opened from the account menu, sets this device's view
 settings and theme beside a preview: a short sample score
