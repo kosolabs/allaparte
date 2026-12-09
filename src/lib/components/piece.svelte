@@ -20,6 +20,13 @@
   import { readRemovedBars, readScore } from "#lib/score.js";
   import { neighbors } from "#lib/setlists.js";
   import { appearance, palette } from "#lib/theme.svelte.js";
+  import {
+    boundViewSettings,
+    changeViewSetting,
+    keepForPiece,
+    type PieceOnly,
+    type ViewLevels,
+  } from "#lib/view-settings.js";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { ArrowLeft, SkipBack, SkipForward, SquarePen } from "@lucide/svelte";
@@ -44,13 +51,25 @@
     inkRoom.close();
   });
 
-  let settings = $state(members.viewSettings(member.id));
+  let viewLevels = $state(untrack(() => members.viewLevels(member.id, id)));
+  const settings = boundViewSettings(
+    () => viewLevels,
+    (key, value) => saveViewLevels(changeViewSetting(viewLevels, key, value)),
+  );
+  const pieceOnly: PieceOnly = {
+    has: (key) => key in viewLevels.piece,
+    set: (key, on) => saveViewLevels(keepForPiece(viewLevels, key, on)),
+  };
   let chosenParts = $state<PartsShown | undefined>(
     untrack(() => members.partsShown(member.id, id)),
   );
   let partsOrder = $state(untrack(() => members.partsOrder(member.id, id)));
   const preferred = untrack(() => members.preferredParts(member.id).shown);
-  $effect(() => members.setViewSettings(member.id, $state.snapshot(settings)));
+
+  function saveViewLevels(levels: ViewLevels) {
+    viewLevels = levels;
+    members.setViewLevels(member.id, id, levels);
+  }
 
   function choose(shown: PartsShown) {
     chosenParts = shown;
@@ -119,7 +138,8 @@
       {removedBars}
       {title}
       {account}
-      bind:settings
+      {settings}
+      {pieceOnly}
       bind:shownParts={() => shownParts, choose}
       bind:partsOrder={() => partsOrder, arrange}
       {ink}

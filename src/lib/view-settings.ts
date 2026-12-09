@@ -44,23 +44,131 @@ export interface ViewSettings {
   chordSymbols: ChordSymbolStyle;
 }
 
-/** View settings from storage, with defaults for anything missing or invalid. */
-export function readViewSettings(saved: unknown): ViewSettings {
-  const fields = (saved ?? {}) as Partial<Record<keyof ViewSettings, unknown>>;
-  const number = (value: unknown, range: Range) =>
-    typeof value === "number" && value >= range.min && value <= range.max
-      ? value
-      : range.default;
+/** The settings set at one level, which win over those of the levels above. */
+export type ViewOverrides = Partial<ViewSettings>;
+
+/**
+ * A musician's settings for a piece: those set for the ensemble, and those
+ * set for this piece alone.
+ */
+export interface ViewLevels {
+  ensemble: ViewOverrides;
+  piece: ViewOverrides;
+}
+
+/** Which settings the musician keeps for this piece alone. */
+export interface PieceOnly {
+  has(key: keyof ViewSettings): boolean;
+  set(key: keyof ViewSettings, pieceOnly: boolean): void;
+}
+
+export const DEFAULT_VIEW_SETTINGS: ViewSettings = {
+  mode: "pages",
+  staffSize: STAFF_SIZE.default,
+  noteSpacing: SPACING.default,
+  staffSpacing: SPACING.default,
+  fillPages: true,
+  zoomLocked: false,
+  everyonesInk: false,
+  chordSymbols: readChordSymbolStyle(undefined),
+};
+
+const number = (range: Range) => (value: unknown) =>
+  typeof value === "number" && value >= range.min && value <= range.max
+    ? value
+    : undefined;
+const boolean = (value: unknown) =>
+  typeof value === "boolean" ? value : undefined;
+
+const READERS: {
+  [K in keyof ViewSettings]: (value: unknown) => ViewSettings[K] | undefined;
+} = {
+  mode: (value) => VIEW_MODES.find((mode) => mode === value),
+  staffSize: number(STAFF_SIZE),
+  noteSpacing: number(SPACING),
+  staffSpacing: number(SPACING),
+  fillPages: boolean,
+  zoomLocked: boolean,
+  everyonesInk: boolean,
+  chordSymbols: (value) =>
+    typeof value === "object" && value !== null
+      ? readChordSymbolStyle(value)
+      : undefined,
+};
+
+/** One level's settings from storage, without any that are invalid. */
+export function readViewOverrides(saved: unknown): ViewOverrides {
+  const fields = (
+    typeof saved === "object" && saved !== null ? saved : {}
+  ) as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(READERS).flatMap(([key, read]) => {
+      const value = read(fields[key]);
+      return value === undefined ? [] : [[key, value]];
+    }),
+  );
+}
+
+export function resolveViewSettings({ ensemble, piece }: ViewLevels) {
+  return { ...DEFAULT_VIEW_SETTINGS, ...ensemble, ...piece };
+}
+
+/**
+ * Keeps a change for the piece alone if the setting is kept for it,
+ * otherwise for the ensemble, which only keeps what differs from the default.
+ */
+export function changeViewSetting<K extends keyof ViewSettings>(
+  levels: ViewLevels,
+  key: K,
+  value: ViewSettings[K],
+): ViewLevels {
+  if (key in levels.piece) {
+    return { ...levels, piece: { ...levels.piece, [key]: value } };
+  }
+  const { [key]: _, ...ensemble } = levels.ensemble;
+  const isDefault =
+    JSON.stringify(value) === JSON.stringify(DEFAULT_VIEW_SETTINGS[key]);
   return {
-    mode: VIEW_MODES.find((mode) => mode === fields.mode) ?? "pages",
-    staffSize: number(fields.staffSize, STAFF_SIZE),
-    noteSpacing: number(fields.noteSpacing, SPACING),
-    staffSpacing: number(fields.staffSpacing, SPACING),
-    fillPages: fields.fillPages !== false,
-    zoomLocked: fields.zoomLocked === true,
-    everyonesInk: fields.everyonesInk === true,
-    chordSymbols: readChordSymbolStyle(fields.chordSymbols),
+    ...levels,
+    ensemble: isDefault ? ensemble : { ...ensemble, [key]: value },
   };
+}
+
+/**
+ * Keeps a setting for the piece alone, starting from its current value, or
+ * returns it to the ensemble's.
+ */
+export function keepForPiece(
+  levels: ViewLevels,
+  key: keyof ViewSettings,
+  pieceOnly: boolean,
+): ViewLevels {
+  const { [key]: _, ...piece } = levels.piece;
+  if (!pieceOnly) return { ...levels, piece };
+  const value = resolveViewSettings(levels)[key];
+  return { ...levels, piece: { ...piece, [key]: value } };
+}
+
+/**
+ * View settings that read their levels when used, and send each change to
+ * `change`, for binding the settings menu's controls to.
+ */
+export function boundViewSettings(
+  levels: () => ViewLevels,
+  change: <K extends keyof ViewSettings>(
+    key: K,
+    value: ViewSettings[K],
+  ) => void,
+): ViewSettings {
+  const settings = {} as ViewSettings;
+  for (const key of Object.keys(DEFAULT_VIEW_SETTINGS)) {
+    Object.defineProperty(settings, key, {
+      get: () => resolveViewSettings(levels())[key as keyof ViewSettings],
+      set: (value) => change(key as keyof ViewSettings, value),
+      enumerable: true,
+    });
+  }
+  return settings;
 }
 
 /**

@@ -4,7 +4,11 @@
   import { partsOf, showParts, type PartsShown } from "#lib/parts-shown.js";
   import { lastTurn, pagesShown } from "#lib/page-turns.js";
   import { toReaderPresentation } from "#lib/reader-presentation.js";
-  import { layoutSpacing, type ViewSettings } from "#lib/view-settings.js";
+  import {
+    layoutSpacing,
+    type PieceOnly,
+    type ViewSettings,
+  } from "#lib/view-settings.js";
   import type { Json } from "#lib/json.js";
   import { latestOnly } from "#lib/latest-only.js";
   import type { Ink, MemberInk } from "#lib/ink.svelte.js";
@@ -33,6 +37,8 @@
     /** Whoever is signed in, for the account menu. */
     account: Account | undefined;
     settings: ViewSettings;
+    /** Opened outside an ensemble, nothing is kept, so there are no levels. */
+    pieceOnly?: PieceOnly;
     shownParts: PartsShown;
     /** Every part, in the order the musician listed them. */
     partsOrder: readonly string[];
@@ -53,6 +59,7 @@
     title,
     account,
     settings = $bindable(),
+    pieceOnly,
     shownParts = $bindable(),
     partsOrder = $bindable(),
     ink,
@@ -334,7 +341,7 @@
                 bind:order={partsOrder}
               />
             {/if}
-            <ViewSettingsMenu bind:settings inkColors={othersInk} />
+            <ViewSettingsMenu bind:settings {pieceOnly} inkColors={othersInk} />
             <AccountMenu {account} />
           {/snippet}
         </TopAppBar>
