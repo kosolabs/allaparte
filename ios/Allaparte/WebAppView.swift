@@ -1,15 +1,20 @@
+import AuthenticationServices
+import OSLog
 import SwiftUI
 import WebKit
 
 struct WebAppView: UIViewRepresentable {
     let url: URL
 
-    func makeCoordinator() -> NewWindowOpener {
-        NewWindowOpener()
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
+
+    func makeCoordinator() -> WebAppCoordinator {
+        WebAppCoordinator(home: url, webAuthenticationSession: webAuthenticationSession)
     }
 
     func makeUIView(context: Context) -> WKWebView {
         let webView = WKWebView()
+        webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         #if DEBUG
         webView.isInspectable = true
@@ -21,9 +26,53 @@ struct WebAppView: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {}
 }
 
+final class WebAppCoordinator: NSObject {
+    private let home: URL
+    private let webAuthenticationSession: WebAuthenticationSession
+    private let logger = Logger(subsystem: "com.kosolabs.Allaparte", category: "sign-in")
+
+    init(home: URL, webAuthenticationSession: WebAuthenticationSession) {
+        self.home = home
+        self.webAuthenticationSession = webAuthenticationSession
+    }
+}
+
+/// Signing in happens in the system's sheet, because iOS doesn't offer
+/// passkeys for other sites, such as Google's, inside an app's web view.
+extension WebAppCoordinator: WKNavigationDelegate {
+    func webView(
+        _ webView: WKWebView,
+        decidePolicyFor navigationAction: WKNavigationAction
+    ) async -> WKNavigationActionPolicy {
+        guard let url = navigationAction.request.url, isSignInPage(url) else { return .allow }
+        Task { await signIn(at: url, in: webView) }
+        return .cancel
+    }
+
+    private func isSignInPage(_ url: URL) -> Bool {
+        url.host() == "api.workos.com" && url.path() == "/user_management/authorize"
+    }
+
+    /// The callback finishes in the web view, which holds the cookie that
+    /// `/auth/login` set to match it.
+    private func signIn(at signInPage: URL, in webView: WKWebView) async {
+        do {
+            let callback = try await webAuthenticationSession.authenticate(
+                using: signInPage,
+                callback: .https(host: home.host()!, path: "/auth/callback"),
+                additionalHeaderFields: [:]
+            )
+            webView.load(URLRequest(url: callback))
+        } catch {
+            logger.error("Sign-in didn't finish: \(error)")
+            webView.load(URLRequest(url: home))
+        }
+    }
+}
+
 /// The shell has a single window, so links that ask for a new one, such as
 /// the editor, open in the default browser.
-final class NewWindowOpener: NSObject, WKUIDelegate {
+extension WebAppCoordinator: WKUIDelegate {
     func webView(
         _ webView: WKWebView,
         createWebViewWith configuration: WKWebViewConfiguration,
