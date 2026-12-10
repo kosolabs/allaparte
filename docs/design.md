@@ -385,6 +385,10 @@ because an app's web view can't use passkeys for other sites, such as
 Google's. The sheet's callback address finishes the sign-in in the web view,
 so the server treats the app like any browser.
 
+A Pencil double-tap does what the musician chose in iPad Settings: switch to
+the eraser and back, switch to the last tool used, or show the palette. The
+shell only passes that choice on, and the web app acts on it.
+
 The shell opens the live site rather than a bundled copy. Sign-in cookies
 stay on the app's own origin, and a change to the web app reaches musicians
 without an App Store release. A fully native app is only worth it if

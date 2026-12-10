@@ -16,6 +16,9 @@ struct WebAppView: UIViewRepresentable {
         let webView = WKWebView()
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
+        let pencil = UIPencilInteraction()
+        pencil.delegate = context.coordinator
+        webView.addInteraction(pencil)
         #if DEBUG
         webView.isInspectable = true
         #endif
@@ -70,6 +73,28 @@ extension WebAppCoordinator: WKNavigationDelegate {
         } catch {
             logger.error("Sign-in didn't finish: \(error)")
             webView.load(URLRequest(url: home))
+        }
+    }
+}
+
+/// Safari doesn't tell web pages when the Pencil is double-tapped, so the
+/// shell does, with the action the musician chose in iPad Settings.
+extension WebAppCoordinator: UIPencilInteractionDelegate {
+    func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
+        guard let webView = interaction.view as? WKWebView,
+              let action = webAction(for: UIPencilInteraction.preferredTapAction)
+        else { return }
+        webView.evaluateJavaScript(
+            "window.dispatchEvent(new CustomEvent('pencildoubletap', { detail: '\(action)' }))"
+        )
+    }
+
+    private func webAction(for action: UIPencilPreferredAction) -> String? {
+        switch action {
+        case .switchEraser: "eraser"
+        case .switchPrevious: "previous"
+        case .showColorPalette, .showInkAttributes: "palette"
+        default: nil
         }
     }
 }

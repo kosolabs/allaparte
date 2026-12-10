@@ -67,7 +67,8 @@ export function moveDeviceInk(doc: Y.Doc, memberId: string, pieceId: string) {
 /** One musician's ink on one piece, shared with their other devices. */
 export class Ink {
   groups = $state<InkGroup[]>([]);
-  tool = $state<InkTool>("red");
+  #tool = $state<InkTool>("red");
+  #previousTool: InkTool = "eraser";
   /** Earlier states to undo to, oldest first. */
   #past = $state.raw<InkGroup[][]>([]);
   /** Undone states to redo, newest last. */
@@ -96,6 +97,16 @@ export class Ink {
     );
   }
 
+  get tool() {
+    return this.#tool;
+  }
+
+  set tool(tool: InkTool) {
+    if (tool === this.#tool) return;
+    this.#previousTool = this.#tool;
+    this.#tool = tool;
+  }
+
   get canUndo() {
     return this.#past.length > 0;
   }
@@ -106,6 +117,16 @@ export class Ink {
 
   isErasing(stroke: InkStroke) {
     return this.#erasing.has(stroke);
+  }
+
+  /** Switches to the eraser, or from it back to the pen used before. */
+  toggleEraser() {
+    if (this.tool === "eraser") this.switchToPrevious();
+    else this.tool = "eraser";
+  }
+
+  switchToPrevious() {
+    this.tool = this.#previousTool;
   }
 
   /** The pen touched down. `time` is in milliseconds. */
