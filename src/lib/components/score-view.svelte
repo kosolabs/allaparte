@@ -2,6 +2,7 @@
   import type { Account } from "#lib/account.js";
   import { partsOf, showParts, type PartsShown } from "#lib/parts-shown.js";
   import { lastTurn } from "#lib/page-turns.js";
+  import { onPencilDoubleTap } from "#lib/pencil-double-tap.js";
   import { toReaderPresentation } from "#lib/reader-presentation.js";
   import { ScoreLayout } from "#lib/score-layout.svelte.js";
   import type { PieceOnly, ViewSettings } from "#lib/view-settings.js";
@@ -134,7 +135,10 @@
   }
 
   function onpointerdown(event: PointerEvent) {
-    if (event.pointerType !== "pen") return;
+    if (event.pointerType === "pen") showPalette();
+  }
+
+  function showPalette() {
     paletteShown = true;
     if (pencilUsed) return;
     pencilUsed = true;
@@ -163,6 +167,19 @@
       document.removeEventListener("gesturestart", refuse);
     };
   });
+
+  // Switching tools shows the palette, so the musician sees which is in use.
+  $effect(() =>
+    onPencilDoubleTap((action) => {
+      if (action === "palette" && pencilUsed && paletteShown) {
+        paletteShown = false;
+        return;
+      }
+      showPalette();
+      if (action === "eraser") ink.toggleEraser();
+      if (action === "previous") ink.switchToPrevious();
+    }),
+  );
 
   $effect(() => {
     void [layout, currentTurn];
