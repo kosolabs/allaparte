@@ -68,7 +68,7 @@ export const DEFAULT_VIEW_SETTINGS: ViewSettings = {
   noteSpacing: SPACING.default,
   staffSpacing: SPACING.default,
   fillPages: true,
-  zoomLocked: false,
+  zoomLocked: true,
   everyonesInk: false,
   chordSymbols: readChordSymbolStyle(undefined),
 };

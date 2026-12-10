@@ -10,7 +10,8 @@
   import type { Ink, MemberInk } from "#lib/ink.svelte.js";
   import { inkPlacement } from "#lib/ink-placement.js";
   import { appearance, palette } from "#lib/theme.svelte.js";
-  import { Alert, CircularProgress, TopAppBar } from "kosui";
+  import { lockZoom } from "#lib/zoom-lock.js";
+  import { Alert, CircularProgress, getToasts, TopAppBar } from "kosui";
   import type { Snippet } from "svelte";
   import AccountMenu from "./account-menu.svelte";
   import InkLayer from "./ink-layer.svelte";
@@ -64,6 +65,10 @@
   const PENCIL_KEY = "allaparte.pencil";
   const FORWARD_KEYS = ["ArrowRight", "ArrowDown", "PageDown"];
   const BACK_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
+
+  const toasts = getToasts();
+  let offeringUnlock = false;
+  let multiTouch = false;
 
   let height = $state(0);
   let content = $state<DOMRectReadOnly>();
@@ -134,6 +139,11 @@
     paletteShown = shown;
   }
 
+  // A pinch may start with one finger on the bar, so this watches the window.
+  function countFingers(event: PointerEvent) {
+    if (event.pointerType !== "pen") multiTouch = !event.isPrimary;
+  }
+
   function onpointerdown(event: PointerEvent) {
     if (event.pointerType === "pen") showPalette();
   }
@@ -145,9 +155,10 @@
     localStorage.setItem(PENCIL_KEY, "used");
   }
 
-  // The Apple Pencil is kept for annotations, so only fingers and mice tap.
+  // The Apple Pencil is kept for annotations, so only fingers and mice tap. A
+  // pinch isn't a tap, though each finger lifts like one.
   function onpointerup(event: PointerEvent) {
-    if (event.pointerType === "pen") return;
+    if (event.pointerType === "pen" || multiTouch) return;
     const main = event.currentTarget as HTMLElement;
     const x = event.clientX - main.getBoundingClientRect().left;
     const third = Math.floor((x / main.clientWidth) * 3);
@@ -155,17 +166,18 @@
     else if (mode !== "scroll") turn(third === 0 ? -1 : 1);
   }
 
-  // Safari ignores the viewport's user-scalable, so pinches are refused here.
+  async function offerUnlock() {
+    if (offeringUnlock) return;
+    offeringUnlock = true;
+    const message = "Zoom is locked";
+    if (await toasts.show({ message, action: "Unlock" })) {
+      settings.zoomLocked = false;
+    }
+    offeringUnlock = false;
+  }
+
   $effect(() => {
-    if (!settings.zoomLocked) return;
-    const page = document.documentElement;
-    const refuse = (event: Event) => event.preventDefault();
-    page.style.touchAction = "pan-x pan-y";
-    document.addEventListener("gesturestart", refuse);
-    return () => {
-      page.style.touchAction = "";
-      document.removeEventListener("gesturestart", refuse);
-    };
+    if (settings.zoomLocked) return lockZoom(offerUnlock);
   });
 
   // Switching tools shows the palette, so the musician sees which is in use.
@@ -187,7 +199,7 @@
   });
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} onpointerdown={countFingers} />
 
 <div class="relative h-dvh" bind:clientHeight={height}>
   <main
