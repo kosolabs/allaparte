@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DialogProvider } from "kosui";
+  import { DialogProvider, ToastProvider } from "kosui";
   import { appearance } from "#lib/theme.svelte.js";
   import type { Snippet } from "svelte";
   import "../app.css";
@@ -11,6 +11,8 @@
   });
 </script>
 
-<DialogProvider>
-  {@render children()}
-</DialogProvider>
+<ToastProvider>
+  <DialogProvider>
+    {@render children()}
+  </DialogProvider>
+</ToastProvider>
