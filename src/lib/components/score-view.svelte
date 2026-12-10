@@ -65,10 +65,13 @@
   const PENCIL_KEY = "allaparte.pencil";
   const FORWARD_KEYS = ["ArrowRight", "ArrowDown", "PageDown"];
   const BACK_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
+  /** How far a finger moves, in pixels, before it's dragging, not tapping. */
+  const DRAG_DISTANCE = 10;
 
   const toasts = getToasts();
   let offeringUnlock = false;
   let multiTouch = false;
+  let pressedY = 0;
 
   let height = $state(0);
   let content = $state<DOMRectReadOnly>();
@@ -145,6 +148,7 @@
   }
 
   function onpointerdown(event: PointerEvent) {
+    pressedY = event.clientY;
     if (event.pointerType === "pen") showPalette();
   }
 
@@ -156,9 +160,11 @@
   }
 
   // The Apple Pencil is kept for annotations, so only fingers and mice tap. A
-  // pinch isn't a tap, though each finger lifts like one.
+  // pinch isn't a tap, though each finger lifts like one, and nor is dragging
+  // up or down a page that doesn't scroll.
   function onpointerup(event: PointerEvent) {
     if (event.pointerType === "pen" || multiTouch) return;
+    if (Math.abs(event.clientY - pressedY) > DRAG_DISTANCE) return;
     const main = event.currentTarget as HTMLElement;
     const x = event.clientX - main.getBoundingClientRect().left;
     const third = Math.floor((x / main.clientWidth) * 3);
@@ -175,6 +181,14 @@
     }
     offeringUnlock = false;
   }
+
+  // iOS bounces even a page that fits the screen, and the screen's height
+  // changes as it does, which would lay the music out again mid-bounce.
+  $effect(() => {
+    const { style } = document.documentElement;
+    style.overscrollBehaviorY = "none";
+    return () => (style.overscrollBehaviorY = "");
+  });
 
   $effect(() => {
     if (settings.zoomLocked) return lockZoom(offerUnlock);
