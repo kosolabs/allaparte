@@ -43,7 +43,8 @@ final class WebAppCoordinator: NSObject {
 /// Signing in happens in the system's sheet, because iOS doesn't offer
 /// passkeys for other sites, such as Google's, inside an app's web view.
 /// The sheet can only come back to an HTTPS address, so with a development
-/// server signing in stays in the web view.
+/// server signing in stays in the web view. The sheet doesn't share
+/// Safari's cookies, so iOS doesn't ask permission before opening it.
 extension WebAppCoordinator: WKNavigationDelegate {
     func webView(
         _ webView: WKWebView,
@@ -67,6 +68,7 @@ extension WebAppCoordinator: WKNavigationDelegate {
             let callback = try await webAuthenticationSession.authenticate(
                 using: signInPage,
                 callback: .https(host: home.host()!, path: "/auth/callback"),
+                preferredBrowserSession: .ephemeral,
                 additionalHeaderFields: [:]
             )
             webView.load(URLRequest(url: callback))
