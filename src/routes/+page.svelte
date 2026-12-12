@@ -11,9 +11,9 @@
 {#await account}
   <CircularProgress class="m-auto" aria-label="Loading" />
 {:then account}
-  {#if account}
+  {#if account?.invited}
     <YourEnsembles {account} />
   {:else}
-    <Welcome />
+    <Welcome {account} />
   {/if}
 {/await}

@@ -7,10 +7,12 @@
   import { readMetadata } from "#lib/metadata.js";
   import { FULL_SCORE, type PartsShown } from "#lib/parts-shown.js";
   import { DEFAULT_VIEW_SETTINGS } from "#lib/view-settings.js";
-  import { signIn } from "#lib/account.js";
-  import { ArrowLeft, FolderOpen, LogIn } from "@lucide/svelte";
+  import { signIn, signOut, type Account } from "#lib/account.js";
+  import { ArrowLeft, FolderOpen, LogIn, LogOut } from "@lucide/svelte";
   import { Alert, Button } from "kosui";
   import * as Y from "yjs";
+
+  const { account }: { account?: Account } = $props();
 
   // Everything here lives only as long as the page.
   let opened = $state.raw<{ mnx: Json; title: string; ink: Ink }>();
@@ -86,9 +88,22 @@
         Sheet music for ensembles. Everyone reads the same up-to-date score, and
         each musician decides how their part looks.
       </p>
+      <p>We're actively developing, so Allaparte is currently invite-only.</p>
+      {#if account}
+        <p>
+          You're signed in as {account.email}, which hasn't been invited. If
+          your ensemble sent you its link, open it to join.
+        </p>
+      {/if}
     </div>
     <div class="flex flex-wrap justify-center gap-2">
-      <Button variant="filled" icon={LogIn} onclick={signIn}>Sign in</Button>
+      {#if account}
+        <Button variant="filled" icon={LogOut} onclick={signOut}
+          >Sign out</Button
+        >
+      {:else}
+        <Button variant="filled" icon={LogIn} onclick={signIn}>Sign in</Button>
+      {/if}
       <Button
         variant="outlined"
         icon={FolderOpen}
@@ -107,8 +122,9 @@
     />
     {#if error}<Alert color="error">{error}</Alert>{/if}
     <p class="text-sm text-m3-on-surface-variant">
-      Sign in to see your ensembles. Or open an MNX or MusicXML file to try
-      Allaparte: it stays on this device and is gone when you close the page.
+      {#if !account}Sign in to see your ensembles.{/if}
+      Open an MNX or MusicXML file to try Allaparte: it stays on this device and is
+      gone when you close the page.
     </p>
   </main>
 {/if}

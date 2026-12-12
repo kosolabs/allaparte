@@ -11,6 +11,7 @@ async function signIn(url: string, secret = env.SESSION_SECRET) {
     {
       id: "user_1",
       name: "Ana",
+      email: "ana@example.com",
       picture: "https://pictures.example/ana.jpg",
       providerSession: "session_1",
     },
@@ -26,6 +27,7 @@ test("a session cookie is read back as the account that signed in", async () => 
   expect(await readSession(request, env)).toEqual({
     id: "user_1",
     name: "Ana",
+    email: "ana@example.com",
     picture: "https://pictures.example/ana.jpg",
     providerSession: "session_1",
   });
@@ -47,7 +49,11 @@ test("without a secret, no session is made or accepted", async () => {
   const unset = { SESSION_SECRET: "" } as Env;
   expect(await readSession(request, unset)).toBeUndefined();
   await expect(
-    sessionCookie(request, unset, { id: "user_1", name: "Ana" }),
+    sessionCookie(request, unset, {
+      id: "user_1",
+      name: "Ana",
+      email: "ana@example.com",
+    }),
   ).rejects.toThrow();
 });
 
