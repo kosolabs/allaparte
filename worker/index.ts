@@ -7,6 +7,7 @@ import {
   registerPiece,
   removeMember,
 } from "./ensembles";
+import { isInvited } from "./invites";
 import { isRegistered, ROOM_NAME } from "./rooms";
 import { readSession, sessionCookie, type Session } from "./session";
 import { getSound } from "./sounds";
@@ -86,9 +87,10 @@ async function api(
   session: Session,
 ): Promise<Response> {
   if (pathname === "/api/me" && request.method === "GET") {
-    const { id, name, picture } = session;
+    const { id, name, email, picture } = session;
+    const invited = await isInvited(env.DB, session);
     return Response.json(
-      { id, name, picture },
+      { id, name, email, picture, invited },
       {
         headers: { "Set-Cookie": await sessionCookie(request, env, session) },
       },
@@ -98,6 +100,11 @@ async function api(
   if (pathname === "/api/ensembles") {
     if (request.method === "GET") return listEnsembles(env.DB, session.id);
     if (request.method === "POST") {
+      if (!(await isInvited(env.DB, session))) {
+        return new Response("Allaparte is currently invite-only", {
+          status: 403,
+        });
+      }
       const { name } = await request.json<{ name?: unknown }>();
       return createEnsemble(env.DB, session.id, name);
     }

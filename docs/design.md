@@ -125,6 +125,12 @@ never uploaded, and nothing about it is kept: settings and ink last only as
 long as the page. Keeping music means signing in and starting an ensemble,
 which is free. An ensemble's link goes straight to sign-in.
 
+While Allaparte is in alpha, it's invite-only, for an air of exclusivity
+rather than any technical limit. An account is invited when its email is on
+the invite list, or once it has opened an ensemble's link, so a band joins
+without inviting each musician. The front page says so, and an account that
+isn't invited sees which email it signed in with and can still open a file.
+
 The ensemble API requires a signed-in account. Live documents (snapshots
 and signaling) are reached by room ID alone, the way Viritura's editor
 reaches them: its requests carry no cookies, so the unmodified editor keeps
@@ -141,7 +147,7 @@ Any member can remove a member, or leave. That takes the ensemble off the
 removed member's home page and drops their settings; their ink stays. It
 doesn't lock them out: opening the link again joins them again.
 
-Any account can create an ensemble. The home page lists the ensembles the
+Any invited account can create an ensemble. The home page lists the ensembles the
 account belongs to.
 
 Ensembles bring their own arrangements and are responsible for what they make

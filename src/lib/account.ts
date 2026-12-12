@@ -4,7 +4,10 @@ import { forgetEnsembles } from "./ensemble.js";
 export interface Account {
   id: string;
   name: string;
+  email: string;
   picture?: string;
+  /** By email, or by having opened an ensemble's link. */
+  invited: boolean;
 }
 
 export interface SignedIn {

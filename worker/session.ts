@@ -4,6 +4,7 @@ import { readCookie, setCookie } from "./cookies";
 export interface Account {
   id: string;
   name: string;
+  email: string;
   picture?: string;
 }
 
@@ -25,10 +26,14 @@ export async function readSession(
     const { payload } = await jwtVerify(token, key(env), {
       algorithms: ["HS256"],
     });
-    if (!payload.sub || typeof payload.name !== "string") return undefined;
+    const { sub, name, email } = payload;
+    if (!sub || typeof name !== "string" || typeof email !== "string") {
+      return undefined;
+    }
     return {
-      id: payload.sub,
-      name: payload.name,
+      id: sub,
+      name,
+      email,
       ...(typeof payload.picture === "string" && { picture: payload.picture }),
       ...(typeof payload.sid === "string" && { providerSession: payload.sid }),
     };
@@ -41,9 +46,14 @@ export async function readSession(
 export async function sessionCookie(
   request: Request,
   env: Env,
-  { id, name, picture, providerSession }: Session,
+  { id, name, email, picture, providerSession }: Session,
 ): Promise<string> {
-  const token = await new SignJWT({ name, picture, sid: providerSession })
+  const token = await new SignJWT({
+    name,
+    email,
+    picture,
+    sid: providerSession,
+  })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(id)
     .setIssuedAt()

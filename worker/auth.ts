@@ -138,6 +138,7 @@ function workos(env: Env): LoginProvider {
       return {
         id: user.id,
         name: name || user.email,
+        email: user.email,
         ...(user.profile_picture_url && { picture: user.profile_picture_url }),
         ...(typeof sid === "string" && { providerSession: sid }),
       };
@@ -165,7 +166,10 @@ interface WorkosAuthentication {
   access_token: string;
 }
 
-/** For local development: anyone signs in as whatever name they type. */
+/**
+ * For local development: anyone signs in as whatever name they type, with an
+ * email made from it, such as ana.lee@example.com for Ana Lee.
+ */
 const devLogin: LoginProvider = {
   start(callback, state) {
     const html = `<!doctype html>
@@ -183,7 +187,12 @@ const devLogin: LoginProvider = {
 
   async finish(callback) {
     const name = callback.searchParams.get("name")?.trim() || "Musician";
-    return { id: `dev:${name.toLowerCase()}`, name };
+    const handle = name.toLowerCase().replace(/\s+/g, ".");
+    return {
+      id: `dev:${name.toLowerCase()}`,
+      name,
+      email: `${handle}@example.com`,
+    };
   },
 
   signOutUrl: () => undefined,

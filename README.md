@@ -128,6 +128,13 @@ openssl rand -base64 32 | pnpm exec wrangler secret put SESSION_SECRET
 
 Changing `SESSION_SECRET` signs everyone out.
 
+Allaparte is invite-only. To invite someone:
+
+```bash
+pnpm exec wrangler d1 execute allaparte --remote \
+  --command "INSERT INTO invites (email) VALUES ('ana@example.com')"
+```
+
 In the `allaparte-release` GitHub
 environment, set the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`,
 an account API token that can edit Workers, Workers routes and D1.
