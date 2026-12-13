@@ -82,10 +82,10 @@
     Layout
     {@render pinFor("mode", "Layout")}
   </div>
-  <ToggleGroup bind:value={settings.mode} aria-label="Layout">
-    <ToggleButton value="pages">Pages</ToggleButton>
-    <ToggleButton value="halves">Half pages</ToggleButton>
-    <ToggleButton value="scroll">Scroll</ToggleButton>
+  <ToggleGroup bind:value={settings.mode} aria-label="Layout" class="w-full">
+    <ToggleButton value="pages" class="flex-1 px-1">Pages</ToggleButton>
+    <ToggleButton value="halves" class="flex-1 px-1">Halves</ToggleButton>
+    <ToggleButton value="scroll" class="flex-1 px-1">Scroll</ToggleButton>
   </ToggleGroup>
 </div>
 {#if settings.mode !== "scroll"}
