@@ -24,12 +24,20 @@
 </script>
 
 {#await ready}
-  <CircularProgress class="m-auto" aria-label="Loading" />
+  <CircularProgress
+    class="fixed inset-0 m-auto"
+    size="lg"
+    aria-label="Loading"
+  />
 {:then}
   {#if account}
     {@render children()}
   {:else}
-    <CircularProgress class="m-auto" aria-label="Signing in" />
+    <CircularProgress
+      class="fixed inset-0 m-auto"
+      size="lg"
+      aria-label="Signing in"
+    />
   {/if}
 {:catch error}
   <Alert class="m-4" color="error">{error.message}</Alert>

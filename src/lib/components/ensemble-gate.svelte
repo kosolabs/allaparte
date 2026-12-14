@@ -45,7 +45,11 @@
 </script>
 
 {#await ready}
-  <CircularProgress class="m-auto" aria-label="Loading" />
+  <CircularProgress
+    class="fixed inset-0 m-auto"
+    size="lg"
+    aria-label="Loading"
+  />
 {:then}
   {#if joined}
     {@render children()}
