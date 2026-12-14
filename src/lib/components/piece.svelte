@@ -43,8 +43,10 @@
   const { members } = library;
   const room = untrack(() => new Room(id));
   const inkRoom = untrack(() => new Room(inkRoomId(id)));
+  let loaded = $state(false);
   const ready = Promise.all([room.ready, inkRoom.ready]).then(() => {
     moveDeviceInk(inkRoom.doc, member.id, id);
+    loaded = true;
     return new Ink(inkRoom.doc, member.id);
   });
   onDestroy(() => {
@@ -85,6 +87,7 @@
 
   const subscribe = docSubscriber(room.doc);
   const mnx = $derived.by(() => {
+    if (!loaded) return undefined;
     subscribe();
     return readScore(room.doc);
   });
