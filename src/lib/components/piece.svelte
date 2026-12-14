@@ -30,11 +30,17 @@
   } from "#lib/view-settings.js";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
-  import { ArrowLeft, SkipBack, SkipForward, SquarePen } from "@lucide/svelte";
-  import { Alert, Button, CircularProgress } from "kosui";
+  import {
+    ArrowLeft,
+    ExternalLink,
+    QrCode,
+    SkipBack,
+    SkipForward,
+  } from "@lucide/svelte";
+  import { Alert, Button, CircularProgress, MenuItem } from "kosui";
   import { onDestroy, untrack } from "svelte";
   import ScoreView from "./score-view.svelte";
-  import ShareButton from "./share-button.svelte";
+  import ShareDialog from "./share-dialog.svelte";
 
   const { id, setlistId }: { id: string; setlistId?: string } = $props();
 
@@ -109,6 +115,7 @@
     setlistId ? library.setlists.get(setlistId) : undefined,
   );
   const { previous, next } = $derived(setlist ? neighbors(setlist, id) : {});
+  let sharing = $state(false);
 
   function pieceHref(piece: string) {
     return resolve("/e/[ensemble]/setlists/[setlist]/[piece]", {
@@ -192,16 +199,19 @@
             variant="plain"
           />
         {/if}
-        <ShareButton what={title} />
-        <Button
-          href={editorUrl(id)}
-          target="_blank"
-          icon={SquarePen}
-          aria-label="Edit in Viritura"
-          variant="plain"
-        />
+      {/snippet}
+      {#snippet actions()}
+        <MenuItem onSelect={() => (sharing = true)}>
+          <QrCode size={16} />
+          Share
+        </MenuItem>
+        <MenuItem onSelect={() => window.open(editorUrl(id), "_blank")}>
+          <ExternalLink size={16} />
+          Edit in Viritura
+        </MenuItem>
       {/snippet}
     </ScoreView>
+    <ShareDialog what={title} bind:open={sharing} />
   {:else}
     <Alert color="error">This piece couldn't be loaded.</Alert>
   {/if}
