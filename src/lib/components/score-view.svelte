@@ -47,6 +47,8 @@
     start: Snippet;
     /** The bar's controls between the title and the view's own. */
     end?: Snippet;
+    /** Items for the More menu. */
+    actions?: Snippet;
   }
 
   let {
@@ -63,6 +65,7 @@
     onpastend,
     start,
     end,
+    actions,
   }: Props = $props();
 
   // Ink only answers the Apple Pencil, so its tools wait until this device
@@ -285,7 +288,7 @@
               />
             {/if}
             <ViewSettingsMenu bind:settings {pieceOnly} inkColors={othersInk} />
-            <AccountMenu {account} />
+            <AccountMenu {account} {actions} />
           {/snippet}
         </TopAppBar>
       </div>
