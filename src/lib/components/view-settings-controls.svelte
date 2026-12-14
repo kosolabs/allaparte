@@ -8,7 +8,6 @@
   } from "#lib/view-settings.js";
   import { Button, Slider, Switch, ToggleButton, ToggleGroup } from "kosui";
   import { Pin } from "@lucide/svelte";
-  import ChordSymbolSettings from "./chord-symbol-settings.svelte";
 
   interface Props {
     settings: ViewSettings;
@@ -103,8 +102,3 @@
     {/each}
   </ul>
 {/if}
-<ChordSymbolSettings bind:style={settings.chordSymbols}>
-  {#snippet pin()}
-    {@render pinFor("chordSymbols", "Chord symbols")}
-  {/snippet}
-</ChordSymbolSettings>
