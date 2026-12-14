@@ -8,6 +8,7 @@
   import { ArrowLeft } from "@lucide/svelte";
   import { Button, ToggleButton, ToggleGroup, TopAppBar } from "kosui";
   import AccountMenu from "./account-menu.svelte";
+  import ChordSymbolSettings from "./chord-symbol-settings.svelte";
   import ScorePreview from "./score-preview.svelte";
   import ViewSettingsControls from "./view-settings-controls.svelte";
 
@@ -60,6 +61,7 @@
         </ToggleGroup>
       </div>
       <ViewSettingsControls {settings} />
+      <ChordSymbolSettings bind:style={settings.chordSymbols} />
     </section>
     <ScorePreview {mnx} {settings} class="min-h-0 flex-1 max-md:order-first" />
   </div>

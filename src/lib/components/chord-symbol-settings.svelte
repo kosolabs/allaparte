@@ -6,14 +6,8 @@
     type MinorChoice,
   } from "#lib/chord-symbol-style.js";
   import { Disclosure, ToggleButton, ToggleGroup } from "kosui";
-  import type { Snippet } from "svelte";
 
-  interface Props {
-    style: ChordSymbolStyle;
-    pin?: Snippet;
-  }
-
-  let { style = $bindable(), pin }: Props = $props();
+  let { style = $bindable() }: { style: ChordSymbolStyle } = $props();
 
   interface Run {
     text: string;
@@ -153,9 +147,6 @@
 <Disclosure size="sm" class="-mx-4">
   {#snippet summary()}Chord symbols{/snippet}
   <div class="flex flex-col gap-3">
-    {#if pin}
-      <div class="-mt-1 -mb-2 flex justify-end">{@render pin()}</div>
-    {/if}
     {#each rows as { label, value, choices, choose } (label)}
       <div class="flex flex-col gap-1.5 text-sm">
         {label}

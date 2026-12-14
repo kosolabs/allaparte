@@ -287,7 +287,12 @@
                 bind:order={partsOrder}
               />
             {/if}
-            <ViewSettingsMenu bind:settings {pieceOnly} inkColors={othersInk} />
+            <ViewSettingsMenu
+              bind:settings
+              {pieceOnly}
+              inkColors={othersInk}
+              signedIn={account !== undefined}
+            />
             <AccountMenu {account} {actions} />
           {/snippet}
         </TopAppBar>
