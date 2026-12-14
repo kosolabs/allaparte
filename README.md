@@ -3,6 +3,25 @@
 Everyone in an ensemble reads the same up-to-date score, and each musician
 controls how their part looks. See [the design](docs/design.md).
 
+## Using Allaparte
+
+1. **Create an ensemble** from the home page and share its link with the
+   band.
+2. **Import pieces** by dropping MNX or MusicXML files (`.musicxml` or `.mxl`,
+   full scores rather than separate parts) onto the ensemble. For a MuseScore
+   chart, run `pnpm export:musescore Song.mscz` and drop the `Song.mnx` it
+   writes.
+3. **Build setlists**, with optional set breaks and notes.
+4. **Musicians join** by opening the link or scanning the QR code Share shows,
+   and choose their parts under Your parts.
+5. **Prepare for offline.** While online, the app downloads every piece.
+   Install it on the Home Screen.
+6. **Rehearse and perform.** Open a setlist and tap a piece. Turn pages with a
+   tap or a Bluetooth pedal; turning past the last page opens the next piece.
+7. **Revise.** Edit in Viritura's editor from a piece's **Edit in Viritura**
+   button. For a chart revised in MuseScore, export it again and choose
+   Update on the piece.
+
 ## Setup
 
 Needs Node 24 with Corepack, Git LFS, [rustup](https://rustup.rs) and
