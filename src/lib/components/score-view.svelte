@@ -250,7 +250,11 @@
         {/each}
       </div>
     {:else if !error}
-      <CircularProgress class="m-auto" aria-label="Loading" />
+      <CircularProgress
+        class="fixed inset-0 m-auto"
+        size="lg"
+        aria-label="Loading"
+      />
     {/if}
   </main>
   <div class="absolute inset-x-0 top-0">

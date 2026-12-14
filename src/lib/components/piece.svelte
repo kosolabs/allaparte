@@ -132,7 +132,11 @@
 </script>
 
 {#await ready}
-  <CircularProgress class="m-auto" aria-label="Loading" />
+  <CircularProgress
+    class="fixed inset-0 m-auto"
+    size="lg"
+    aria-label="Loading"
+  />
 {:then ink}
   {#if mnx}
     <ScoreView

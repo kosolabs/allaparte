@@ -9,7 +9,11 @@
 </script>
 
 {#await account}
-  <CircularProgress class="m-auto" aria-label="Loading" />
+  <CircularProgress
+    class="fixed inset-0 m-auto"
+    size="lg"
+    aria-label="Loading"
+  />
 {:then account}
   {#if account?.invited}
     <YourEnsembles {account} />
