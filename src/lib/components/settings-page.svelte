@@ -5,13 +5,13 @@
   import { THEME_LABELS, THEMES } from "#lib/appearance.svelte.js";
   import { appearance } from "#lib/theme.svelte.js";
   import { boundViewSettings, changeViewSetting } from "#lib/view-settings.js";
-  import { afterNavigate, goto } from "$app/navigation";
-  import { resolve } from "$app/paths";
   import { ArrowLeft } from "@lucide/svelte";
   import { Button, ToggleButton, ToggleGroup, TopAppBar } from "kosui";
   import AccountMenu from "./account-menu.svelte";
   import ScorePreview from "./score-preview.svelte";
   import ViewSettingsControls from "./view-settings-controls.svelte";
+
+  const { back }: { back: () => void } = $props();
 
   const { account } = getSignedIn();
   const deviceSettings = new DeviceSettings(localStorage);
@@ -25,14 +25,6 @@
       deviceSettings.setView(device);
     },
   );
-
-  let cameFromApp = false;
-  afterNavigate(({ from }) => (cameFromApp ||= from !== null));
-
-  function back() {
-    if (cameFromApp) history.back();
-    else goto(resolve("/"));
-  }
 </script>
 
 <div class="flex h-dvh flex-col">
