@@ -16,14 +16,14 @@
   import { inkPlacement } from "#lib/ink-placement.js";
   import { appearance, palette } from "#lib/theme.svelte.js";
   import { lockZoom } from "#lib/zoom-lock.js";
-  import { Alert, CircularProgress, getToasts, TopAppBar } from "kosui";
+  import { SlidersHorizontal } from "@lucide/svelte";
+  import { Alert, Button, CircularProgress, getToasts, TopAppBar } from "kosui";
   import type { Snippet } from "svelte";
   import AccountMenu from "./account-menu.svelte";
   import InkLayer from "./ink-layer.svelte";
   import InkPalette from "./ink-palette.svelte";
-  import PartsMenu from "./parts-menu.svelte";
   import ScoreRegion from "./score-region.svelte";
-  import ViewSettingsMenu from "./view-settings.svelte";
+  import ViewSheet from "./view-sheet.svelte";
 
   interface Props {
     mnx: Json;
@@ -87,6 +87,7 @@
   let barHeight = $state(0);
   let pencilUsed = $state(localStorage.getItem(PENCIL_KEY) !== null);
   let paletteShown = $state(true);
+  let viewing = $state(false);
 
   // Measured from the content box, which narrows when a scrollbar appears.
   // A clientWidth binding doesn't notice.
@@ -280,18 +281,12 @@
           <h1 class="truncate">{title}</h1>
           {#snippet trailing()}
             {@render end?.()}
-            {#if parts.length > 1}
-              <PartsMenu
-                {parts}
-                bind:shown={shownParts}
-                bind:order={partsOrder}
-              />
-            {/if}
-            <ViewSettingsMenu
-              bind:settings
-              {pieceOnly}
-              inkColors={othersInk}
-              signedIn={account !== undefined}
+            <Button
+              icon={SlidersHorizontal}
+              aria-label="View"
+              aria-expanded={viewing}
+              variant="plain"
+              onclick={() => (viewing = !viewing)}
             />
             <AccountMenu {account} {actions} />
           {/snippet}
@@ -300,6 +295,16 @@
     {/if}
     {#if error}<Alert color="error">{error}</Alert>{/if}
   </div>
+  <ViewSheet
+    bind:open={viewing}
+    bind:settings
+    {pieceOnly}
+    inkColors={othersInk}
+    signedIn={account !== undefined}
+    {parts}
+    bind:shownParts
+    bind:partsOrder
+  />
   {#if pencilUsed && paletteShown}
     <InkPalette {ink} />
   {/if}
