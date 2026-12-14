@@ -1,3 +1,8 @@
+<script lang="ts" module>
+  // Kept from piece to piece, so a setlist plays on without the bar.
+  const bar = $state({ shown: true });
+</script>
+
 <script lang="ts">
   import type { Account } from "#lib/account.js";
   import { partsOf, showParts, type PartsShown } from "#lib/parts-shown.js";
@@ -76,7 +81,6 @@
   let height = $state(0);
   let content = $state<DOMRectReadOnly>();
   let turned = $state(0);
-  let barShown = $state(true);
   let barHeight = $state(0);
   let pencilUsed = $state(localStorage.getItem(PENCIL_KEY) !== null);
   let paletteShown = $state(true);
@@ -103,17 +107,21 @@
   const mode = $derived(settings.mode);
   const colors = $derived(palette(appearance.dark));
   // In scroll mode the music scrolls below the bar rather than under it.
-  const clearance = $derived(mode === "scroll" && barShown ? barHeight : 0);
+  const clearance = $derived(mode === "scroll" && bar.shown ? barHeight : 0);
   const pages = $derived(score.pages);
   // A page shrinks to clear the bar rather than being laid out again, which
   // would move its page breaks each time the bar is shown or hidden.
   const pageScale = $derived(
-    barShown && mode !== "scroll" && height ? (height - barHeight) / height : 1,
+    bar.shown && mode !== "scroll" && height
+      ? (height - barHeight) / height
+      : 1,
   );
   const currentTurn = $derived(Math.min(turned, lastTurn(mode, pages.length)));
   const regions = $derived(score.regions(currentTurn));
 
+  // Turning a page means reading, so the bar gets out of the way.
   function turn(by: number) {
+    bar.shown = false;
     if (by > 0 && onpastend && currentTurn === lastTurn(mode, pages.length)) {
       onpastend();
       return;
@@ -138,7 +146,7 @@
   // The palette hides with the bar, for a clear page, and the Pencil brings
   // it back without the bar.
   function showBar(shown: boolean) {
-    barShown = shown;
+    bar.shown = shown;
     paletteShown = shown;
   }
 
@@ -168,7 +176,7 @@
     const main = event.currentTarget as HTMLElement;
     const x = event.clientX - main.getBoundingClientRect().left;
     const third = Math.floor((x / main.clientWidth) * 3);
-    if (third === 1) showBar(!barShown);
+    if (third === 1) showBar(!bar.shown);
     else if (mode !== "scroll") turn(third === 0 ? -1 : 1);
   }
 
@@ -258,7 +266,7 @@
     {/if}
   </main>
   <div class="absolute inset-x-0 top-0">
-    {#if barShown}
+    {#if bar.shown}
       <div bind:clientHeight={barHeight}>
         <TopAppBar
           role="toolbar"
