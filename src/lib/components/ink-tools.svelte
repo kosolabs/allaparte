@@ -1,15 +1,7 @@
 <script lang="ts">
   import type { Ink } from "#lib/ink.svelte.js";
   import { Button, ButtonGroup, ToggleButton, type Orientation } from "kosui";
-  import {
-    Eraser,
-    Paintbrush,
-    Pencil,
-    PenLine,
-    Redo2,
-    Trash2,
-    Undo2,
-  } from "@lucide/svelte";
+  import { Eraser, PenLine, Redo2, Trash2, Undo2 } from "@lucide/svelte";
 
   interface Props {
     ink: Ink;
@@ -19,15 +11,14 @@
   const { ink, orientation }: Props = $props();
 </script>
 
-<ButtonGroup bind:value={ink.tool} {orientation} aria-label="Apple Pencil">
-  <ToggleButton value="red" aria-label="Red pen">
-    <PenLine size={18} class="text-red-600 dark:text-red-400" />
-  </ToggleButton>
-  <ToggleButton value="pencil" aria-label="Pencil">
-    <Pencil size={18} />
-  </ToggleButton>
-  <ToggleButton value="white" aria-label="White-out">
-    <Paintbrush size={18} />
+<ButtonGroup
+  variant="tonal"
+  bind:value={ink.tool}
+  {orientation}
+  aria-label="Apple Pencil"
+>
+  <ToggleButton value="pen" aria-label="Pen">
+    <PenLine size={18} />
   </ToggleButton>
   <ToggleButton value="eraser" aria-label="Eraser">
     <Eraser size={18} />

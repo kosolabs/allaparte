@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Ink } from "#lib/ink.svelte.js";
+  import { X } from "@lucide/svelte";
   import {
+    Button,
     FLOATING_TOOLBAR_SNAPS,
     FloatingToolbar,
     type FloatingToolbarPlace,
@@ -9,9 +11,10 @@
 
   interface Props {
     ink: Ink;
+    ondismiss: () => void;
   }
 
-  const { ink }: Props = $props();
+  const { ink, ondismiss }: Props = $props();
 
   const PLACE_KEY = "allaparte.inkPalette";
   // Along the top it would cover the piece's bar.
@@ -35,5 +38,11 @@
 >
   {#snippet children(orientation)}
     <InkTools {ink} {orientation} />
+    <Button
+      icon={X}
+      aria-label="Hide palette"
+      variant="plain"
+      onclick={ondismiss}
+    />
   {/snippet}
 </FloatingToolbar>
