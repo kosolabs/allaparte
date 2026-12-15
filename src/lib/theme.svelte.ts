@@ -1,13 +1,12 @@
 import { MediaQuery } from "svelte/reactivity";
 import { Appearance } from "./appearance.svelte.js";
-import type { Brush } from "./ink.svelte.js";
 
 /** The colors a score and its ink are drawn in. */
 export interface Palette {
   page: string;
   /** Replaces the engine's default black; music the arranger colored keeps its color. */
   music: string;
-  brushes: Record<Brush, string>;
+  ink: string;
   /** Telling other musicians' ink apart when everyone's is shown. */
   members: string[];
 }
@@ -15,7 +14,7 @@ export interface Palette {
 const LIGHT: Palette = {
   page: "#ffffff",
   music: "#000000",
-  brushes: { red: "#dc2626", pencil: "#334155", white: "#ffffff" },
+  ink: "#dc2626",
   members: [
     "#2563eb",
     "#16a34a",
@@ -31,7 +30,7 @@ const LIGHT: Palette = {
 const DARK: Palette = {
   page: "#121212",
   music: "#e6e6e6",
-  brushes: { red: "#f87171", pencil: "#cbd5e1", white: "#121212" },
+  ink: "#f87171",
   members: [
     "#60a5fa",
     "#4ade80",

@@ -3,19 +3,10 @@ import type * as Y from "yjs";
 import { docSubscriber } from "./doc-subscriber.js";
 import type { InkAnchor, InkPlacement, PagePoint } from "./ink-placement.js";
 
-/** Sizes are stroke widths in staff spaces. */
-export const BRUSHES = {
-  red: { size: 0.35, thinning: 0.6 },
-  pencil: { size: 0.3, thinning: 0.6 },
-  white: { size: 1.5, thinning: 0.2 },
-};
-export type Brush = keyof typeof BRUSHES;
-
 /** A pen sample in staff spaces from its group's origin, and its pressure. */
 export type InkPoint = [x: number, y: number, pressure: number];
 
 export interface InkStroke {
-  brush: Brush;
   points: InkPoint[];
 }
 
@@ -25,7 +16,7 @@ export interface InkGroup {
   strokes: InkStroke[];
 }
 
-export type InkTool = Brush | "eraser";
+export type InkTool = "pen" | "eraser";
 
 /** A musician's ink as others see it, in a color of its own. */
 export interface MemberInk {
@@ -67,8 +58,7 @@ export function moveDeviceInk(doc: Y.Doc, memberId: string, pieceId: string) {
 /** One musician's ink on one piece, shared with their other devices. */
 export class Ink {
   groups = $state<InkGroup[]>([]);
-  #tool = $state<InkTool>("red");
-  #previousTool: InkTool = "eraser";
+  tool = $state<InkTool>("pen");
   /** Earlier states to undo to, oldest first. */
   #past = $state.raw<InkGroup[][]>([]);
   /** Undone states to redo, newest last. */
@@ -97,16 +87,6 @@ export class Ink {
     );
   }
 
-  get tool() {
-    return this.#tool;
-  }
-
-  set tool(tool: InkTool) {
-    if (tool === this.#tool) return;
-    this.#previousTool = this.#tool;
-    this.#tool = tool;
-  }
-
   get canUndo() {
     return this.#past.length > 0;
   }
@@ -119,14 +99,8 @@ export class Ink {
     return this.#erasing.has(stroke);
   }
 
-  /** Switches to the eraser, or from it back to the pen used before. */
   toggleEraser() {
-    if (this.tool === "eraser") this.switchToPrevious();
-    else this.tool = "eraser";
-  }
-
-  switchToPrevious() {
-    this.tool = this.#previousTool;
+    this.tool = this.tool === "eraser" ? "pen" : "eraser";
   }
 
   /** The pen touched down. `time` is in milliseconds. */
@@ -136,8 +110,7 @@ export class Ink {
     pressure: number,
     time: number,
   ) {
-    const brush = this.tool;
-    if (brush === "eraser") {
+    if (this.tool === "eraser") {
       this.#gesture = { tool: "eraser" };
       this.#erase(placement, point);
       return;
@@ -148,7 +121,7 @@ export class Ink {
     this.#remember();
     const group = joined ?? this.#add({ anchor: anchor!, strokes: [] });
     const origin = placement.origin(group.anchor)!;
-    group.strokes.push({ brush, points: [] });
+    group.strokes.push({ points: [] });
     this.#gesture = {
       tool: "pen",
       group,

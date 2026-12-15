@@ -1,11 +1,6 @@
 <script lang="ts">
   import type { Rect } from "#viritura/engine";
-  import {
-    BRUSHES,
-    type Ink,
-    type InkGroup,
-    type InkStroke,
-  } from "#lib/ink.svelte.js";
+  import type { Ink, InkGroup, InkStroke } from "#lib/ink.svelte.js";
   import type { InkPlacement } from "#lib/ink-placement.js";
   import type { Palette } from "#lib/theme.svelte.js";
   import { getStroke } from "perfect-freehand";
@@ -15,7 +10,7 @@
     placement: InkPlacement;
     page: number;
     region: Rect;
-    brushes: Palette["brushes"];
+    inkColor: Palette["ink"];
     /** Other musicians' ink, when shown, each in a color of their own. */
     others?: { color: string; groups: InkGroup[] }[];
   }
@@ -25,28 +20,26 @@
     placement,
     page,
     region,
-    brushes,
+    inkColor,
     others = [],
   }: Props = $props();
 
   // perfect-freehand's thresholds are in absolute units, so outlines are
   // computed at a fixed size per staff space and scaled to the layout.
   const UNITS_PER_SPACE = 10;
+  /** Stroke width in staff spaces. */
+  const PEN_SIZE = 0.35;
   const ERASING = "#9ca3af80";
-  // White-out in a musician's color is see-through, so the music it covers
-  // still shows.
-  const WHITE_OUT_OPACITY = 0.35;
 
-  function outline({ brush, points: samples }: InkStroke) {
-    const { size, thinning } = BRUSHES[brush];
+  function outline({ points: samples }: InkStroke) {
     const points = samples.map(([x, y, pressure]) => [
       x * UNITS_PER_SPACE,
       y * UNITS_PER_SPACE,
       pressure,
     ]);
     const edge = getStroke(points, {
-      size: size * UNITS_PER_SPACE,
-      thinning,
+      size: PEN_SIZE * UNITS_PER_SPACE,
+      thinning: 0.6,
       smoothing: 0.5,
       streamline: 0.4,
       simulatePressure: false,
@@ -132,12 +125,7 @@
         {#each group.strokes as stroke (stroke)}
           <path
             d={outline(stroke)}
-            fill={ink.isErasing(stroke)
-              ? ERASING
-              : (color ?? brushes[stroke.brush])}
-            fill-opacity={color && stroke.brush === "white"
-              ? WHITE_OUT_OPACITY
-              : undefined}
+            fill={ink.isErasing(stroke) ? ERASING : (color ?? inkColor)}
           />
         {/each}
       </g>

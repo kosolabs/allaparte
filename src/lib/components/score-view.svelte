@@ -140,18 +140,11 @@
   function onkeydown(event: KeyboardEvent) {
     if (event.target instanceof HTMLInputElement) return;
     const turns = mode !== "scroll";
-    if (event.key === "Escape") showBar(false);
+    if (event.key === "Escape") bar.shown = false;
     else if (turns && FORWARD_KEYS.includes(event.key)) turn(1);
     else if (turns && BACK_KEYS.includes(event.key)) turn(-1);
     else return;
     event.preventDefault();
-  }
-
-  // The palette hides with the bar, for a clear page, and the Pencil brings
-  // it back without the bar.
-  function showBar(shown: boolean) {
-    bar.shown = shown;
-    paletteShown = shown;
   }
 
   // A pinch may start with one finger on the bar, so this watches the window.
@@ -180,7 +173,7 @@
     const main = event.currentTarget as HTMLElement;
     const x = event.clientX - main.getBoundingClientRect().left;
     const third = Math.floor((x / main.clientWidth) * 3);
-    if (third === 1) showBar(!bar.shown);
+    if (third === 1) bar.shown = !bar.shown;
     else if (mode !== "scroll") turn(third === 0 ? -1 : 1);
   }
 
@@ -214,8 +207,7 @@
         return;
       }
       showPalette();
-      if (action === "eraser") ink.toggleEraser();
-      if (action === "previous") ink.switchToPrevious();
+      if (action !== "palette") ink.toggleEraser();
     }),
   );
 
@@ -254,7 +246,7 @@
                 {placement}
                 {page}
                 {region}
-                brushes={colors.brushes}
+                inkColor={colors.ink}
                 others={othersInk}
               />
             {/if}
@@ -306,6 +298,6 @@
     bind:partsOrder
   />
   {#if pencilUsed && paletteShown}
-    <InkPalette {ink} />
+    <InkPalette {ink} ondismiss={() => (paletteShown = false)} />
   {/if}
 </div>

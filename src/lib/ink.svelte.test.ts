@@ -135,21 +135,10 @@ test("clearing removes only the musician's own ink, and undo brings it back", ()
   expect(new Ink(doc, "ana").groups).toHaveLength(1);
 });
 
-test("switching to the eraser and back returns to the pen in use", () => {
+test("toggling the eraser switches between it and the pen", () => {
   const ink = new Ink(new Y.Doc(), "ana");
-  ink.tool = "pencil";
   ink.toggleEraser();
   expect(ink.tool).toBe("eraser");
   ink.toggleEraser();
-  expect(ink.tool).toBe("pencil");
-});
-
-test("switching to the previous tool goes back and forth between two", () => {
-  const ink = new Ink(new Y.Doc(), "ana");
-  ink.tool = "pencil";
-  ink.tool = "white";
-  ink.switchToPrevious();
-  expect(ink.tool).toBe("pencil");
-  ink.switchToPrevious();
-  expect(ink.tool).toBe("white");
+  expect(ink.tool).toBe("pen");
 });
