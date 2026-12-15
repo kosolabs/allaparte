@@ -69,8 +69,6 @@
   const PENCIL_KEY = "allaparte.pencil";
   const FORWARD_KEYS = ["ArrowRight", "ArrowDown", "PageDown"];
   const BACK_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
-  /** The controls' height in pixels: p-2 above an h-12 group. */
-  const CONTROLS_HEIGHT = 56;
   const GROUP =
     "pointer-events-auto flex h-12 items-center gap-1 rounded-full bg-m3-surface-container shadow-elevation-3";
   /** How far a finger moves, in pixels, before it's dragging, not tapping. */
@@ -82,6 +80,7 @@
   let pressedY = 0;
 
   let height = $state(0);
+  let controlsHeight = $state(0);
   let content = $state<DOMRectReadOnly>();
   let turned = $state(0);
   let pencilUsed = $state(localStorage.getItem(PENCIL_KEY) !== null);
@@ -99,7 +98,7 @@
     settings,
     width,
     height,
-    controlsHeight: CONTROLS_HEIGHT,
+    controlsHeight,
   }));
   const { engine, layout, error } = $derived(score);
   const placement = $derived(
@@ -247,11 +246,17 @@
     {/if}
   </main>
   <!-- Taps between the groups reach the music, to hide them or turn the page -->
-  <div
-    class="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-2 p-2"
-  >
-    {#if controls.shown}
-      <div role="toolbar" aria-label="Piece" class="flex items-center gap-2">
+  <div class="pointer-events-none absolute inset-x-0 top-0">
+    <!-- Measured even while hidden: the page keeps its height clear -->
+    <div
+      class="ps-[calc(env(safe-area-inset-left)+0.5rem)] pe-[calc(env(safe-area-inset-right)+0.5rem)] pt-[calc(env(safe-area-inset-top)+0.5rem)]"
+      bind:clientHeight={controlsHeight}
+    >
+      <div
+        role="toolbar"
+        aria-label="Piece"
+        class={["flex items-center gap-2", !controls.shown && "invisible"]}
+      >
         <div class={[GROUP, "px-1"]}>{@render start()}</div>
         <div class="flex min-w-0 grow justify-center">
           <h1 class={[GROUP, "min-w-0 px-5 text-lg"]}>
@@ -268,9 +273,9 @@
           />
         </div>
       </div>
-    {/if}
+    </div>
     {#if error}
-      <Alert class="pointer-events-auto" color="error">{error}</Alert>
+      <Alert class="pointer-events-auto m-2" color="error">{error}</Alert>
     {/if}
   </div>
   <ViewSheet
