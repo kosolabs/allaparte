@@ -125,10 +125,9 @@ function indexOf(entries: Y.Array<Entry>, entryId: string) {
   return entries.toArray().findIndex((entry) => entry.id === entryId);
 }
 
-/** The pieces before and after one in a setlist, skipping breaks. */
-export function neighbors(setlist: Setlist, pieceId: string) {
+/** The piece after one in a setlist, skipping breaks. */
+export function nextPiece(setlist: Setlist, pieceId: string) {
   const pieces = setlist.entries.filter((entry) => entry.type === "piece");
   const index = pieces.findIndex((entry) => entry.pieceId === pieceId);
-  if (index < 0) return {};
-  return { previous: pieces[index - 1], next: pieces[index + 1] };
+  return index < 0 ? undefined : pieces[index + 1];
 }
