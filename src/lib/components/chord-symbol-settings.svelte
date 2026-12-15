@@ -5,7 +5,7 @@
     type ChordSymbolStyle,
     type MinorChoice,
   } from "#lib/chord-symbol-style.js";
-  import { Disclosure, ToggleButton, ToggleGroup } from "kosui";
+  import { ButtonGroup, Disclosure, ToggleButton } from "kosui";
 
   let { style = $bindable() }: { style: ChordSymbolStyle } = $props();
 
@@ -150,7 +150,7 @@
     {#each rows as { label, value, choices, choose } (label)}
       <div class="flex flex-col gap-1.5 text-sm">
         {label}
-        <ToggleGroup
+        <ButtonGroup
           {value}
           onChange={choose}
           aria-label={label}
@@ -172,7 +172,7 @@
               </span>
             </ToggleButton>
           {/each}
-        </ToggleGroup>
+        </ButtonGroup>
       </div>
     {/each}
   </div>
