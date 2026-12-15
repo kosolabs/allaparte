@@ -84,7 +84,7 @@
   let content = $state<DOMRectReadOnly>();
   let turned = $state(0);
   let pencilUsed = $state(localStorage.getItem(PENCIL_KEY) !== null);
-  let paletteShown = $state(true);
+  let paletteShown = $state(controls.shown);
   let viewing = $state(false);
 
   // Measured from the content box, which narrows when a scrollbar appears.
@@ -115,7 +115,7 @@
 
   // Turning a page means reading, so the controls get out of the way.
   function turn(by: number) {
-    controls.shown = false;
+    showControls(false);
     if (by > 0 && onpastend && currentTurn === lastTurn(mode, pages.length)) {
       onpastend();
       return;
@@ -130,7 +130,7 @@
   function onkeydown(event: KeyboardEvent) {
     if (event.target instanceof HTMLInputElement) return;
     const turns = mode !== "scroll";
-    if (event.key === "Escape") controls.shown = false;
+    if (event.key === "Escape") showControls(false);
     else if (turns && FORWARD_KEYS.includes(event.key)) turn(1);
     else if (turns && BACK_KEYS.includes(event.key)) turn(-1);
     else return;
@@ -164,8 +164,15 @@
     const main = event.currentTarget as HTMLElement;
     const x = event.clientX - main.getBoundingClientRect().left;
     const third = Math.floor((x / main.clientWidth) * 3);
-    if (third === 1) controls.shown = !controls.shown;
+    if (third === 1) showControls(!controls.shown);
     else if (mode !== "scroll") turn(third === 0 ? -1 : 1);
+  }
+
+  // The Pencil's palette shows and hides with the controls, though writing
+  // shows it on its own.
+  function showControls(shown: boolean) {
+    controls.shown = shown;
+    paletteShown = shown;
   }
 
   async function offerUnlock() {
