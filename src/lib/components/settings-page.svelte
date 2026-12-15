@@ -2,14 +2,13 @@
   import { getSignedIn } from "#lib/account.js";
   import { DeviceSettings } from "#lib/device-settings.js";
   import sample from "#lib/sample-score.mnx?raw";
-  import { THEME_LABELS, THEMES } from "#lib/appearance.svelte.js";
-  import { appearance } from "#lib/theme.svelte.js";
   import { boundViewSettings, changeViewSetting } from "#lib/view-settings.js";
   import { ArrowLeft } from "@lucide/svelte";
-  import { Button, ButtonGroup, ToggleButton, TopAppBar } from "kosui";
+  import { Button, TopAppBar } from "kosui";
   import AccountMenu from "./account-menu.svelte";
   import ChordSymbolSettings from "./chord-symbol-settings.svelte";
   import ScorePreview from "./score-preview.svelte";
+  import ThemeSetting from "./theme-setting.svelte";
   import ViewSettingsControls from "./view-settings-controls.svelte";
 
   const { back }: { back: () => void } = $props();
@@ -52,14 +51,7 @@
         These apply to every piece on this device, except settings you pin to a
         piece.
       </p>
-      <div class="flex flex-col gap-2 text-sm">
-        Theme
-        <ButtonGroup bind:value={appearance.theme} aria-label="Theme">
-          {#each THEMES as theme (theme)}
-            <ToggleButton value={theme}>{THEME_LABELS[theme]}</ToggleButton>
-          {/each}
-        </ButtonGroup>
-      </div>
+      <ThemeSetting />
       <ViewSettingsControls {settings} />
       <ChordSymbolSettings bind:style={settings.chordSymbols} />
     </section>

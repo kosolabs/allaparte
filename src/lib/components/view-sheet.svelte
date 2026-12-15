@@ -1,10 +1,14 @@
 <script lang="ts">
+  import { signIn, signOut, type Account } from "#lib/account.js";
   import type { Part, PartsShown } from "#lib/parts-shown.js";
   import type { PieceOnly, ViewSettings } from "#lib/view-settings.js";
-  import { X } from "@lucide/svelte";
-  import { Button, Sheet, Tab, TabList, TabPanel, Tabs } from "kosui";
+  import { resolve } from "$app/paths";
+  import { LogIn, LogOut, Settings } from "@lucide/svelte";
+  import { List, ListItem, Sheet, Tab, TabList, TabPanel, Tabs } from "kosui";
+  import type { Snippet } from "svelte";
   import ChordSymbolSettings from "./chord-symbol-settings.svelte";
   import PartsChooser from "./parts-chooser.svelte";
+  import ThemeSetting from "./theme-setting.svelte";
   import ViewSettingsControls from "./view-settings-controls.svelte";
 
   interface Props {
@@ -13,12 +17,13 @@
     pieceOnly?: PieceOnly;
     /** The other musicians whose ink is shown, and its color. */
     inkColors: { id: string; name: string; color: string }[];
-    /** Signed in, the settings set once live on the Settings page. */
-    signedIn: boolean;
+    account: Account | undefined;
     parts: Part[];
     shownParts: PartsShown;
     /** Every part, in the order the musician listed them. */
     partsOrder: readonly string[];
+    /** List items for what can be done with the piece. */
+    actions?: Snippet;
   }
 
   let {
@@ -26,64 +31,70 @@
     settings = $bindable(),
     pieceOnly,
     inkColors,
-    signedIn,
+    account,
     parts,
     shownParts = $bindable(),
     partsOrder = $bindable(),
+    actions,
   }: Props = $props();
 
-  let tab = $state<"parts" | "display">("parts");
+  type Section = "parts" | "display" | "piece";
+
+  let chosen = $state<Section>("parts");
+  // A piece of one part has nothing to choose.
+  const tab = $derived(
+    chosen === "parts" && parts.length < 2 ? "display" : chosen,
+  );
 </script>
 
-{#snippet close()}
-  <Button
-    variant="plain"
-    icon={X}
-    tooltip="Close"
-    onclick={() => (open = false)}
-  />
-{/snippet}
-
-{#snippet display()}
-  <div class="flex flex-col gap-4 p-4">
-    <ViewSettingsControls bind:settings {pieceOnly} {inkColors} />
-    {#if !signedIn}
-      <ChordSymbolSettings bind:style={settings.chordSymbols} />
-    {/if}
-  </div>
-{/snippet}
-
-<Sheet bind:open aria-label="View" class="p-0">
-  {#if parts.length > 1}
-    <Tabs bind:value={tab}>
-      <div
-        class="sticky top-0 z-10 flex items-center gap-2 bg-m3-surface-container-low pe-2 shadow-[inset_0_-1px_0_var(--color-m3-outline-variant)]"
-      >
-        <TabList aria-label="View" class="flex-1 shadow-none">
-          <Tab value="parts">Parts</Tab>
-          <Tab value="display">Display</Tab>
-        </TabList>
-        {@render close()}
-      </div>
-      <TabPanel value={tab}>
-        {#if tab === "parts"}
-          <PartsChooser
-            {parts}
-            bind:shown={shownParts}
-            bind:order={partsOrder}
-          />
-        {:else}
-          {@render display()}
-        {/if}
-      </TabPanel>
-    </Tabs>
-  {:else}
-    <div
-      class="sticky top-0 z-10 flex items-center justify-between bg-m3-surface-container-low ps-4 pe-2 pt-2"
+<!-- Dimmed but not blurred, so a change shows on the music behind -->
+<Sheet
+  bind:open
+  modal
+  aria-label="View"
+  class="p-0 backdrop:bg-black/30 backdrop:backdrop-blur-none"
+>
+  <Tabs value={tab} onChange={(value: Section) => (chosen = value)}>
+    <TabList
+      aria-label="View"
+      class="sticky top-0 z-10 bg-m3-surface-container-low"
     >
-      <h2 class="text-xl">Display</h2>
-      {@render close()}
-    </div>
-    {@render display()}
-  {/if}
+      {#if parts.length > 1}<Tab value="parts">Parts</Tab>{/if}
+      <Tab value="display">Display</Tab>
+      <Tab value="piece">Piece</Tab>
+    </TabList>
+    <TabPanel value={tab}>
+      {#if tab === "parts"}
+        <PartsChooser {parts} bind:shown={shownParts} bind:order={partsOrder} />
+      {:else if tab === "display"}
+        <div class="flex flex-col gap-4 p-4">
+          <ThemeSetting />
+          <ViewSettingsControls bind:settings {pieceOnly} {inkColors} />
+          <!-- Signed in, the settings set once live on the Settings page -->
+          {#if !account}
+            <ChordSymbolSettings bind:style={settings.chordSymbols} />
+          {/if}
+        </div>
+      {:else}
+        <List>
+          {@render actions?.()}
+          {#if account}
+            <ListItem href={resolve("/settings")}>
+              {#snippet leading()}<Settings />{/snippet}
+              Settings
+            </ListItem>
+            <ListItem onclick={signOut}>
+              {#snippet leading()}<LogOut />{/snippet}
+              Sign out
+            </ListItem>
+          {:else}
+            <ListItem onclick={signIn}>
+              {#snippet leading()}<LogIn />{/snippet}
+              Sign in
+            </ListItem>
+          {/if}
+        </List>
+      {/if}
+    </TabPanel>
+  </Tabs>
 </Sheet>

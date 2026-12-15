@@ -1,6 +1,6 @@
 <script lang="ts" module>
-  // Kept from piece to piece, so a setlist plays on without the bar.
-  const bar = $state({ shown: true });
+  // Kept from piece to piece, so a setlist plays on without them.
+  const controls = $state({ shown: true });
 </script>
 
 <script lang="ts">
@@ -17,9 +17,8 @@
   import { appearance, palette } from "#lib/theme.svelte.js";
   import { lockZoom } from "#lib/zoom-lock.js";
   import { SlidersHorizontal } from "@lucide/svelte";
-  import { Alert, Button, CircularProgress, getToasts, TopAppBar } from "kosui";
+  import { Alert, Button, CircularProgress, getToasts } from "kosui";
   import type { Snippet } from "svelte";
-  import AccountMenu from "./account-menu.svelte";
   import InkLayer from "./ink-layer.svelte";
   import InkPalette from "./ink-palette.svelte";
   import ScoreRegion from "./score-region.svelte";
@@ -30,7 +29,7 @@
     /** Bars that revisions removed, and the bars their ink moved to. */
     removedBars: ReadonlyMap<string, string>;
     title: string;
-    /** Whoever is signed in, for the account menu. */
+    /** Whoever is signed in. */
     account: Account | undefined;
     settings: ViewSettings;
     /** Opened outside an ensemble, nothing is kept, so there are no levels. */
@@ -43,11 +42,9 @@
     othersInk: MemberInk[];
     /** Called on turning past the last page, to go on to what follows. */
     onpastend?: () => void;
-    /** The bar's controls before the title. */
+    /** The controls before the title. */
     start: Snippet;
-    /** The bar's controls between the title and the view's own. */
-    end?: Snippet;
-    /** Items for the More menu. */
+    /** List items for what can be done with the piece. */
     actions?: Snippet;
   }
 
@@ -64,7 +61,6 @@
     othersInk,
     onpastend,
     start,
-    end,
     actions,
   }: Props = $props();
 
@@ -73,6 +69,10 @@
   const PENCIL_KEY = "allaparte.pencil";
   const FORWARD_KEYS = ["ArrowRight", "ArrowDown", "PageDown"];
   const BACK_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
+  /** The controls' height in pixels: p-2 above an h-12 group. */
+  const CONTROLS_HEIGHT = 56;
+  const GROUP =
+    "pointer-events-auto flex h-12 items-center gap-1 rounded-full bg-m3-surface-container shadow-elevation-3";
   /** How far a finger moves, in pixels, before it's dragging, not tapping. */
   const DRAG_DISTANCE = 10;
 
@@ -84,7 +84,6 @@
   let height = $state(0);
   let content = $state<DOMRectReadOnly>();
   let turned = $state(0);
-  let barHeight = $state(0);
   let pencilUsed = $state(localStorage.getItem(PENCIL_KEY) !== null);
   let paletteShown = $state(true);
   let viewing = $state(false);
@@ -100,6 +99,7 @@
     settings,
     width,
     height,
+    controlsHeight: CONTROLS_HEIGHT,
   }));
   const { engine, layout, error } = $derived(score);
   const placement = $derived(
@@ -110,22 +110,13 @@
   const parts = $derived(partsOf(mnx));
   const mode = $derived(settings.mode);
   const colors = $derived(palette(appearance.dark));
-  // In scroll mode the music scrolls below the bar rather than under it.
-  const clearance = $derived(mode === "scroll" && bar.shown ? barHeight : 0);
   const pages = $derived(score.pages);
-  // A page shrinks to clear the bar rather than being laid out again, which
-  // would move its page breaks each time the bar is shown or hidden.
-  const pageScale = $derived(
-    bar.shown && mode !== "scroll" && height
-      ? (height - barHeight) / height
-      : 1,
-  );
   const currentTurn = $derived(Math.min(turned, lastTurn(mode, pages.length)));
   const regions = $derived(score.regions(currentTurn));
 
-  // Turning a page means reading, so the bar gets out of the way.
+  // Turning a page means reading, so the controls get out of the way.
   function turn(by: number) {
-    bar.shown = false;
+    controls.shown = false;
     if (by > 0 && onpastend && currentTurn === lastTurn(mode, pages.length)) {
       onpastend();
       return;
@@ -136,18 +127,19 @@
     );
   }
 
-  // An open menu takes Escape for itself, so it closes before the bar does.
+  // An open menu takes Escape for itself, so it closes before the controls do.
   function onkeydown(event: KeyboardEvent) {
     if (event.target instanceof HTMLInputElement) return;
     const turns = mode !== "scroll";
-    if (event.key === "Escape") bar.shown = false;
+    if (event.key === "Escape") controls.shown = false;
     else if (turns && FORWARD_KEYS.includes(event.key)) turn(1);
     else if (turns && BACK_KEYS.includes(event.key)) turn(-1);
     else return;
     event.preventDefault();
   }
 
-  // A pinch may start with one finger on the bar, so this watches the window.
+  // A pinch may start with one finger on the controls, so this watches the
+  // window.
   function countFingers(event: PointerEvent) {
     if (event.pointerType !== "pen") multiTouch = !event.isPrimary;
   }
@@ -173,7 +165,7 @@
     const main = event.currentTarget as HTMLElement;
     const x = event.clientX - main.getBoundingClientRect().left;
     const third = Math.floor((x / main.clientWidth) * 3);
-    if (third === 1) bar.shown = !bar.shown;
+    if (third === 1) controls.shown = !controls.shown;
     else if (mode !== "scroll") turn(third === 0 ? -1 : 1);
   }
 
@@ -222,22 +214,15 @@
 <div class="relative h-dvh" bind:clientHeight={height}>
   <main
     class={[
-      "absolute inset-x-0 bottom-0",
+      "absolute inset-0",
       mode === "scroll" ? "overflow-y-auto" : "overflow-hidden",
     ]}
-    style:top="{clearance}px"
     bind:contentRect={content}
     {onpointerdown}
     {onpointerup}
   >
     {#if engine && layout}
-      <div
-        class={[
-          "origin-bottom transition-transform",
-          mode === "halves" && "divide-y divide-m3-outline-variant",
-        ]}
-        style:transform="scale({pageScale})"
-      >
+      <div class={[mode === "halves" && "divide-y divide-m3-outline-variant"]}>
         {#each regions as { page, region } (`${page}:${region.y}`)}
           <ScoreRegion {engine} {layout} {page} {region} palette={colors}>
             {#if placement}
@@ -261,38 +246,40 @@
       />
     {/if}
   </main>
-  <div class="absolute inset-x-0 top-0">
-    {#if bar.shown}
-      <div bind:clientHeight={barHeight}>
-        <TopAppBar
-          role="toolbar"
-          aria-label="Piece"
-          class="bg-m3-surface-container shadow-md shadow-m3-shadow/20"
-        >
-          {#snippet leading()}{@render start()}{/snippet}
-          <h1 class="truncate">{title}</h1>
-          {#snippet trailing()}
-            {@render end?.()}
-            <Button
-              icon={SlidersHorizontal}
-              aria-label="View"
-              aria-expanded={viewing}
-              variant="plain"
-              onclick={() => (viewing = !viewing)}
-            />
-            <AccountMenu {account} {actions} />
-          {/snippet}
-        </TopAppBar>
+  <!-- Taps between the groups reach the music, to hide them or turn the page -->
+  <div
+    class="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-2 p-2"
+  >
+    {#if controls.shown}
+      <div role="toolbar" aria-label="Piece" class="flex items-center gap-2">
+        <div class={[GROUP, "px-1"]}>{@render start()}</div>
+        <div class="flex min-w-0 grow justify-center">
+          <h1 class={[GROUP, "min-w-0 px-5 text-lg"]}>
+            <span class="truncate">{title}</span>
+          </h1>
+        </div>
+        <div class={[GROUP, "px-1"]}>
+          <Button
+            icon={SlidersHorizontal}
+            aria-label="View"
+            aria-expanded={viewing}
+            variant="plain"
+            onclick={() => (viewing = !viewing)}
+          />
+        </div>
       </div>
     {/if}
-    {#if error}<Alert color="error">{error}</Alert>{/if}
+    {#if error}
+      <Alert class="pointer-events-auto" color="error">{error}</Alert>
+    {/if}
   </div>
   <ViewSheet
     bind:open={viewing}
     bind:settings
     {pieceOnly}
     inkColors={othersInk}
-    signedIn={account !== undefined}
+    {account}
+    {actions}
     {parts}
     bind:shownParts
     bind:partsOrder

@@ -4,13 +4,7 @@
   import { appearance } from "#lib/theme.svelte.js";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
-  import {
-    CircleUser,
-    EllipsisVertical,
-    LogIn,
-    LogOut,
-    Settings,
-  } from "@lucide/svelte";
+  import { CircleUser, LogIn, LogOut, Settings } from "@lucide/svelte";
   import {
     Avatar,
     Button,
@@ -19,27 +13,13 @@
     MenuGroup,
     MenuItem,
   } from "kosui";
-  import type { Snippet } from "svelte";
 
-  interface Props {
-    account: Account | undefined;
-    /** Items for what's on screen, which make this the screen's More menu. */
-    actions?: Snippet;
-  }
-
-  const { account, actions }: Props = $props();
+  const { account }: { account: Account | undefined } = $props();
 </script>
 
 <Menu placement="bottom-end">
   {#snippet trigger(props)}
-    {#if actions}
-      <Button
-        {...props}
-        variant="plain"
-        icon={EllipsisVertical}
-        aria-label="More"
-      />
-    {:else if account}
+    {#if account}
       <Button {...props} variant="plain" aria-label="Account" class="p-0">
         <Avatar src={account.picture} aria-hidden="true">
           {account.name.charAt(0).toUpperCase()}
@@ -54,10 +34,6 @@
       />
     {/if}
   {/snippet}
-  {#if actions}
-    {@render actions()}
-    <MenuDivider />
-  {/if}
   <MenuGroup label="Theme">
     {#each THEMES as theme (theme)}
       <MenuItem

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import * as Y from "yjs";
-import { neighbors, Setlists, type Setlist } from "./setlists.js";
+import { nextPiece, Setlists, type Setlist } from "./setlists.js";
 
 const library = ["intro", "ballad", "closer"];
 
@@ -83,7 +83,7 @@ test("pieces added on two devices at once are both kept", () => {
   expect(shape(setlists(phone).get(id))).toEqual(shape(setlists(ipad).get(id)));
 });
 
-test("the next and previous pieces skip set breaks", () => {
+test("the next piece skips set breaks", () => {
   const lists = setlists();
   const id = lists.create("Friday");
   lists.add(id, { type: "piece", pieceId: "intro" });
@@ -91,10 +91,6 @@ test("the next and previous pieces skip set breaks", () => {
   lists.add(id, { type: "piece", pieceId: "ballad" });
   const setlist = lists.get(id)!;
 
-  expect(neighbors(setlist, "intro").previous).toBeUndefined();
-  expect(neighbors(setlist, "intro").next).toMatchObject({ pieceId: "ballad" });
-  expect(neighbors(setlist, "ballad").previous).toMatchObject({
-    pieceId: "intro",
-  });
-  expect(neighbors(setlist, "ballad").next).toBeUndefined();
+  expect(nextPiece(setlist, "intro")).toMatchObject({ pieceId: "ballad" });
+  expect(nextPiece(setlist, "ballad")).toBeUndefined();
 });

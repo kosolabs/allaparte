@@ -30,6 +30,7 @@
     settings,
     width,
     height,
+    controlsHeight: 0,
   }));
   const colors = $derived(palette(appearance.dark));
 </script>

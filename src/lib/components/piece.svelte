@@ -19,7 +19,7 @@
   } from "#lib/parts-shown.js";
   import { Room } from "#lib/room.js";
   import { readRemovedBars, readScore } from "#lib/score.js";
-  import { neighbors } from "#lib/setlists.js";
+  import { nextPiece } from "#lib/setlists.js";
   import { appearance, palette } from "#lib/theme.svelte.js";
   import {
     boundViewSettings,
@@ -30,14 +30,8 @@
   } from "#lib/view-settings.js";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
-  import {
-    ArrowLeft,
-    ExternalLink,
-    QrCode,
-    SkipBack,
-    SkipForward,
-  } from "@lucide/svelte";
-  import { Alert, Button, CircularProgress, MenuItem } from "kosui";
+  import { ArrowLeft, ExternalLink, QrCode } from "@lucide/svelte";
+  import { Alert, Button, CircularProgress, ListItem } from "kosui";
   import { onDestroy, untrack } from "svelte";
   import ScoreView from "./score-view.svelte";
   import ShareDialog from "./share-dialog.svelte";
@@ -114,7 +108,7 @@
   const setlist = $derived(
     setlistId ? library.setlists.get(setlistId) : undefined,
   );
-  const { previous, next } = $derived(setlist ? neighbors(setlist, id) : {});
+  const next = $derived(setlist && nextPiece(setlist, id));
   let sharing = $state(false);
 
   function pieceHref(piece: string) {
@@ -182,33 +176,15 @@
           />
         {/if}
       {/snippet}
-      {#snippet end()}
-        {#if setlist}
-          <Button
-            href={previous && pieceHref(previous.pieceId)}
-            disabled={!previous}
-            icon={SkipBack}
-            aria-label="Previous piece"
-            variant="plain"
-          />
-          <Button
-            href={next && pieceHref(next.pieceId)}
-            disabled={!next}
-            icon={SkipForward}
-            aria-label="Next piece"
-            variant="plain"
-          />
-        {/if}
-      {/snippet}
       {#snippet actions()}
-        <MenuItem onSelect={() => (sharing = true)}>
-          <QrCode size={16} />
+        <ListItem onclick={() => (sharing = true)}>
+          {#snippet leading()}<QrCode />{/snippet}
           Share
-        </MenuItem>
-        <MenuItem onSelect={() => window.open(editorUrl(id), "_blank")}>
-          <ExternalLink size={16} />
+        </ListItem>
+        <ListItem href={editorUrl(id)} target="_blank">
+          {#snippet leading()}<ExternalLink />{/snippet}
           Edit in Viritura
-        </MenuItem>
+        </ListItem>
       {/snippet}
     </ScoreView>
     <ShareDialog what={title} bind:open={sharing} />

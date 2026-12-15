@@ -27,6 +27,8 @@ interface Screen {
   settings: ViewSettings;
   width: number;
   height: number;
+  /** Pixels at the top of each page that controls float over. */
+  controlsHeight: number;
 }
 
 type LayoutRequest = {
@@ -109,7 +111,7 @@ export class ScoreLayout {
   }
 
   #lay() {
-    const { mnx, settings, width, height } = this.#screen();
+    const { mnx, settings, width, height, controlsHeight } = this.#screen();
     if (!this.#request || !width || !height) return;
     this.#request({
       mnx,
@@ -117,7 +119,7 @@ export class ScoreLayout {
         pageWidth: width,
         pageSetup: {
           height: pageHeight(settings, height),
-          margins: margins(settings),
+          margins: margins(settings, controlsHeight),
         },
         ...layoutSpacing(settings),
         spatium: settings.staffSize,
@@ -127,7 +129,7 @@ export class ScoreLayout {
 
   // Strips a screen tall, because Safari limits the size of one canvas.
   #strips(engine: Engine, layout: DisplayList): Region[] {
-    const { settings, height } = this.#screen();
+    const { settings, height, controlsHeight } = this.#screen();
     const { width } = this.pages[0];
     const systems = engine
       .systems(layout)
@@ -137,7 +139,8 @@ export class ScoreLayout {
     // what hangs beneath it, as much as the engine leaves between systems.
     const gaps = systems.slice(1).map((system, i) => system.y - bottoms[i]);
     const bottom = Math.ceil(
-      bottoms.at(-1)! + Math.max(margins(settings).bottom, ...gaps),
+      bottoms.at(-1)! +
+        Math.max(margins(settings, controlsHeight).bottom, ...gaps),
     );
     const strips = [];
     for (let y = 0; y < bottom; y += height) {
@@ -154,10 +157,10 @@ function pageHeight({ mode }: ViewSettings, screenHeight: number) {
   return SCROLL_PAGE_HEIGHT;
 }
 
-// Staff spaces: the engine puts the page number inside the top margin.
-function margins({ staffSize }: ViewSettings) {
+// The engine puts the page number inside the top margin.
+function margins({ staffSize }: ViewSettings, controlsHeight: number) {
   return {
-    top: 4 * staffSize,
+    top: Math.max(4 * staffSize, controlsHeight),
     right: 2 * staffSize,
     bottom: 2 * staffSize,
     left: 2 * staffSize,
