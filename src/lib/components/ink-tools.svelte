@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Ink } from "#lib/ink.svelte.js";
-  import { Button, ToggleButton, ToggleGroup, type Orientation } from "kosui";
+  import { Button, ButtonGroup, ToggleButton, type Orientation } from "kosui";
   import {
     Eraser,
     Paintbrush,
@@ -19,7 +19,7 @@
   const { ink, orientation }: Props = $props();
 </script>
 
-<ToggleGroup bind:value={ink.tool} {orientation} aria-label="Apple Pencil">
+<ButtonGroup bind:value={ink.tool} {orientation} aria-label="Apple Pencil">
   <ToggleButton value="red" aria-label="Red pen">
     <PenLine size={18} class="text-red-600 dark:text-red-400" />
   </ToggleButton>
@@ -32,7 +32,7 @@
   <ToggleButton value="eraser" aria-label="Eraser">
     <Eraser size={18} />
   </ToggleButton>
-</ToggleGroup>
+</ButtonGroup>
 <Button
   icon={Undo2}
   aria-label="Undo"

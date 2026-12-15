@@ -6,7 +6,7 @@
   import { appearance } from "#lib/theme.svelte.js";
   import { boundViewSettings, changeViewSetting } from "#lib/view-settings.js";
   import { ArrowLeft } from "@lucide/svelte";
-  import { Button, ToggleButton, ToggleGroup, TopAppBar } from "kosui";
+  import { Button, ButtonGroup, ToggleButton, TopAppBar } from "kosui";
   import AccountMenu from "./account-menu.svelte";
   import ChordSymbolSettings from "./chord-symbol-settings.svelte";
   import ScorePreview from "./score-preview.svelte";
@@ -54,11 +54,11 @@
       </p>
       <div class="flex flex-col gap-2 text-sm">
         Theme
-        <ToggleGroup bind:value={appearance.theme} aria-label="Theme">
+        <ButtonGroup bind:value={appearance.theme} aria-label="Theme">
           {#each THEMES as theme (theme)}
             <ToggleButton value={theme}>{THEME_LABELS[theme]}</ToggleButton>
           {/each}
-        </ToggleGroup>
+        </ButtonGroup>
       </div>
       <ViewSettingsControls {settings} />
       <ChordSymbolSettings bind:style={settings.chordSymbols} />

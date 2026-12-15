@@ -6,7 +6,7 @@
     type Range,
     type ViewSettings,
   } from "#lib/view-settings.js";
-  import { Button, Slider, Switch, ToggleButton, ToggleGroup } from "kosui";
+  import { Button, ButtonGroup, Slider, Switch, ToggleButton } from "kosui";
   import { Pin } from "@lucide/svelte";
 
   interface Props {
@@ -81,11 +81,11 @@
     Layout
     {@render pinFor("mode", "Layout")}
   </div>
-  <ToggleGroup bind:value={settings.mode} aria-label="Layout" class="w-full">
+  <ButtonGroup bind:value={settings.mode} aria-label="Layout" class="w-full">
     <ToggleButton value="pages" class="flex-1 px-1">Pages</ToggleButton>
     <ToggleButton value="halves" class="flex-1 px-1">Halves</ToggleButton>
     <ToggleButton value="scroll" class="flex-1 px-1">Scroll</ToggleButton>
-  </ToggleGroup>
+  </ButtonGroup>
 </div>
 {#if settings.mode !== "scroll"}
   {@render toggle("fillPages", "Fill each page")}
