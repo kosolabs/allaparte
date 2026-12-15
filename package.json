@@ -38,7 +38,7 @@
   "dependencies": {
     "@lucide/svelte": "^1.1.0",
     "jose": "^6.3.0",
-    "kosui": "0.14.0",
+    "kosui": "github:kosolabs/kosui#1c06921567476e7b706d0a8da9c753b72f754234",
     "perfect-freehand": "^1.2.3",
     "uqr": "^0.1.3",
     "y-indexeddb": "^9.0.12",
