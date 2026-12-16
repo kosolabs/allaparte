@@ -7,7 +7,8 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { ExternalLink, FileUp, QrCode, Trash2 } from "@lucide/svelte";
-  import { getDialogs, ListItem } from "kosui";
+  import { getCommands } from "#lib/commands.svelte.js";
+  import { Action, getDialogs } from "kosui";
   import ShareDialog from "./share-dialog.svelte";
 
   const { id, title }: { id: string; title: string } = $props();
@@ -17,6 +18,37 @@
 
   let sharing = $state(false);
   let input: HTMLInputElement;
+
+  getCommands().offer(() => [
+    new Action({
+      id: "piece.share",
+      category: "Piece",
+      name: "Share",
+      icon: QrCode,
+      callback: () => (sharing = true),
+    }),
+    new Action({
+      id: "piece.edit",
+      category: "Piece",
+      name: "Edit in Viritura",
+      icon: ExternalLink,
+      callback: () => window.open(editorUrl(id), "_blank"),
+    }),
+    new Action({
+      id: "piece.update",
+      category: "Piece",
+      name: "Update from a new export",
+      icon: FileUp,
+      callback: () => input.click(),
+    }),
+    new Action({
+      id: "piece.delete",
+      category: "Piece",
+      name: "Delete",
+      icon: Trash2,
+      callback: remove,
+    }),
+  ]);
 
   async function update() {
     const file = input.files?.[0];
@@ -77,22 +109,6 @@
   }
 </script>
 
-<ListItem onclick={() => (sharing = true)}>
-  {#snippet leading()}<QrCode />{/snippet}
-  Share
-</ListItem>
-<ListItem href={editorUrl(id)} target="_blank">
-  {#snippet leading()}<ExternalLink />{/snippet}
-  Edit in Viritura
-</ListItem>
-<ListItem onclick={() => input.click()}>
-  {#snippet leading()}<FileUp />{/snippet}
-  Update from a new export
-</ListItem>
-<ListItem onclick={remove}>
-  {#snippet leading()}<Trash2 />{/snippet}
-  Delete
-</ListItem>
 <input
   bind:this={input}
   class="hidden"

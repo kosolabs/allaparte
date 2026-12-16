@@ -2,17 +2,32 @@
   type Section = "scores" | "setlists";
 
   // Kept from piece to piece, so the panel opens where it was left.
-  const left = $state<{ section: Section; setlistId?: string }>({
-    section: "scores",
-  });
+  const left = $state<{
+    section: Section;
+    setlistId?: string;
+    editing: boolean;
+  }>({ section: "scores", editing: false });
 </script>
 
 <script lang="ts">
+  import { getCommands } from "#lib/commands.svelte.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
+  import { SCORE_FILES } from "#lib/import-score.js";
   import { Importer } from "#lib/importer.svelte.js";
-  import { afterNavigate } from "$app/navigation";
-  import { Sheet, Tab, TabList, TabPanel, Tabs } from "kosui";
+  import { afterNavigate, goto } from "$app/navigation";
+  import { resolve } from "$app/paths";
+  import { ListMusic, Music, Plus, Upload } from "@lucide/svelte";
+  import {
+    Action,
+    getDialogs,
+    Sheet,
+    Tab,
+    TabList,
+    TabPanel,
+    Tabs,
+  } from "kosui";
   import { untrack } from "svelte";
+  import EnsembleActions from "./ensemble-actions.svelte";
   import EnsembleMenu from "./ensemble-menu.svelte";
   import LibraryScores from "./library-scores.svelte";
   import LibrarySetlists from "./library-setlists.svelte";
@@ -27,18 +42,85 @@
 
   let { open = $bindable(), pieceId, setlistId }: Props = $props();
 
-  const { library } = getEnsembleSession();
+  const { id: ensemble, library } = getEnsembleSession();
   const importer = new Importer(library);
+  const dialogs = getDialogs();
+
+  let input: HTMLInputElement;
+
+  getCommands().offer(() => [
+    new Action({
+      id: "library.import",
+      category: "Library",
+      name: "Import scores",
+      icon: Upload,
+      callback: () => input.click(),
+    }),
+    new Action({
+      id: "library.new-setlist",
+      category: "Library",
+      name: "New setlist",
+      icon: Plus,
+      callback: createSetlist,
+    }),
+    ...library.pieces.map(
+      ({ id: piece, title }) =>
+        new Action({
+          id: `score.${piece}`,
+          category: "Score",
+          name: title,
+          icon: Music,
+          callback: () =>
+            goto(resolve("/e/[ensemble]/[piece]", { ensemble, piece })),
+        }),
+    ),
+    ...library.setlists.all.map(
+      ({ id, name }) =>
+        new Action({
+          id: `setlist.${id}`,
+          category: "Setlist",
+          name,
+          icon: ListMusic,
+          callback: () => showSetlist(id, false),
+        }),
+    ),
+  ]);
 
   untrack(() => {
     if (setlistId) Object.assign(left, { section: "setlists", setlistId });
   });
   afterNavigate(() => (open = false));
 
-  // Files dropped anywhere are imported, and the panel shows how it went.
+  async function createSetlist() {
+    const name = await dialogs.prompt({
+      icon: Plus,
+      title: "New setlist",
+      message: "What's it called?",
+      input: { placeholder: "Name" },
+      acceptText: "Create",
+    });
+    if (name?.trim()) showSetlist(library.setlists.create(name.trim()), true);
+  }
+
+  function showSetlist(id: string, editing: boolean) {
+    Object.assign(left, { section: "setlists", setlistId: id, editing });
+    open = true;
+  }
+
+  function chooseFiles() {
+    const files = [...(input.files ?? [])];
+    input.value = "";
+    importFiles(files);
+  }
+
+  // Files dropped anywhere are imported too.
   function drop(event: DragEvent) {
     event.preventDefault();
-    const files = [...(event.dataTransfer?.files ?? [])];
+    importFiles([...(event.dataTransfer?.files ?? [])]);
+  }
+
+  // The panel shows how the import went.
+  function importFiles(files: File[]) {
     if (files.length === 0) return;
     left.section = "scores";
     open = true;
@@ -47,6 +129,16 @@
 </script>
 
 <svelte:window ondragover={(event) => event.preventDefault()} ondrop={drop} />
+
+<input
+  bind:this={input}
+  class="hidden"
+  type="file"
+  accept={SCORE_FILES}
+  multiple
+  onchange={chooseFiles}
+/>
+<EnsembleActions />
 
 <!-- Dimmed but not blurred, like the view sheet -->
 <Sheet
@@ -73,6 +165,7 @@
       {:else}
         <LibrarySetlists
           bind:chosenId={left.setlistId}
+          bind:editing={left.editing}
           current={{ pieceId, setlistId }}
         />
       {/if}

@@ -23,6 +23,7 @@
   import InkLayer from "./ink-layer.svelte";
   import InkPalette from "./ink-palette.svelte";
   import ScoreRegion from "./score-region.svelte";
+  import SearchButton from "./search-button.svelte";
   import TitleButton from "./title-button.svelte";
   import ViewSheet from "./view-sheet.svelte";
 
@@ -48,8 +49,6 @@
     ontitle?: () => void;
     /** The controls before the title. */
     start?: Snippet;
-    /** List items for what can be done with the piece. */
-    actions?: Snippet;
   }
 
   let {
@@ -66,7 +65,6 @@
     onpastend,
     ontitle,
     start,
-    actions,
   }: Props = $props();
 
   // Ink only answers the Apple Pencil, so its tools wait until this device
@@ -277,6 +275,7 @@
         </div>
         <TitleButton {title} onclick={ontitle} />
         <div class={[CONTROL_GROUP, "justify-self-end px-1"]}>
+          <SearchButton />
           <Button
             icon={SlidersHorizontal}
             aria-label="View"
@@ -297,7 +296,6 @@
     {pieceOnly}
     inkColors={othersInk}
     signedIn={account !== undefined}
-    {actions}
     {parts}
     bind:shownParts
     bind:partsOrder

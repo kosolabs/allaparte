@@ -1,8 +1,9 @@
 <script lang="ts">
   import type { Part, PartsShown } from "#lib/parts-shown.js";
   import type { PieceOnly, ViewSettings } from "#lib/view-settings.js";
-  import { List, Sheet, Tab, TabList, TabPanel, Tabs } from "kosui";
-  import type { Snippet } from "svelte";
+  import { Sheet, Tab, TabList, TabPanel, Tabs } from "kosui";
+  import { getCommands } from "#lib/commands.svelte.js";
+  import ActionList from "./action-list.svelte";
   import ChordSymbolSettings from "./chord-symbol-settings.svelte";
   import PartsChooser from "./parts-chooser.svelte";
   import ThemeSetting from "./theme-setting.svelte";
@@ -20,8 +21,6 @@
     shownParts: PartsShown;
     /** Every part, in the order the musician listed them. */
     partsOrder: readonly string[];
-    /** List items for what can be done with the piece. */
-    actions?: Snippet;
   }
 
   let {
@@ -33,10 +32,12 @@
     parts,
     shownParts = $bindable(),
     partsOrder = $bindable(),
-    actions,
   }: Props = $props();
 
   type Section = "parts" | "display" | "piece";
+
+  const commands = getCommands();
+  const pieceActions = $derived(commands.in("Piece").length > 0);
 
   let chosen = $state<Section>("parts");
   // A piece of one part has nothing to choose.
@@ -59,7 +60,7 @@
     >
       {#if parts.length > 1}<Tab value="parts">Parts</Tab>{/if}
       <Tab value="display">Display</Tab>
-      {#if actions}<Tab value="piece">Piece</Tab>{/if}
+      {#if pieceActions}<Tab value="piece">Piece</Tab>{/if}
     </TabList>
     <TabPanel value={tab}>
       {#if tab === "parts"}
@@ -72,8 +73,8 @@
             <ChordSymbolSettings bind:style={settings.chordSymbols} />
           {/if}
         </div>
-      {:else if actions}
-        <List>{@render actions()}</List>
+      {:else if pieceActions}
+        <ActionList category="Piece" />
       {/if}
     </TabPanel>
   </Tabs>
