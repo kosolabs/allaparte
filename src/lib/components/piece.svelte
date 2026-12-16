@@ -158,9 +158,8 @@
       othersInk={othersInk(ink)}
       onpastend={next && (() => goto(pieceHref(next.pieceId)))}
       ontitle={() => (browsing = true)}
-    >
-      {#snippet actions()}<PieceActions {id} {title} />{/snippet}
-    </ScoreView>
+    />
+    <PieceActions {id} {title} />
     <LibraryPanel bind:open={browsing} pieceId={id} {setlistId} />
   {:else}
     <Alert color="error">This piece couldn't be loaded.</Alert>

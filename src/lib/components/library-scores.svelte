@@ -1,6 +1,6 @@
 <script lang="ts">
   import { getEnsembleSession } from "#lib/ensemble-session.js";
-  import { SCORE_FILES } from "#lib/import-score.js";
+  import { getCommands } from "#lib/commands.svelte.js";
   import type { Importer } from "#lib/importer.svelte.js";
   import { matches } from "#lib/search.js";
   import { resolve } from "$app/paths";
@@ -16,9 +16,9 @@
   const { importer, currentId }: Props = $props();
 
   const { id: ensemble, library } = getEnsembleSession();
+  const commands = getCommands();
 
   let query = $state("");
-  let input: HTMLInputElement;
 
   const pieces = $derived(
     library.pieces.filter((piece) =>
@@ -30,12 +30,6 @@
       (report) => report.error || report.diagnostics.length,
     ),
   );
-
-  function chooseFiles() {
-    const files = [...(input.files ?? [])];
-    input.value = "";
-    importer.add(files);
-  }
 </script>
 
 <div class="flex items-center gap-2 p-4 pb-2">
@@ -52,15 +46,7 @@
     disabled={importer.importing}
     tooltip={importer.importing ? "Importing…" : "Import scores"}
     aria-label="Import scores"
-    onclick={() => input.click()}
-  />
-  <input
-    bind:this={input}
-    class="hidden"
-    type="file"
-    accept={SCORE_FILES}
-    multiple
-    onchange={chooseFiles}
+    onclick={() => commands.registry.call("library.import")}
   />
 </div>
 {#each troubles as report (report.file)}

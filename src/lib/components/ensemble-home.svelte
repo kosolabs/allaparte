@@ -1,10 +1,12 @@
 <script lang="ts">
+  import { CONTROL_GROUP } from "#lib/controls.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { lastPlace } from "#lib/last-place.js";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { untrack } from "svelte";
   import LibraryPanel from "./library-panel.svelte";
+  import SearchButton from "./search-button.svelte";
   import TitleButton from "./title-button.svelte";
 
   const { id: ensemble, name, library } = getEnsembleSession();
@@ -30,9 +32,14 @@
 
 {#if !returning}
   <div
-    class="flex justify-center ps-[calc(env(safe-area-inset-left)+0.5rem)] pe-[calc(env(safe-area-inset-right)+0.5rem)] pt-[calc(env(safe-area-inset-top)+0.5rem)]"
+    class="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 ps-[calc(env(safe-area-inset-left)+0.5rem)] pe-[calc(env(safe-area-inset-right)+0.5rem)] pt-[calc(env(safe-area-inset-top)+0.5rem)]"
   >
-    <TitleButton title={name} onclick={() => (browsing = true)} />
+    <div class="col-start-2 flex min-w-0">
+      <TitleButton title={name} onclick={() => (browsing = true)} />
+    </div>
+    <div class={[CONTROL_GROUP, "justify-self-end px-1"]}>
+      <SearchButton />
+    </div>
   </div>
   <LibraryPanel bind:open={browsing} />
 {/if}

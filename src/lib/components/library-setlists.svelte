@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getCommands } from "#lib/commands.svelte.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import type { Entry } from "#lib/setlists.js";
   import { resolve } from "$app/paths";
@@ -19,19 +20,24 @@
   interface Props {
     /** The setlist shown, or none for the list of setlists. */
     chosenId: string | undefined;
+    /** Whether the setlist shown is being edited. */
+    editing: boolean;
     /** The piece on screen and the setlist it was opened from. */
     current: { pieceId?: string; setlistId?: string };
   }
 
-  let { chosenId = $bindable(), current }: Props = $props();
+  let {
+    chosenId = $bindable(),
+    editing = $bindable(),
+    current,
+  }: Props = $props();
 
   const { id: ensemble, library } = getEnsembleSession();
   const { setlists } = library;
   const dialogs = getDialogs();
+  const commands = getCommands();
   const BREAK =
     "text-sm font-medium tracking-wide text-m3-on-surface-variant uppercase";
-
-  let editing = $state(false);
 
   const setlist = $derived(chosenId ? setlists.get(chosenId) : undefined);
   // Pieces are numbered in playing order; breaks aren't.
@@ -43,19 +49,6 @@
         .map((entry) => [entry.id, ++count]),
     );
   });
-
-  async function create() {
-    const name = await dialogs.prompt({
-      icon: Plus,
-      title: "New setlist",
-      message: "What's it called?",
-      input: { placeholder: "Name" },
-      acceptText: "Create",
-    });
-    if (!name?.trim()) return;
-    chosenId = setlists.create(name.trim());
-    editing = true;
-  }
 
   async function rename(id: string, name: string) {
     const renamed = await dialogs.prompt({
@@ -239,7 +232,13 @@
   {/if}
 {:else}
   <div class="p-4 pb-2">
-    <Button variant="tonal" icon={Plus} onclick={create}>New setlist</Button>
+    <Button
+      variant="tonal"
+      icon={Plus}
+      onclick={() => commands.registry.call("library.new-setlist")}
+    >
+      New setlist
+    </Button>
   </div>
   <List>
     {#each setlists.all as { id, name } (id)}
