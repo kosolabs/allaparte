@@ -1,7 +1,7 @@
 import { yourEnsembles } from "./ensemble.js";
 import { inkRoomId } from "./ink.svelte.js";
 import { piecesOf } from "./library.js";
-import { catchUp } from "./room.js";
+import { catchUp, findRoomsOnDevice } from "./room.js";
 
 /**
  * Keeps every piece of every ensemble on the device, so each opens offline:
@@ -15,7 +15,7 @@ export function keepMusicDownloaded() {
       .catch((cause) => console.warn("Couldn't download the music", cause))
       .finally(() => (downloading = undefined));
   };
-  refresh();
+  findRoomsOnDevice().then(refresh);
   addEventListener("online", refresh);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") refresh();

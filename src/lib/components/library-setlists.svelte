@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getCommands } from "#lib/commands.svelte.js";
+  import OfflineStatus from "#lib/components/offline-status.svelte";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import type { Entry } from "#lib/setlists.js";
   import { resolve } from "$app/paths";
@@ -217,6 +218,9 @@
               </span>
             {/snippet}
             {library.piece(entry.pieceId)?.title}
+            {#snippet trailing()}
+              <OfflineStatus pieceId={entry.pieceId} />
+            {/snippet}
           </ListItem>
         {:else}
           <li class={["px-4 pt-4 pb-1", BREAK]}>

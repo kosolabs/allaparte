@@ -17,7 +17,7 @@
     preferredParts,
     type PartsShown,
   } from "#lib/parts-shown.js";
-  import { Room } from "#lib/room.js";
+  import { isOnDevice, Room } from "#lib/room.js";
   import { readRemovedBars, readScore } from "#lib/score.js";
   import { nextPiece } from "#lib/setlists.js";
   import { appearance, palette } from "#lib/theme.svelte.js";
@@ -162,6 +162,13 @@
     <PieceActions {id} {title} />
     <LibraryPanel bind:open={browsing} pieceId={id} {setlistId} />
   {:else}
-    <Alert color="error">This piece couldn't be loaded.</Alert>
+    <Alert color="error">
+      {#if isOnDevice(id)}
+        This piece couldn't be loaded.
+      {:else}
+        This piece isn't on this device yet, and it couldn't be downloaded.
+        Check the connection and try again.
+      {/if}
+    </Alert>
   {/if}
 {/await}
