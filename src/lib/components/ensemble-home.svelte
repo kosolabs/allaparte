@@ -1,0 +1,38 @@
+<script lang="ts">
+  import { getEnsembleSession } from "#lib/ensemble-session.js";
+  import { lastPlace } from "#lib/last-place.js";
+  import { goto } from "$app/navigation";
+  import { resolve } from "$app/paths";
+  import { untrack } from "svelte";
+  import LibraryPanel from "./library-panel.svelte";
+  import TitleButton from "./title-button.svelte";
+
+  const { id: ensemble, name, library } = getEnsembleSession();
+
+  const place = untrack(() => lastPlace(ensemble));
+  const returning = place !== undefined && library.piece(place.pieceId);
+  let browsing = $state(!returning);
+
+  if (returning) {
+    const { pieceId: piece, setlistId: setlist } = place;
+    goto(
+      setlist
+        ? resolve("/e/[ensemble]/setlists/[setlist]/[piece]", {
+            ensemble,
+            setlist,
+            piece,
+          })
+        : resolve("/e/[ensemble]/[piece]", { ensemble, piece }),
+      { replaceState: true },
+    );
+  }
+</script>
+
+{#if !returning}
+  <div
+    class="flex justify-center ps-[calc(env(safe-area-inset-left)+0.5rem)] pe-[calc(env(safe-area-inset-right)+0.5rem)] pt-[calc(env(safe-area-inset-top)+0.5rem)]"
+  >
+    <TitleButton title={name} onclick={() => (browsing = true)} />
+  </div>
+  <LibraryPanel bind:open={browsing} />
+{/if}

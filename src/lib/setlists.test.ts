@@ -25,7 +25,7 @@ test("a setlist keeps pieces and breaks in the order they're arranged", () => {
   lists.add(id, { type: "piece", pieceId: "closer" });
 
   const [, , ballad, closer] = lists.get(id)!.entries;
-  lists.move(id, closer.id, -1);
+  lists.move(id, 3, 2);
   lists.setNote(id, ballad.id, "capo 2");
   expect(shape(lists.get(id))).toEqual([
     "intro",
@@ -63,8 +63,7 @@ test("a piece deleted from the library drops out of setlists", () => {
 
   const afterDelete = setlists(doc, ["intro", "closer"]);
   expect(shape(afterDelete.get(id))).toEqual(["intro", "closer"]);
-  const [, closer] = afterDelete.get(id)!.entries;
-  afterDelete.move(id, closer.id, -1);
+  afterDelete.move(id, 1, 0);
   expect(shape(afterDelete.get(id))).toEqual(["closer", "intro"]);
 });
 
@@ -93,4 +92,16 @@ test("the next piece skips set breaks", () => {
 
   expect(nextPiece(setlist, "intro")).toMatchObject({ pieceId: "ballad" });
   expect(nextPiece(setlist, "ballad")).toBeUndefined();
+});
+
+test("an entry moves any distance, either way", () => {
+  const lists = setlists(new Y.Doc(), ["a", "b", "c", "d"]);
+  const id = lists.create("Friday");
+  for (const pieceId of ["a", "b", "c", "d"]) {
+    lists.add(id, { type: "piece", pieceId });
+  }
+  lists.move(id, 0, 2);
+  expect(shape(lists.get(id))).toEqual(["b", "c", "a", "d"]);
+  lists.move(id, 3, 0);
+  expect(shape(lists.get(id))).toEqual(["d", "b", "c", "a"]);
 });

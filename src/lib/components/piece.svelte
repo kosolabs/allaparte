@@ -2,7 +2,6 @@
   import { getSignedIn } from "#lib/account.js";
   import { DeviceSettings } from "#lib/device-settings.js";
   import { docSubscriber } from "#lib/doc-subscriber.js";
-  import { editorUrl } from "#lib/editor.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import {
     Ink,
@@ -10,6 +9,7 @@
     moveDeviceInk,
     type MemberInk,
   } from "#lib/ink.svelte.js";
+  import { rememberPlace } from "#lib/last-place.js";
   import { readMetadata } from "#lib/metadata.js";
   import {
     FULL_SCORE,
@@ -30,12 +30,11 @@
   } from "#lib/view-settings.js";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
-  import { ArrowLeft, ExternalLink, QrCode } from "@lucide/svelte";
-  import { Alert, Button, CircularProgress, ListItem } from "kosui";
+  import { Alert, CircularProgress } from "kosui";
   import { onDestroy, untrack } from "svelte";
   import LibraryPanel from "./library-panel.svelte";
   import ScoreView from "./score-view.svelte";
-  import ShareDialog from "./share-dialog.svelte";
+  import PieceActions from "./piece-actions.svelte";
 
   const { id, setlistId }: { id: string; setlistId?: string } = $props();
 
@@ -54,6 +53,8 @@
     room.close();
     inkRoom.close();
   });
+
+  untrack(() => rememberPlace(ensembleId, { pieceId: id, setlistId }));
 
   const deviceSettings = new DeviceSettings(localStorage);
   let viewLevels = $state(untrack(() => deviceSettings.levels(id)));
@@ -110,7 +111,6 @@
     setlistId ? library.setlists.get(setlistId) : undefined,
   );
   const next = $derived(setlist && nextPiece(setlist, id));
-  let sharing = $state(false);
   let browsing = $state(false);
 
   function pieceHref(piece: string) {
@@ -159,38 +159,8 @@
       onpastend={next && (() => goto(pieceHref(next.pieceId)))}
       ontitle={() => (browsing = true)}
     >
-      {#snippet start()}
-        {#if setlist}
-          <Button
-            href={resolve("/e/[ensemble]/setlists/[setlist]", {
-              ensemble: ensembleId,
-              setlist: setlist.id,
-            })}
-            icon={ArrowLeft}
-            aria-label="Back to {setlist.name}"
-            variant="plain"
-          />
-        {:else}
-          <Button
-            href={resolve("/e/[ensemble]/(library)", { ensemble: ensembleId })}
-            icon={ArrowLeft}
-            aria-label="All pieces"
-            variant="plain"
-          />
-        {/if}
-      {/snippet}
-      {#snippet actions()}
-        <ListItem onclick={() => (sharing = true)}>
-          {#snippet leading()}<QrCode />{/snippet}
-          Share
-        </ListItem>
-        <ListItem href={editorUrl(id)} target="_blank">
-          {#snippet leading()}<ExternalLink />{/snippet}
-          Edit in Viritura
-        </ListItem>
-      {/snippet}
+      {#snippet actions()}<PieceActions {id} {title} />{/snippet}
     </ScoreView>
-    <ShareDialog what={title} bind:open={sharing} />
     <LibraryPanel bind:open={browsing} pieceId={id} {setlistId} />
   {:else}
     <Alert color="error">This piece couldn't be loaded.</Alert>
