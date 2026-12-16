@@ -33,6 +33,7 @@
   import { ArrowLeft, ExternalLink, QrCode } from "@lucide/svelte";
   import { Alert, Button, CircularProgress, ListItem } from "kosui";
   import { onDestroy, untrack } from "svelte";
+  import LibraryPanel from "./library-panel.svelte";
   import ScoreView from "./score-view.svelte";
   import ShareDialog from "./share-dialog.svelte";
 
@@ -110,6 +111,7 @@
   );
   const next = $derived(setlist && nextPiece(setlist, id));
   let sharing = $state(false);
+  let browsing = $state(false);
 
   function pieceHref(piece: string) {
     return resolve("/e/[ensemble]/setlists/[setlist]/[piece]", {
@@ -155,6 +157,7 @@
       {ink}
       othersInk={othersInk(ink)}
       onpastend={next && (() => goto(pieceHref(next.pieceId)))}
+      ontitle={() => (browsing = true)}
     >
       {#snippet start()}
         {#if setlist}
@@ -188,6 +191,7 @@
       {/snippet}
     </ScoreView>
     <ShareDialog what={title} bind:open={sharing} />
+    <LibraryPanel bind:open={browsing} pieceId={id} {setlistId} />
   {:else}
     <Alert color="error">This piece couldn't be loaded.</Alert>
   {/if}

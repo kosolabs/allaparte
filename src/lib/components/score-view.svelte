@@ -16,7 +16,7 @@
   import { inkPlacement } from "#lib/ink-placement.js";
   import { appearance, palette } from "#lib/theme.svelte.js";
   import { lockZoom } from "#lib/zoom-lock.js";
-  import { SlidersHorizontal } from "@lucide/svelte";
+  import { ChevronDown, SlidersHorizontal } from "@lucide/svelte";
   import { Alert, Button, CircularProgress, getToasts } from "kosui";
   import type { Snippet } from "svelte";
   import InkLayer from "./ink-layer.svelte";
@@ -42,6 +42,8 @@
     othersInk: MemberInk[];
     /** Called on turning past the last page, to go on to what follows. */
     onpastend?: () => void;
+    /** Called on tapping the title, which then opens the library. */
+    ontitle?: () => void;
     /** The controls before the title. */
     start: Snippet;
     /** List items for what can be done with the piece. */
@@ -60,6 +62,7 @@
     ink,
     othersInk,
     onpastend,
+    ontitle,
     start,
     actions,
   }: Props = $props();
@@ -266,8 +269,20 @@
       >
         <div class={[GROUP, "px-1"]}>{@render start()}</div>
         <div class="flex min-w-0 grow justify-center">
-          <h1 class={[GROUP, "min-w-0 px-5 text-lg"]}>
-            <span class="truncate">{title}</span>
+          <h1 class={[GROUP, "min-w-0 text-lg"]}>
+            {#if ontitle}
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                class="flex h-full min-w-0 items-center gap-2 rounded-full ps-5 pe-4 hover:bg-m3-on-surface/8 focus-visible:outline-3 focus-visible:outline-m3-secondary"
+                onclick={ontitle}
+              >
+                <span class="truncate">{title}</span>
+                <ChevronDown class="shrink-0" size={20} />
+              </button>
+            {:else}
+              <span class="truncate px-5">{title}</span>
+            {/if}
           </h1>
         </div>
         <div class={[GROUP, "px-1"]}>
