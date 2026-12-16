@@ -24,7 +24,7 @@ export class Room {
   #closed = false;
 
   constructor(id: string) {
-    this.#snapshots = createHttpSnapshotClient(`/live/room/${id}/snapshot`);
+    this.#snapshots = snapshotClient(id);
     this.ready = this.#open(id);
   }
 
@@ -40,7 +40,7 @@ export class Room {
   }
 
   async #open(id: string) {
-    await new IndexeddbPersistence(`room/${id}`, this.doc).whenSynced;
+    await new IndexeddbPersistence(storeName(id), this.doc).whenSynced;
     const onDevice = this.doc.store.clients.size > 0;
     const exchanged = this.#exchange();
     if (!onDevice) await exchanged;
@@ -84,4 +84,30 @@ export class Room {
       console.warn("Couldn't reach the server; will retry later", cause);
     }
   };
+}
+
+/**
+ * Catches the device's copy of a room up with the server's, and the
+ * server's with any changes made on the device, without joining the room
+ * live. Returns the device's copy, caught up if the server could be reached.
+ */
+export async function catchUp(id: string): Promise<Y.Doc> {
+  const doc = new Y.Doc();
+  const persistence = new IndexeddbPersistence(storeName(id), doc);
+  await persistence.whenSynced;
+  try {
+    await exchangeSnapshots(doc, snapshotClient(id));
+  } catch (cause) {
+    console.warn(`Couldn't catch up room ${id}`, cause);
+  }
+  await persistence.destroy();
+  return doc;
+}
+
+function storeName(id: string) {
+  return `room/${id}`;
+}
+
+function snapshotClient(id: string) {
+  return createHttpSnapshotClient(`/live/room/${id}/snapshot`);
 }
