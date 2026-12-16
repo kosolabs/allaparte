@@ -25,6 +25,7 @@
   import ScoreRegion from "./score-region.svelte";
   import SearchButton from "./search-button.svelte";
   import TitleButton from "./title-button.svelte";
+  import ViewActions from "./view-actions.svelte";
   import ViewSheet from "./view-sheet.svelte";
 
   interface Props {
@@ -299,6 +300,14 @@
     {parts}
     bind:shownParts
     bind:partsOrder
+  />
+  <ViewActions
+    bind:settings
+    {parts}
+    bind:shownParts
+    bind:partsOrder
+    {ink}
+    {pencilUsed}
   />
   {#if pencilUsed && paletteShown}
     <InkPalette {ink} ondismiss={() => (paletteShown = false)} />
