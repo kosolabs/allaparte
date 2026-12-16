@@ -1,14 +1,18 @@
 import { createHttpSnapshotClient } from "#viritura/crdt/snapshotClient.ts";
 import { IndexeddbPersistence } from "y-indexeddb";
+import { SvelteSet } from "svelte/reactivity";
 import { WebrtcProvider } from "y-webrtc";
 import * as Y from "yjs";
 import { exchangeSnapshots } from "./exchange-snapshots.js";
 
 const UPLOAD_DELAY_MS = 1000;
+const STORE_PREFIX = "room/";
 const ICE_SERVERS = [
   { urls: "stun:stun.cloudflare.com:3478" },
   { urls: "stun:stun.l.google.com:19302" },
 ];
+/** The rooms with a copy on the device. */
+const stored = new SvelteSet<string>();
 
 /**
  * A document shared with everyone who opens the same room: kept on the
@@ -18,12 +22,14 @@ export class Room {
   readonly doc = new Y.Doc();
   /** Resolves once there is something to show, or nothing to wait for. */
   readonly ready: Promise<void>;
+  readonly #id: string;
   readonly #snapshots;
   #provider?: WebrtcProvider;
   #uploadTimer?: ReturnType<typeof setTimeout>;
   #closed = false;
 
   constructor(id: string) {
+    this.#id = id;
     this.#snapshots = snapshotClient(id);
     this.ready = this.#open(id);
   }
@@ -41,7 +47,7 @@ export class Room {
 
   async #open(id: string) {
     await new IndexeddbPersistence(storeName(id), this.doc).whenSynced;
-    const onDevice = this.doc.store.clients.size > 0;
+    const onDevice = noteIfStored(id, this.doc);
     const exchanged = this.#exchange();
     if (!onDevice) await exchanged;
     if (this.#closed) return;
@@ -80,6 +86,7 @@ export class Room {
     this.#uploadTimer = undefined;
     try {
       await exchangeSnapshots(this.doc, this.#snapshots);
+      noteIfStored(this.#id, this.doc);
     } catch (cause) {
       console.warn("Couldn't reach the server; will retry later", cause);
     }
@@ -100,12 +107,61 @@ export async function catchUp(id: string): Promise<Y.Doc> {
   } catch (cause) {
     console.warn(`Couldn't catch up room ${id}`, cause);
   }
+  noteIfStored(id, doc);
   await persistence.destroy();
   return doc;
 }
 
+/** Whether the device has a copy of the room, so it opens offline. */
+export function isOnDevice(id: string): boolean {
+  return stored.has(id);
+}
+
+/** Finds the rooms stored on the device before the app opened. */
+export async function findRoomsOnDevice() {
+  for (const { name } of await indexedDB.databases()) {
+    if (name?.startsWith(STORE_PREFIX) && (await hasContent(name))) {
+      stored.add(name.slice(STORE_PREFIX.length));
+    }
+  }
+}
+
+function noteIfStored(id: string, doc: Y.Doc): boolean {
+  const onDevice = doc.store.clients.size > 0;
+  if (onDevice) stored.add(id);
+  return onDevice;
+}
+
+/**
+ * Whether a store kept by y-indexeddb holds any of the document. It stores
+ * an update as soon as it opens, even for an empty document.
+ */
+function hasContent(name: string): Promise<boolean> {
+  return new Promise((resolve, reject) => {
+    const opening = indexedDB.open(name);
+    opening.onerror = () => reject(opening.error);
+    opening.onsuccess = () => {
+      const db = opening.result;
+      const reading = db
+        .transaction("updates")
+        .objectStore("updates")
+        .openCursor();
+      reading.onerror = () => reject(reading.error);
+      reading.onsuccess = () => {
+        const cursor = reading.result;
+        if (cursor && Y.decodeUpdate(cursor.value).structs.length === 0) {
+          cursor.continue();
+          return;
+        }
+        resolve(cursor !== null);
+        db.close();
+      };
+    };
+  });
+}
+
 function storeName(id: string) {
-  return `room/${id}`;
+  return STORE_PREFIX + id;
 }
 
 function snapshotClient(id: string) {

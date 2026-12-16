@@ -1,4 +1,5 @@
 <script lang="ts">
+  import OfflineStatus from "#lib/components/offline-status.svelte";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { getCommands } from "#lib/commands.svelte.js";
   import type { Importer } from "#lib/importer.svelte.js";
@@ -75,6 +76,9 @@
       class={current ? "bg-m3-secondary-container" : undefined}
     >
       {piece.title}
+      {#snippet trailing()}
+        <OfflineStatus pieceId={piece.id} />
+      {/snippet}
     </ListItem>
   {:else}
     <li class="p-4 text-m3-on-surface-variant">
