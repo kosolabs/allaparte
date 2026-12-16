@@ -7,11 +7,14 @@ const CACHE = `app-${version}`;
 const SHELL = "/";
 /** Paths the server answers, which must never come from the cache. */
 const SERVER_PATHS = ["/api/", "/auth/", "/live/", "/sounds/"];
+/** Static files the app doesn't fetch, such as Cloudflare's `_headers`. */
+const SERVER_FILES = /^[._]/;
 const FILES = [
   SHELL,
-  ...[...immutable, ...assets]
-    .map(({ path }) => `/${path}`)
-    .filter((path) => !/^\/[._]/.test(path)),
+  ...immutable.map(({ path }) => `/${path}`),
+  ...assets
+    .filter(({ path }) => !SERVER_FILES.test(path))
+    .map(({ path }) => `/${path}`),
 ];
 
 self.addEventListener("install", (event) => {
