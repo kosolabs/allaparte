@@ -1,4 +1,5 @@
 import { generateRoomId } from "#viritura/crdt/roomId.ts";
+import type * as Y from "yjs";
 import { docSubscriber } from "./doc-subscriber.js";
 import type { Json } from "./json.js";
 import { Members } from "./members.js";
@@ -120,8 +121,13 @@ export class Library {
   }
 
   get #pieces() {
-    return this.#room.doc.getMap<Omit<Piece, "id">>("pieces");
+    return piecesOf(this.#room.doc);
   }
+}
+
+/** The pieces in a library document, by ID. */
+export function piecesOf(doc: Y.Doc) {
+  return doc.getMap<Omit<Piece, "id">>("pieces");
 }
 
 async function register(ensembleId: string, pieceId: string) {
