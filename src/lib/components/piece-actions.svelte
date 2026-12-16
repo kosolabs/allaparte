@@ -1,0 +1,103 @@
+<script lang="ts">
+  import { editorUrl } from "#lib/editor.js";
+  import { getEnsembleSession } from "#lib/ensemble-session.js";
+  import { importScore, SCORE_FILES } from "#lib/import-score.js";
+  import type { Revision } from "#lib/revision.js";
+  import { goto } from "$app/navigation";
+  import { resolve } from "$app/paths";
+  import { page } from "$app/state";
+  import { ExternalLink, FileUp, QrCode, Trash2 } from "@lucide/svelte";
+  import { getDialogs, ListItem } from "kosui";
+  import ShareDialog from "./share-dialog.svelte";
+
+  const { id, title }: { id: string; title: string } = $props();
+
+  const { id: ensemble, library } = getEnsembleSession();
+  const dialogs = getDialogs();
+
+  let sharing = $state(false);
+  let input: HTMLInputElement;
+
+  async function update() {
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    try {
+      const { mnx, diagnostics } = await importScore(file);
+      let updated = false;
+      await library.update(id, mnx, async (revision) => {
+        updated = await dialogs.confirm({
+          icon: FileUp,
+          title: `Update ${title}?`,
+          message: describe(revision),
+          acceptText: "Update",
+        });
+        return updated;
+      });
+      if (updated && diagnostics.length) {
+        await dialogs.alert({
+          title: "Updated, with converter messages",
+          message: diagnostics
+            .map(({ severity, message }) => `${severity}: ${message}`)
+            .join("\n"),
+        });
+      }
+    } catch (cause) {
+      console.error(`Updating ${title} failed`, cause);
+      await dialogs.alert({
+        title: `Couldn't update ${title}`,
+        message: String(cause),
+      });
+    }
+  }
+
+  function describe({ added, removedBars }: Revision) {
+    const bars = (count: number) => `${count} bar${count === 1 ? "" : "s"}`;
+    const changes = [
+      added && `${bars(added)} added`,
+      removedBars.size && `${bars(removedBars.size)} removed`,
+    ].filter(Boolean);
+    if (changes.length === 0) return "No bars are added or removed.";
+    const moves = removedBars.size
+      ? " Ink on a removed bar moves to the bar before it."
+      : "";
+    return `${changes.join(", ")}.${moves}`;
+  }
+
+  async function remove() {
+    const confirmed = await dialogs.confirm({
+      icon: Trash2,
+      title: `Delete ${title}?`,
+      message: "It's removed from the library for everyone in the ensemble.",
+      acceptText: "Delete",
+    });
+    if (!confirmed) return;
+    await goto(resolve("/e/[ensemble]", { ensemble }));
+    library.remove(id);
+  }
+</script>
+
+<ListItem onclick={() => (sharing = true)}>
+  {#snippet leading()}<QrCode />{/snippet}
+  Share
+</ListItem>
+<ListItem href={editorUrl(id)} target="_blank">
+  {#snippet leading()}<ExternalLink />{/snippet}
+  Edit in Viritura
+</ListItem>
+<ListItem onclick={() => input.click()}>
+  {#snippet leading()}<FileUp />{/snippet}
+  Update from a new export
+</ListItem>
+<ListItem onclick={remove}>
+  {#snippet leading()}<Trash2 />{/snippet}
+  Delete
+</ListItem>
+<input
+  bind:this={input}
+  class="hidden"
+  type="file"
+  accept={SCORE_FILES}
+  onchange={update}
+/>
+<ShareDialog what={title} url={page.url.href} bind:open={sharing} />

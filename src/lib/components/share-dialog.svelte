@@ -1,15 +1,19 @@
 <script lang="ts">
-  import { page } from "$app/state";
   import { Check, Copy, QrCode, Share } from "@lucide/svelte";
   import { Button, Dialog } from "kosui";
   import { encode } from "uqr";
 
-  /** What the link opens, as in "Scan to open {what}". */
-  let { what, open = $bindable() }: { what: string; open: boolean } = $props();
+  interface Props {
+    /** What the link opens, as in "Scan to open {what}". */
+    what: string;
+    url: string;
+    open: boolean;
+  }
+
+  let { what, url, open = $bindable() }: Props = $props();
 
   let copied = $state(false);
 
-  const url = $derived(page.url.href);
   const qr = $derived(encode(url, { border: 2 }));
   // One path of unit squares, one per dark module.
   const modules = $derived(

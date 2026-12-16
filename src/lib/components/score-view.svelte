@@ -16,12 +16,14 @@
   import { inkPlacement } from "#lib/ink-placement.js";
   import { appearance, palette } from "#lib/theme.svelte.js";
   import { lockZoom } from "#lib/zoom-lock.js";
-  import { ChevronDown, SlidersHorizontal } from "@lucide/svelte";
+  import { CONTROL_GROUP } from "#lib/controls.js";
+  import { SlidersHorizontal } from "@lucide/svelte";
   import { Alert, Button, CircularProgress, getToasts } from "kosui";
   import type { Snippet } from "svelte";
   import InkLayer from "./ink-layer.svelte";
   import InkPalette from "./ink-palette.svelte";
   import ScoreRegion from "./score-region.svelte";
+  import TitleButton from "./title-button.svelte";
   import ViewSheet from "./view-sheet.svelte";
 
   interface Props {
@@ -45,7 +47,7 @@
     /** Called on tapping the title, which then opens the library. */
     ontitle?: () => void;
     /** The controls before the title. */
-    start: Snippet;
+    start?: Snippet;
     /** List items for what can be done with the piece. */
     actions?: Snippet;
   }
@@ -72,8 +74,6 @@
   const PENCIL_KEY = "allaparte.pencil";
   const FORWARD_KEYS = ["ArrowRight", "ArrowDown", "PageDown"];
   const BACK_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
-  const GROUP =
-    "pointer-events-auto flex h-12 items-center gap-1 rounded-full bg-m3-surface-container shadow-elevation-3";
   /** How far a finger moves, in pixels, before it's dragging, not tapping. */
   const DRAG_DISTANCE = 10;
 
@@ -265,27 +265,18 @@
       <div
         role="toolbar"
         aria-label="Piece"
-        class={["flex items-center gap-2", !controls.shown && "invisible"]}
+        class={[
+          "grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2",
+          !controls.shown && "invisible",
+        ]}
       >
-        <div class={[GROUP, "px-1"]}>{@render start()}</div>
-        <div class="flex min-w-0 grow justify-center">
-          <h1 class={[GROUP, "min-w-0 text-lg"]}>
-            {#if ontitle}
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                class="flex h-full min-w-0 items-center gap-2 rounded-full ps-5 pe-4 hover:bg-m3-on-surface/8 focus-visible:outline-3 focus-visible:outline-m3-secondary"
-                onclick={ontitle}
-              >
-                <span class="truncate">{title}</span>
-                <ChevronDown class="shrink-0" size={20} />
-              </button>
-            {:else}
-              <span class="truncate px-5">{title}</span>
-            {/if}
-          </h1>
+        <div class="flex">
+          {#if start}
+            <div class={[CONTROL_GROUP, "px-1"]}>{@render start()}</div>
+          {/if}
         </div>
-        <div class={[GROUP, "px-1"]}>
+        <TitleButton {title} onclick={ontitle} />
+        <div class={[CONTROL_GROUP, "justify-self-end px-1"]}>
           <Button
             icon={SlidersHorizontal}
             aria-label="View"
@@ -305,7 +296,7 @@
     bind:settings
     {pieceOnly}
     inkColors={othersInk}
-    {account}
+    signedIn={account !== undefined}
     {actions}
     {parts}
     bind:shownParts

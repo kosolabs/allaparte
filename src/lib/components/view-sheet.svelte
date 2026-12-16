@@ -1,10 +1,7 @@
 <script lang="ts">
-  import { signIn, signOut, type Account } from "#lib/account.js";
   import type { Part, PartsShown } from "#lib/parts-shown.js";
   import type { PieceOnly, ViewSettings } from "#lib/view-settings.js";
-  import { resolve } from "$app/paths";
-  import { LogIn, LogOut, Settings } from "@lucide/svelte";
-  import { List, ListItem, Sheet, Tab, TabList, TabPanel, Tabs } from "kosui";
+  import { List, Sheet, Tab, TabList, TabPanel, Tabs } from "kosui";
   import type { Snippet } from "svelte";
   import ChordSymbolSettings from "./chord-symbol-settings.svelte";
   import PartsChooser from "./parts-chooser.svelte";
@@ -17,7 +14,8 @@
     pieceOnly?: PieceOnly;
     /** The other musicians whose ink is shown, and its color. */
     inkColors: { id: string; name: string; color: string }[];
-    account: Account | undefined;
+    /** Signed in, the settings set once live on the Settings page. */
+    signedIn: boolean;
     parts: Part[];
     shownParts: PartsShown;
     /** Every part, in the order the musician listed them. */
@@ -31,7 +29,7 @@
     settings = $bindable(),
     pieceOnly,
     inkColors,
-    account,
+    signedIn,
     parts,
     shownParts = $bindable(),
     partsOrder = $bindable(),
@@ -61,7 +59,7 @@
     >
       {#if parts.length > 1}<Tab value="parts">Parts</Tab>{/if}
       <Tab value="display">Display</Tab>
-      <Tab value="piece">Piece</Tab>
+      {#if actions}<Tab value="piece">Piece</Tab>{/if}
     </TabList>
     <TabPanel value={tab}>
       {#if tab === "parts"}
@@ -70,30 +68,12 @@
         <div class="flex flex-col gap-4 p-4">
           <ThemeSetting />
           <ViewSettingsControls bind:settings {pieceOnly} {inkColors} />
-          <!-- Signed in, the settings set once live on the Settings page -->
-          {#if !account}
+          {#if !signedIn}
             <ChordSymbolSettings bind:style={settings.chordSymbols} />
           {/if}
         </div>
-      {:else}
-        <List>
-          {@render actions?.()}
-          {#if account}
-            <ListItem href={resolve("/settings")}>
-              {#snippet leading()}<Settings />{/snippet}
-              Settings
-            </ListItem>
-            <ListItem onclick={signOut}>
-              {#snippet leading()}<LogOut />{/snippet}
-              Sign out
-            </ListItem>
-          {:else}
-            <ListItem onclick={signIn}>
-              {#snippet leading()}<LogIn />{/snippet}
-              Sign in
-            </ListItem>
-          {/if}
-        </List>
+      {:else if actions}
+        <List>{@render actions()}</List>
       {/if}
     </TabPanel>
   </Tabs>

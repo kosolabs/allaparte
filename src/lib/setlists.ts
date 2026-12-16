@@ -79,18 +79,18 @@ export class Setlists {
     });
   }
 
-  /** Moves an entry up or down past the entries shown around it. */
-  move(id: string, entryId: string, by: -1 | 1) {
+  /** Moves the entry shown at one index to another, among those shown. */
+  move(id: string, from: number, to: number) {
     const shown = this.get(id)?.entries ?? [];
-    const from = shown.findIndex((entry) => entry.id === entryId);
-    const past = shown[from + by];
-    if (from < 0 || !past) return;
+    const moved = shown[from];
+    const past = shown[to];
+    if (!moved || !past || from === to) return;
     const entries = this.#entries(id);
     this.#doc.transact(() => {
-      const index = indexOf(entries, entryId);
+      const index = indexOf(entries, moved.id);
       const entry = entries.get(index);
       entries.delete(index);
-      const target = indexOf(entries, past.id) + (by > 0 ? 1 : 0);
+      const target = indexOf(entries, past.id) + (to > from ? 1 : 0);
       entries.insert(target, [entry]);
     });
   }
