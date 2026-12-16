@@ -114,6 +114,11 @@ export function arrangeParts(
   return [...ids].flatMap((id) => parts.filter((part) => part.id === id));
 }
 
+/** A part's entry chosen on its own, with what the file shows along with it. */
+export function partAlone(part: Part): readonly string[] {
+  return [...(part.comesWith ?? []), part.id];
+}
+
 /**
  * The entries whose names the musician prefers, in their order of preference,
  * or the full score when none of them draws a staff.

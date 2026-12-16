@@ -3,6 +3,7 @@
     arrangeParts,
     CHORDS,
     FULL_SCORE,
+    partAlone,
     type Part,
     type PartsShown,
   } from "#lib/parts-shown.js";
@@ -32,9 +33,7 @@
 
   /** Ticking a part from the full score keeps what the file shows with it. */
   function tick(part: Part): readonly string[] {
-    return shown === FULL_SCORE
-      ? [...(part.comesWith ?? []), part.id]
-      : [...chosen, part.id];
+    return shown === FULL_SCORE ? partAlone(part) : [...chosen, part.id];
   }
 
   function showFullScore() {
