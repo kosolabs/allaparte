@@ -14,6 +14,9 @@ export default defineConfig({
       preprocess: [vitePreprocess()],
       compilerOptions: { runes: true },
       adapter: adapter({ fallback: "index.html" }),
+      // The service worker serves one cached page at every path.
+      paths: { relative: false },
+      serviceWorker: { register: false },
     }),
   ],
   resolve: { dedupe: ["yjs"] },
