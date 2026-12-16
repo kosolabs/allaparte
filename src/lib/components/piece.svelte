@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { getSignedIn } from "#lib/account.js";
   import { DeviceSettings } from "#lib/device-settings.js";
   import { docSubscriber } from "#lib/doc-subscriber.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
@@ -38,11 +37,10 @@
 
   const { id, setlistId }: { id: string; setlistId?: string } = $props();
 
-  const { account } = getSignedIn();
   const { id: ensembleId, library, member } = getEnsembleSession();
   const { members } = library;
-  const room = untrack(() => new Room(id));
-  const inkRoom = untrack(() => new Room(inkRoomId(id)));
+  const room = untrack(() => new Room(id, library.rooms));
+  const inkRoom = untrack(() => new Room(inkRoomId(id), library.rooms));
   let loaded = $state(false);
   const ready = Promise.all([room.ready, inkRoom.ready]).then(() => {
     moveDeviceInk(inkRoom.doc, member.id, id);
@@ -149,7 +147,6 @@
       {mnx}
       {removedBars}
       {title}
-      {account}
       {settings}
       {pieceOnly}
       bind:shownParts={() => shownParts, choose}

@@ -5,6 +5,9 @@ controls how their part looks. See [the design](docs/design.md).
 
 ## Using Allaparte
 
+Your library, on the home page, needs no account: pieces imported into it stay
+on the device. To share music with a band:
+
 1. **Create an ensemble** from the home page and share its link with the
    band.
 2. **Import pieces** by dropping MNX or MusicXML files (`.musicxml` or `.mxl`,

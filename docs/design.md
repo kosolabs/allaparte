@@ -47,9 +47,9 @@ session lasts six months, renewed whenever the app opens, and offline the app
 opens as the account last signed in, so an expired login never stops a
 musician opening music.
 
-Signed out, anyone can open an MNX or MusicXML file to try Allaparte. It's
-read on the device, never uploaded, and nothing is kept. Keeping music means
-signing in and starting an ensemble, which is free.
+Every device has a library of its own, which needs no account. Its pieces,
+setlists and ink stay on the device and never reach the server. Sharing music
+means signing in and starting an ensemble, which is free.
 
 During alpha Allaparte is invite-only, for an air of exclusivity rather than
 any technical limit. An account is invited when its email is on the invite

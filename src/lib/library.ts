@@ -6,7 +6,7 @@ import { Members } from "./members.js";
 import { readMetadata, type Metadata } from "./metadata.js";
 import { partsOf } from "./parts-shown.js";
 import { revise, type Revision } from "./revision.js";
-import { Room } from "./room.js";
+import { Room, type RoomOptions } from "./room.js";
 import { Setlists } from "./setlists.js";
 import { addRemovedBars, readScore, writeScore } from "./score.js";
 
@@ -20,13 +20,16 @@ export interface Piece extends Metadata {
 export class Library {
   readonly members: Members;
   readonly setlists: Setlists;
+  /** How to open its pieces' rooms. */
+  readonly rooms: RoomOptions;
   readonly #ensembleId: string;
   readonly #room: Room;
   readonly #subscribe: () => void;
 
-  constructor(ensembleId: string) {
+  constructor(ensembleId: string, rooms: RoomOptions) {
     this.#ensembleId = ensembleId;
-    this.#room = new Room(ensembleId);
+    this.rooms = rooms;
+    this.#room = new Room(ensembleId, rooms);
     this.#subscribe = docSubscriber(this.#room.doc);
     this.members = new Members(this.#room.doc);
     this.setlists = new Setlists(this.#room.doc, (id) => this.#pieces.has(id));
@@ -65,9 +68,9 @@ export class Library {
 
   async add(mnx: Json, fallbackTitle: string) {
     const id = generateRoomId();
-    await register(this.#ensembleId, id);
+    if (!this.rooms.local) await register(this.#ensembleId, id);
 
-    const room = new Room(id);
+    const room = new Room(id, this.rooms);
     await room.ready;
     writeScore(room.doc, mnx);
     await room.close();
@@ -84,7 +87,7 @@ export class Library {
     mnx: Json,
     confirm: (revision: Revision) => Promise<boolean>,
   ) {
-    const room = new Room(id);
+    const room = new Room(id, this.rooms);
     try {
       await room.ready;
       const current = readScore(room.doc);
@@ -99,6 +102,21 @@ export class Library {
     } finally {
       await room.close();
     }
+  }
+
+  /**
+   * The member ID of whoever the library belongs to, made the first time
+   * it's asked for. It's kept in the library, so a copy of the library on
+   * another device is the same musician.
+   */
+  ownerId(): string {
+    const owner = this.#room.doc.getMap<string>("owner");
+    let id = owner.get("id");
+    if (!id) {
+      id = generateRoomId();
+      owner.set("id", id);
+    }
+    return id;
   }
 
   /** Takes a piece out of the library. Its score document stays stored. */

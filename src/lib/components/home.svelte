@@ -3,13 +3,21 @@
   import { resolve } from "$app/paths";
   import type { Account } from "#lib/account.js";
   import AccountMenu from "#lib/components/account-menu.svelte";
-  import { createEnsemble, yourEnsembles } from "#lib/ensemble.js";
+  import {
+    createEnsemble,
+    yourEnsembles,
+    type Ensemble,
+  } from "#lib/ensemble.js";
+  import { yourLibraryId, YOUR_LIBRARY_NAME } from "#lib/your-library.js";
   import { Plus } from "@lucide/svelte";
   import { Button, CircularProgress, getDialogs, TopAppBar } from "kosui";
+  import { untrack } from "svelte";
 
-  const { account }: { account: Account } = $props();
+  const { account }: { account: Account | undefined } = $props();
   const dialogs = getDialogs();
-  const ensembles = yourEnsembles();
+  const ensembles: Promise<Ensemble[]> = untrack(() =>
+    account?.invited ? yourEnsembles() : Promise.resolve([]),
+  );
 
   async function create() {
     const name = await dialogs.prompt({
@@ -33,9 +41,12 @@
 </script>
 
 <TopAppBar>
-  <h1 class="truncate">Your ensembles</h1>
+  <h1 class="truncate">Allaparte</h1>
   {#snippet trailing()}
-    <Button variant="filled" icon={Plus} onclick={create}>New ensemble</Button>
+    {#if account?.invited}
+      <Button variant="filled" icon={Plus} onclick={create}>New ensemble</Button
+      >
+    {/if}
     <AccountMenu {account} />
   {/snippet}
 </TopAppBar>
@@ -44,6 +55,14 @@
     <CircularProgress class="m-auto" aria-label="Loading" />
   {:then ensembles}
     <ul class="flex flex-col gap-2">
+      <li class="rounded-lg border">
+        <a
+          class="block p-3"
+          href={resolve("/e/[ensemble]", { ensemble: yourLibraryId() })}
+        >
+          {YOUR_LIBRARY_NAME}
+        </a>
+      </li>
       {#each ensembles as ensemble (ensemble.id)}
         <li class="rounded-lg border">
           <a
@@ -55,9 +74,17 @@
             {ensemble.name}
           </a>
         </li>
-      {:else}
-        <li>Open an ensemble's link to join it, or start a new one.</li>
       {/each}
     </ul>
+    <p class="text-sm text-m3-on-surface-variant">
+      {#if !account}
+        Your library stays on this device. Sign in to see your ensembles.
+      {:else if !account.invited}
+        You're signed in as {account.email}, which hasn't been invited to start
+        an ensemble. If your ensemble sent you its link, open it to join.
+      {:else if ensembles.length === 0}
+        Open an ensemble's link to join it, or start a new one.
+      {/if}
+    </p>
   {/await}
 </main>

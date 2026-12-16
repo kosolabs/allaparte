@@ -1,10 +1,9 @@
 <script lang="ts">
   import { currentAccount } from "#lib/account.js";
-  import Welcome from "#lib/components/welcome.svelte";
-  import YourEnsembles from "#lib/components/your-ensembles.svelte";
+  import Home from "#lib/components/home.svelte";
   import { CircularProgress } from "kosui";
 
-  // Offline on a device no one has signed in on, a file can still be opened.
+  // Offline on a device no one has signed in on, its library still opens.
   const account = currentAccount().catch(() => undefined);
 </script>
 
@@ -15,9 +14,5 @@
     aria-label="Loading"
   />
 {:then account}
-  {#if account?.invited}
-    <YourEnsembles {account} />
-  {:else}
-    <Welcome {account} />
-  {/if}
+  <Home {account} />
 {/await}

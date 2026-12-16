@@ -14,6 +14,11 @@ const ICE_SERVERS = [
 /** The rooms with a copy on the device. */
 const stored = new SvelteSet<string>();
 
+export interface RoomOptions {
+  /** Kept on this device only, never reaching the server or other devices. */
+  local: boolean;
+}
+
 /**
  * A document shared with everyone who opens the same room: kept on the
  * device, caught up through the server, and edited live peer to peer.
@@ -28,10 +33,10 @@ export class Room {
   #uploadTimer?: ReturnType<typeof setTimeout>;
   #closed = false;
 
-  constructor(id: string) {
+  constructor(id: string, { local }: RoomOptions) {
     this.#id = id;
     this.#snapshots = snapshotClient(id);
-    this.ready = this.#open(id);
+    this.ready = local ? this.#openLocal(id) : this.#open(id);
   }
 
   async close() {
@@ -43,6 +48,13 @@ export class Room {
       await this.#exchange();
     }
     this.doc.destroy();
+  }
+
+  async #openLocal(id: string) {
+    await new IndexeddbPersistence(storeName(id), this.doc).whenSynced;
+    if (!noteIfStored(id, this.doc)) {
+      this.doc.once("update", () => noteIfStored(id, this.doc));
+    }
   }
 
   async #open(id: string) {

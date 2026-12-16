@@ -45,12 +45,13 @@
     {/each}
   </MenuGroup>
   <MenuDivider />
+  <MenuItem onSelect={() => goto(resolve("/settings"))}>
+    <Settings size={16} />
+    Settings
+  </MenuItem>
+  <MenuDivider />
   {#if account}
     <MenuGroup label={account.name}>
-      <MenuItem onSelect={() => goto(resolve("/settings"))}>
-        <Settings size={16} />
-        Settings
-      </MenuItem>
       <MenuItem onSelect={signOut}>
         <LogOut size={16} />
         Sign out

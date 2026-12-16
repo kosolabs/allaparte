@@ -22,7 +22,7 @@
   async function open(id: string) {
     const result = await joinEnsemble(id);
     if (!result || destroyed) return;
-    library = new Library(id);
+    library = new Library(id, { local: false });
     await library.ready;
     library.members.join({ id: result.memberId, name: account.name });
     joined = result;

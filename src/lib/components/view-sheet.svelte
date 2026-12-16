@@ -4,7 +4,6 @@
   import { Sheet, Tab, TabList, TabPanel, Tabs } from "kosui";
   import { getCommands } from "#lib/commands.svelte.js";
   import ActionList from "./action-list.svelte";
-  import ChordSymbolSettings from "./chord-symbol-settings.svelte";
   import PartsChooser from "./parts-chooser.svelte";
   import ThemeSetting from "./theme-setting.svelte";
   import ViewSettingsControls from "./view-settings-controls.svelte";
@@ -12,11 +11,9 @@
   interface Props {
     open: boolean;
     settings: ViewSettings;
-    pieceOnly?: PieceOnly;
+    pieceOnly: PieceOnly;
     /** The other musicians whose ink is shown, and its color. */
     inkColors: { id: string; name: string; color: string }[];
-    /** Signed in, the settings set once live on the Settings page. */
-    signedIn: boolean;
     parts: Part[];
     shownParts: PartsShown;
     /** Every part, in the order the musician listed them. */
@@ -28,7 +25,6 @@
     settings = $bindable(),
     pieceOnly,
     inkColors,
-    signedIn,
     parts,
     shownParts = $bindable(),
     partsOrder = $bindable(),
@@ -69,9 +65,6 @@
         <div class="flex flex-col gap-4 p-4">
           <ThemeSetting />
           <ViewSettingsControls bind:settings {pieceOnly} {inkColors} />
-          {#if !signedIn}
-            <ChordSymbolSettings bind:style={settings.chordSymbols} />
-          {/if}
         </div>
       {:else if pieceActions}
         <ActionList category="Piece" />
