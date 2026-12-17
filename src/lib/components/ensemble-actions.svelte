@@ -4,20 +4,23 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import { newEnsemble } from "#lib/new-ensemble.js";
   import {
-    LibraryBig,
     ListChecks,
+    Plus,
     QrCode,
     Settings,
+    SquarePen,
     Users,
   } from "@lucide/svelte";
-  import { Action, Button, Dialog } from "kosui";
+  import { Action, Button, Dialog, getDialogs } from "kosui";
   import Members from "./members.svelte";
   import PreferredParts from "./preferred-parts.svelte";
   import ShareDialog from "./share-dialog.svelte";
 
   const { id, name, library } = getEnsembleSession();
   const { local } = library.rooms;
+  const dialogs = getDialogs();
 
   let sharing = $state(false);
   let showingMembers = $state(false);
@@ -54,10 +57,17 @@
       callback: () => (choosingParts = true),
     }),
     new Action({
-      id: "ensemble.all",
-      category: "Ensemble",
-      name: "Your ensembles",
-      icon: LibraryBig,
+      id: "ensembles.new",
+      category: "Ensembles",
+      name: "New ensemble",
+      icon: Plus,
+      callback: () => newEnsemble(dialogs),
+    }),
+    new Action({
+      id: "ensembles.manage",
+      category: "Ensembles",
+      name: "Manage ensembles",
+      icon: SquarePen,
       callback: () => goto(resolve("/ensembles")),
     }),
     new Action({

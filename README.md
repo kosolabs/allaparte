@@ -8,8 +8,9 @@ controls how their part looks. See [the design](docs/design.md).
 Allaparte opens in your library, which needs no account: pieces imported into
 it stay on the device. To share music with a band:
 
-1. **Create an ensemble** from Your ensembles, in the library's menu, and
-   share its link with the band.
+1. **Create an ensemble** from the menu under the library's title, and share
+   its link with the band. The same menu switches between your ensembles, and
+   Manage ensembles leaves one.
 2. **Add pieces** from your library with the button beside Import, or import
    them into the ensemble by dropping MNX or MusicXML files (`.musicxml` or
    `.mxl`, full scores rather than separate parts) onto it. For a MuseScore
