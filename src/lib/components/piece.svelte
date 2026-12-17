@@ -95,7 +95,7 @@
     chosenParts ?? (mnx ? preferredParts(partsOf(mnx), preferred) : FULL_SCORE),
   );
   $effect(() => {
-    if (mnx) library.recordParts(id, mnx);
+    if (mnx) library.recordScore(id, mnx);
   });
   const removedBars = $derived.by(() => {
     subscribe();
@@ -156,7 +156,11 @@
       onpastend={next && (() => goto(pieceHref(next.pieceId)))}
       ontitle={() => (browsing = true)}
     />
-    <PieceActions {id} {title} />
+    <PieceActions
+      {id}
+      {title}
+      onrename={(title) => library.rename(id, room.doc, title)}
+    />
     <LibraryPanel bind:open={browsing} pieceId={id} {setlistId} />
   {:else}
     <Alert color="error">

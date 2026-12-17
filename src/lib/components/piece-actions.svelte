@@ -6,12 +6,24 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import { ExternalLink, FileUp, QrCode, Trash2 } from "@lucide/svelte";
+  import {
+    ExternalLink,
+    FileUp,
+    QrCode,
+    TextCursorInput,
+    Trash2,
+  } from "@lucide/svelte";
   import { getCommands } from "#lib/commands.svelte.js";
   import { Action, getDialogs } from "kosui";
   import ShareDialog from "./share-dialog.svelte";
 
-  const { id, title }: { id: string; title: string } = $props();
+  interface Props {
+    id: string;
+    title: string;
+    onrename: (title: string) => void;
+  }
+
+  const { id, title, onrename }: Props = $props();
 
   const { id: ensemble, library } = getEnsembleSession();
   const dialogs = getDialogs();
@@ -38,6 +50,13 @@
             callback: () => window.open(editorUrl(id), "_blank"),
           }),
         ]),
+    new Action({
+      id: "piece.rename",
+      category: "Piece",
+      name: "Rename",
+      icon: TextCursorInput,
+      callback: rename,
+    }),
     new Action({
       id: "piece.update",
       category: "Piece",
@@ -98,6 +117,17 @@
       ? " Ink on a removed bar moves to the bar before it."
       : "";
     return `${changes.join(", ")}.${moves}`;
+  }
+
+  async function rename() {
+    const renamed = await dialogs.prompt({
+      icon: TextCursorInput,
+      title: "Rename",
+      message: "The new title shows for everyone who has the piece.",
+      input: { value: title, placeholder: "Title" },
+      acceptText: "Rename",
+    });
+    if (renamed?.trim()) onrename(renamed.trim());
   }
 
   async function remove() {
