@@ -34,6 +34,7 @@
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME[config=Debug]": "AppIconDev",
         "ASSETCATALOG_COMPILER_APPICON_NAME[config=Release]": "AppIcon",
+        "CODE_SIGN_ENTITLEMENTS[config=Release]": "Allaparte/Allaparte.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "A5S59GAS97",

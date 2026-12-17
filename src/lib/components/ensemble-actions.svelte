@@ -4,9 +4,10 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import { newEnsemble } from "#lib/new-ensemble.js";
+  import { joinEnsemble, newEnsemble } from "#lib/ensemble-dialogs.js";
   import {
     ListChecks,
+    LogIn,
     Plus,
     QrCode,
     Settings,
@@ -55,6 +56,13 @@
       name: "Your parts",
       icon: ListChecks,
       callback: () => (choosingParts = true),
+    }),
+    new Action({
+      id: "ensembles.join",
+      category: "Ensembles",
+      name: "Join ensemble",
+      icon: LogIn,
+      callback: () => joinEnsemble(dialogs),
     }),
     new Action({
       id: "ensembles.new",

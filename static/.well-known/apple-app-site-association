@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["A5S59GAS97.com.kosolabs.Allaparte"],
+        "components": [{ "/": "/e/*" }]
+      }
+    ]
+  }
+}

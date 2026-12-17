@@ -1,11 +1,23 @@
 import SwiftUI
 import WebKit
 
-struct WebAppView: UIViewRepresentable {
+/// A link to the app, such as an ensemble's, each time it opens the app,
+/// so opening the same one again still loads it.
+struct OpenedLink: Equatable {
     let url: URL
+    private let id = UUID()
+
+    init(url: URL) {
+        self.url = url
+    }
+}
+
+struct WebAppView: UIViewRepresentable {
+    let home: URL
+    let link: OpenedLink?
 
     func makeCoordinator() -> WebAppCoordinator {
-        WebAppCoordinator(home: url)
+        WebAppCoordinator(home: home)
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -21,15 +33,22 @@ struct WebAppView: UIViewRepresentable {
         #if DEBUG
         webView.isInspectable = true
         #endif
-        webView.load(URLRequest(url: url))
+        webView.load(URLRequest(url: link?.url ?? home))
+        context.coordinator.link = link
         return webView
     }
 
-    func updateUIView(_ webView: WKWebView, context: Context) {}
+    func updateUIView(_ webView: WKWebView, context: Context) {
+        guard let link, link != context.coordinator.link else { return }
+        context.coordinator.link = link
+        webView.load(URLRequest(url: link.url))
+    }
 }
 
 final class WebAppCoordinator: NSObject {
     private let home: URL
+    /// The last link the app was opened with, once the web view has loaded it.
+    var link: OpenedLink?
 
     init(home: URL) {
         self.home = home

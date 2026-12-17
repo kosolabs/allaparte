@@ -6,9 +6,9 @@
     yourEnsembles,
     type Ensemble,
   } from "#lib/ensemble.js";
-  import { newEnsemble } from "#lib/new-ensemble.js";
+  import { joinEnsemble, newEnsemble } from "#lib/ensemble-dialogs.js";
   import { yourLibraryId, YOUR_LIBRARY_NAME } from "#lib/your-library.js";
-  import { LogOut, Plus } from "@lucide/svelte";
+  import { LogIn, LogOut, Plus } from "@lucide/svelte";
   import { Button, getDialogs, List, ListItem, TopAppBar } from "kosui";
 
   const dialogs = getDialogs();
@@ -31,6 +31,9 @@
 <TopAppBar>
   <h1 class="truncate">Manage ensembles</h1>
   {#snippet trailing()}
+    <Button variant="tonal" icon={LogIn} onclick={() => joinEnsemble(dialogs)}>
+      Join
+    </Button>
     <Button variant="filled" icon={Plus} onclick={() => newEnsemble(dialogs)}>
       New ensemble
     </Button>

@@ -8,10 +8,13 @@ struct AllaparteApp: App {
     private static let home = URL(string: "https://app.allaparte.com")!
     #endif
 
+    @State private var link: OpenedLink?
+
     var body: some Scene {
         WindowGroup {
-            WebAppView(url: Self.home)
+            WebAppView(home: Self.home, link: link)
                 .ignoresSafeArea()
+                .onOpenURL { link = OpenedLink(url: $0) }
         }
     }
 }
