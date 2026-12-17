@@ -170,6 +170,10 @@ limit) but needs a Viritura change.
 
 ### Server
 
+The app is static files, and reaches its server, at api.allaparte.com, from
+another origin, so the same app can one day ship inside the iOS app and reach
+any ensemble's server.
+
 Allaparte runs on Cloudflare rather than a VM, so there is no machine to
 maintain. A Hetzner VM running plain Node would cost about the same but needs
 OS updates, TLS, backups and restarts. The Workers Paid plan's CPU limit is

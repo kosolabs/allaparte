@@ -4,6 +4,7 @@ import { SvelteSet } from "svelte/reactivity";
 import { WebrtcProvider } from "y-webrtc";
 import * as Y from "yjs";
 import { exchangeSnapshots } from "./exchange-snapshots.js";
+import { serverUrl } from "./server-url.js";
 
 const UPLOAD_DELAY_MS = 1000;
 const STORE_PREFIX = "room/";
@@ -68,7 +69,7 @@ export class Room {
     this.doc.on("update", this.#scheduleUpload);
     addEventListener("online", this.#exchange);
     this.#provider = new WebrtcProvider(`viritura.live.${id}`, this.doc, {
-      signaling: [`${location.origin.replace(/^http/, "ws")}/live/signal`],
+      signaling: [`${serverUrl().replace(/^http/, "ws")}/live/signal`],
       peerOpts: { config: { iceServers: ICE_SERVERS } },
     });
   }
@@ -177,5 +178,5 @@ function storeName(id: string) {
 }
 
 function snapshotClient(id: string) {
-  return createHttpSnapshotClient(`/live/room/${id}/snapshot`);
+  return createHttpSnapshotClient(`${serverUrl()}/live/room/${id}/snapshot`);
 }

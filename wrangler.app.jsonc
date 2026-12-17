@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "allaparte-app",
+  "compatibility_date": "2026-11-01",
+  "routes": [{ "pattern": "app.allaparte.com", "custom_domain": true }],
+  "assets": {
+    "directory": "build",
+    "not_found_handling": "single-page-application",
+  },
+}

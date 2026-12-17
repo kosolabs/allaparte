@@ -11,9 +11,9 @@ const LOCATION_HINT = "wnam";
 export default {
   async fetch(request, env): Promise<Response> {
     const { pathname } = new URL(request.url);
-    const origin = allowedOrigin(request, env);
+    const origin = request.headers.get("Origin");
 
-    if (pathname === "/live/signal") return signal(request, env, origin);
+    if (pathname === "/live/signal") return signal(request, env);
 
     const response =
       request.method === "OPTIONS"
@@ -23,15 +23,10 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
-function signal(
-  request: Request,
-  env: Env,
-  origin: string | undefined,
-): Response | Promise<Response> {
+function signal(request: Request, env: Env): Response | Promise<Response> {
   if (request.headers.get("Upgrade") !== "websocket") {
     return new Response("Expected a WebSocket upgrade", { status: 426 });
   }
-  if (!origin) return new Response("Forbidden", { status: 403 });
   const id = env.SIGNALING.idFromName("global");
   return env.SIGNALING.get(id, { locationHint: LOCATION_HINT }).fetch(request);
 }
@@ -59,16 +54,7 @@ function route(
   return new Response("Not found", { status: 404 });
 }
 
-function allowedOrigin(request: Request, env: Env): string | undefined {
-  const origin = request.headers.get("Origin");
-  if (!origin) return undefined;
-  const allowed = [
-    new URL(request.url).origin,
-    ...env.ALLOWED_ORIGINS.split(" "),
-  ];
-  return allowed.includes(origin) ? origin : undefined;
-}
-
+/** Any app may open an ensemble on this server: its ID is the key to it. */
 function withCors(response: Response, origin: string): Response {
   const result = new Response(response.body, response);
   result.headers.set("Access-Control-Allow-Origin", origin);
