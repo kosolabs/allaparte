@@ -4,7 +4,8 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import { joinEnsemble, newEnsemble } from "#lib/ensemble-dialogs.js";
+  import { newEnsemble } from "#lib/ensemble-dialogs.js";
+  import { nearby } from "#lib/nearby.svelte.js";
   import {
     ListChecks,
     LogIn,
@@ -15,6 +16,7 @@
     Users,
   } from "@lucide/svelte";
   import { Action, Button, Dialog, getDialogs } from "kosui";
+  import JoinDialog from "./join-dialog.svelte";
   import Members from "./members.svelte";
   import PreferredParts from "./preferred-parts.svelte";
   import ShareDialog from "./share-dialog.svelte";
@@ -26,10 +28,16 @@
   let sharing = $state(false);
   let showingMembers = $state(false);
   let choosingParts = $state(false);
+  let joining = $state(false);
 
   const url = $derived(
     new URL(resolve("/e/[ensemble]", { ensemble: id }), page.url.origin).href,
   );
+
+  // Devices nearby can find the ensemble while it's being shared.
+  $effect(() => {
+    if (sharing) return nearby.advertise({ name, link: url });
+  });
 
   getCommands().offer(() => [
     ...(local
@@ -62,7 +70,7 @@
       category: "Ensembles",
       name: "Join ensemble",
       icon: LogIn,
-      callback: () => joinEnsemble(dialogs),
+      callback: () => (joining = true),
     }),
     new Action({
       id: "ensembles.new",
@@ -89,6 +97,7 @@
 </script>
 
 <ShareDialog what={name} {url} bind:open={sharing} />
+<JoinDialog bind:open={joining} />
 <Dialog bind:open={showingMembers} icon={Users} title="Members">
   <Members />
   {#snippet actions(select)}

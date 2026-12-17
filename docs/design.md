@@ -200,8 +200,9 @@ needed for merging large snapshots.
 Allaparte runs in Safari and in a thin iOS shell (`ios/`) whose `WKWebView`
 opens app.allaparte.com. The shell adds only what a web page can't have, such
 as Pencil double-tap (it passes on the musician's choice from iPad Settings)
-and opening ensemble links, which app.allaparte.com's
-`apple-app-site-association` hands to the app.
+opening ensemble links, which app.allaparte.com's
+`apple-app-site-association` hands to the app, and finding ensembles shared
+nearby over Bluetooth and peer-to-peer Wi-Fi, which needs no shared network.
 Opening the live site rather than a bundled copy keeps the library's storage
 on the app's origin and ships web changes without an App Store release. A fully
 native app is only worth it if performance demands it.
