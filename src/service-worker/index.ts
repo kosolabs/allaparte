@@ -5,7 +5,7 @@ import { self } from "$app/service-worker";
 const CACHE = `app-${version}`;
 /** Every page is the same single-page app. */
 const SHELL = "/";
-/** Static files the app doesn't fetch, such as `.DS_Store`. */
+/** Static files the app doesn't fetch, such as Cloudflare's `_headers`. */
 const SERVER_FILES = /^[._]/;
 const FILES = [
   SHELL,
