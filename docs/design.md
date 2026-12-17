@@ -43,13 +43,17 @@ survives stripping.
 ## Ensembles and access
 
 Allaparte has no accounts. Every device has a library of its own, whose
-pieces, setlists and ink stay on the device and never reach the server. The
+pieces, setlists and ink stay on the device and never reach the server
+until a piece is shared into an ensemble. The
 library is its owner's identity: it holds the member ID their ink and part
 choices are kept under, and the name they give the first time they join an
 ensemble.
 
 An ensemble is a library of music and setlists with one link. Opening the
-link joins it; every member can do everything, with no roles. Its ID is
+link joins it; every member can do everything, with no roles. Its pieces
+are the same documents as in its members' libraries, which keep them when
+they leave the ensemble. Deleting a piece from your library takes it out of
+your ensembles too, so they don't bring it back. Its ID is
 random and long enough that the link is the key, so whoever has it can read
 and change the ensemble, and Viritura's editor, which sends no cookies, needs
 nothing more. Removing a member drops their settings but keeps their ink, and

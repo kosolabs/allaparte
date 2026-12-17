@@ -15,6 +15,8 @@ export interface Piece extends Metadata {
   title: string;
   /** The names in its parts list, since it was last imported or opened. */
   parts?: string[];
+  /** In one of your ensembles, so its documents sync. */
+  shared?: boolean;
 }
 
 export class Library {
@@ -84,6 +86,22 @@ export class Library {
     this.#pieces.set(id, { ...piece, title, parts });
   }
 
+  /** How to open the piece's rooms. */
+  roomsFor(id: string): RoomOptions {
+    return { local: this.rooms.local && !this.#pieces.get(id)?.shared };
+  }
+
+  /**
+   * Puts a piece from another library in this one, as the same document.
+   * Your library marks it shared, since an ensemble has it.
+   */
+  link({ id, shared: _, ...entry }: Piece) {
+    const linked = this.rooms.local ? { ...entry, shared: true } : entry;
+    if (JSON.stringify(this.#pieces.get(id)) !== JSON.stringify(linked)) {
+      this.#pieces.set(id, linked);
+    }
+  }
+
   /** Retitles the piece in its score, open in `score`, for every library. */
   rename(id: string, score: Y.Doc, title: string) {
     renameScore(score, title);
@@ -110,7 +128,7 @@ export class Library {
     mnx: Json,
     confirm: (revision: Revision) => Promise<boolean>,
   ) {
-    const room = new Room(id, this.rooms);
+    const room = new Room(id, this.roomsFor(id));
     try {
       await room.ready;
       const current = readScore(room.doc);
@@ -163,6 +181,7 @@ export class Library {
       ...(composer && { composer }),
       ...(arranger && { arranger }),
       parts: partsOf(mnx).map((part) => part.name),
+      ...(this.#pieces.get(id)?.shared && { shared: true }),
     });
   }
 

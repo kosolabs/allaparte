@@ -7,6 +7,8 @@ export interface EnsembleSession {
   readonly id: string;
   readonly name: string;
   readonly library: Library;
+  /** Your library, which is `library` itself when it's open. */
+  readonly yours: Library;
   readonly member: Member;
 }
 

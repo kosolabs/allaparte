@@ -19,6 +19,7 @@
     id: untrack(() => id),
     name: YOUR_LIBRARY_NAME,
     library,
+    yours: library,
     get member() {
       return you!;
     },
