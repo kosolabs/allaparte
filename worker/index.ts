@@ -1,24 +1,9 @@
-import { auth } from "./auth";
-import {
-  createEnsemble,
-  joinEnsemble,
-  listEnsembles,
-  memberIdOf,
-  registerPiece,
-  removeMember,
-} from "./ensembles";
-import { isInvited } from "./invites";
 import { ROOM_NAME } from "./rooms";
-import { readSession, sessionCookie, type Session } from "./session";
 import { getSound } from "./sounds";
 
 export { RoomSnapshot } from "./room-snapshot";
 export { Signaling } from "./signaling";
 
-const ID = "([a-z2-9]{16})";
-const JOIN = new RegExp(`^/api/ensembles/${ID}/join$`);
-const PIECE = new RegExp(`^/api/ensembles/${ID}/pieces/${ID}$`);
-const MEMBER = new RegExp(`^/api/ensembles/${ID}/members/${ID}$`);
 const SNAPSHOT = new RegExp(`^/live/room/(${ROOM_NAME})/snapshot$`);
 const SOUND = /^\/sounds\/([^/]+)$/;
 const LOCATION_HINT = "wnam";
@@ -51,11 +36,11 @@ function signal(
   return env.SIGNALING.get(id, { locationHint: LOCATION_HINT }).fetch(request);
 }
 
-async function route(
+function route(
   request: Request,
   env: Env,
   pathname: string,
-): Promise<Response> {
+): Response | Promise<Response> {
   const snapshot = SNAPSHOT.exec(pathname);
   if (snapshot) {
     const id = env.SNAPSHOTS.idFromName(snapshot[1]);
@@ -66,74 +51,12 @@ async function route(
   const sound = SOUND.exec(pathname);
   if (sound && request.method === "GET") return getSound(env.SOUNDS, sound[1]);
 
-  if (pathname.startsWith("/auth/")) {
-    const response = await auth(request, env, pathname);
-    if (response) return response;
-  }
-
-  if (pathname.startsWith("/api/")) {
-    const session = await readSession(request, env);
-    if (!session) return new Response("Sign in first", { status: 401 });
-    return api(request, env, pathname, session);
+  if (pathname === "/auth/me") {
+    // Viritura's editor asks, and has no accounts of its own here.
+    return Response.json({ authenticated: false, user: null });
   }
 
   return new Response("Not found", { status: 404 });
-}
-
-async function api(
-  request: Request,
-  env: Env,
-  pathname: string,
-  session: Session,
-): Promise<Response> {
-  if (pathname === "/api/me" && request.method === "GET") {
-    const { id, name, email, picture } = session;
-    const invited = await isInvited(env.DB, session);
-    return Response.json(
-      { id, name, email, picture, invited },
-      {
-        headers: { "Set-Cookie": await sessionCookie(request, env, session) },
-      },
-    );
-  }
-
-  if (pathname === "/api/ensembles") {
-    if (request.method === "GET") return listEnsembles(env.DB, session.id);
-    if (request.method === "POST") {
-      if (!(await isInvited(env.DB, session))) {
-        return new Response("Allaparte is currently invite-only", {
-          status: 403,
-        });
-      }
-      const { name } = await request.json<{ name?: unknown }>();
-      return createEnsemble(env.DB, session.id, name);
-    }
-  }
-
-  const join = JOIN.exec(pathname);
-  if (join && request.method === "POST") {
-    return joinEnsemble(env.DB, join[1], session.id);
-  }
-
-  const piece = PIECE.exec(pathname);
-  if (piece && request.method === "PUT") {
-    if (!(await memberIdOf(env.DB, piece[1], session.id))) return forbidden();
-    return registerPiece(env.DB, piece[1], piece[2]);
-  }
-
-  const member = MEMBER.exec(pathname);
-  if (member && request.method === "DELETE") {
-    if (!(await memberIdOf(env.DB, member[1], session.id))) return forbidden();
-    return removeMember(env.DB, member[1], member[2]);
-  }
-
-  return new Response("Not found", { status: 404 });
-}
-
-function forbidden() {
-  return new Response("Only the ensemble's members can do that", {
-    status: 403,
-  });
 }
 
 function allowedOrigin(request: Request, env: Env): string | undefined {

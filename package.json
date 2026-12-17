@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "pnpm run \"/^dev:/\"",
     "dev:app": "vite dev",
-    "dev:server": "wrangler d1 migrations apply allaparte --local && wrangler dev --port 8787 --assets static --infer-origin-from-routes=false",
+    "dev:server": "wrangler dev --port 8787 --assets static --infer-origin-from-routes=false",
     "dev:editor": "cd vendor/viritura && BROWSER=none VITE_VIRITURA_API_BASE_URL=http://localhost:8787 pnpm dev:editor",
     "build": "vite build",
     "preview": "vite preview",
@@ -21,7 +21,7 @@
     "render:compare": "tsx tools/render-compare/compare.ts",
     "render:musicxml": "tsx tools/render-musicxml/render.ts",
     "export:musescore": "tsx tools/export-musescore/export.ts",
-    "deploy:app": "wrangler d1 migrations apply allaparte --remote && wrangler deploy",
+    "deploy:app": "wrangler deploy",
     "deploy:editor": "wrangler deploy --config wrangler.editor.jsonc",
     "deploy:landing": "wrangler deploy --config wrangler.landing.jsonc",
     "build:editor": "cd vendor/viritura && VIRITURA_EXTERNAL_SOUNDFONT=true VITE_VIRITURA_API_BASE_URL=https://editor.allaparte.com pnpm --filter @viritura/editor build",
@@ -37,7 +37,6 @@
   },
   "dependencies": {
     "@lucide/svelte": "^1.1.0",
-    "jose": "^6.3.0",
     "kosui": "github:kosolabs/kosui#ca304588194cf7bfbd8e3c15e8057313c2a386e5",
     "perfect-freehand": "^1.2.3",
     "uqr": "^0.1.3",

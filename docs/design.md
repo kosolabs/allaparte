@@ -139,17 +139,15 @@ flowchart TB
 
   subgraph Cloudflare
     Static["Static assets: app, editor and landing page"]
-    Worker["Worker: sign-in, ensemble API"]
+    Worker["Worker: routes to signaling and snapshots"]
     Signaling["Durable Object: signaling (one)"]
     Snapshots["Durable Objects: snapshot store (one per room)"]
-    D1[("D1: ensembles, rooms, memberships")]
-    R2[("R2: original files, SoundFont")]
+    R2[("R2: SoundFont")]
   end
 
   Device <-->|"live edits: WebRTC, device to device"| Editor
   Device -->|"HTTPS + signaling"| Cloudflare
   Editor -->|"HTTPS + signaling"| Cloudflare
-  Worker --> D1
   Worker --> R2
 ```
 
@@ -197,10 +195,9 @@ needed for merging large snapshots.
 
 Allaparte runs in Safari and in a thin iOS shell (`ios/`) whose `WKWebView`
 opens app.allaparte.com. The shell adds only what a web page can't have, such
-as Pencil double-tap (it passes on the musician's choice from iPad Settings)
-and signing in through iOS's sheet, since a web view can't use passkeys for
-other sites. Opening the live site rather than a bundled copy keeps cookies on
-the app's origin and ships web changes without an App Store release. A fully
+as Pencil double-tap (it passes on the musician's choice from iPad Settings).
+Opening the live site rather than a bundled copy keeps the library's storage
+on the app's origin and ships web changes without an App Store release. A fully
 native app is only worth it if performance demands it.
 
 ## Rendering and Viritura
