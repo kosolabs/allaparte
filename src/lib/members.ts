@@ -33,7 +33,7 @@ export class Members {
     );
   }
 
-  /** Lists a member under their account's current name. */
+  /** Lists a member under their current name. */
   join({ id, name }: Member) {
     setChanged(this.#names, id, { name });
   }

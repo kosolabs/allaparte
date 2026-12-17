@@ -42,28 +42,18 @@ survives stripping.
 
 ## Ensembles and access
 
-WorkOS AuthKit signs people in; Allaparte runs no login of its own. The
-session lasts six months, renewed whenever the app opens, and offline the app
-opens as the account last signed in, so an expired login never stops a
-musician opening music.
-
-Every device has a library of its own, which needs no account. Its pieces,
-setlists and ink stay on the device and never reach the server. Sharing music
-means signing in and starting an ensemble, which is free.
-
-During alpha Allaparte is invite-only, for an air of exclusivity rather than
-any technical limit. An account is invited when its email is on the invite
-list or once it has opened an ensemble's link, so a band joins without
-inviting each musician.
+Allaparte has no accounts. Every device has a library of its own, whose
+pieces, setlists and ink stay on the device and never reach the server. The
+library is its owner's identity: it holds the member ID their ink and part
+choices are kept under, and the name they give the first time they join an
+ensemble.
 
 An ensemble is a library of music and setlists with one link. Opening the
-link makes the account a member; every member can do everything, with no
-roles. Removing a member drops their settings but keeps their ink, and
+link joins it; every member can do everything, with no roles. Its ID is
+random and long enough that the link is the key, so whoever has it can read
+and change the ensemble, and Viritura's editor, which sends no cookies, needs
+nothing more. Removing a member drops their settings but keeps their ink, and
 doesn't lock them out: the link joins them again.
-
-The ensemble API requires a signed-in account. Live documents are reached by
-room ID alone, because Viritura's editor sends no cookies; so whoever has an
-ensemble's link can read its library.
 
 Ensembles bring their own arrangements and are responsible for what they make
 available.

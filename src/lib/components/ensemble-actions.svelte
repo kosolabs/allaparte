@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { signOut } from "#lib/account.js";
   import { getCommands } from "#lib/commands.svelte.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { goto } from "$app/navigation";
@@ -8,7 +7,6 @@
   import {
     LibraryBig,
     ListChecks,
-    LogOut,
     QrCode,
     Settings,
     Users,
@@ -63,23 +61,12 @@
       callback: () => goto(resolve("/ensembles")),
     }),
     new Action({
-      id: "account.settings",
-      category: "Account",
+      id: "settings",
+      category: "Settings",
       name: "Settings",
       icon: Settings,
       callback: () => goto(resolve("/settings")),
     }),
-    ...(local
-      ? []
-      : [
-          new Action({
-            id: "account.sign-out",
-            category: "Account",
-            name: "Sign out",
-            icon: LogOut,
-            callback: signOut,
-          }),
-        ]),
   ]);
 </script>
 

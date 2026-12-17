@@ -1,6 +1,5 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import AccountGate from "#lib/components/account-gate.svelte";
   import EnsembleGate from "#lib/components/ensemble-gate.svelte";
   import YourLibraryGate from "#lib/components/your-library-gate.svelte";
   import { yourLibraryId } from "#lib/your-library.js";
@@ -15,10 +14,8 @@
       {@render children()}
     </YourLibraryGate>
   {:else}
-    <AccountGate>
-      <EnsembleGate id={page.params.ensemble!}>
-        {@render children()}
-      </EnsembleGate>
-    </AccountGate>
+    <EnsembleGate id={page.params.ensemble!}>
+      {@render children()}
+    </EnsembleGate>
   {/if}
 {/key}

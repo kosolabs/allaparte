@@ -23,7 +23,7 @@ export function keepMusicDownloaded() {
 }
 
 async function downloadMusic() {
-  for (const ensemble of await yourEnsembles()) {
+  for (const ensemble of yourEnsembles()) {
     const library = await catchUp(ensemble.id);
     for (const id of piecesOf(library).keys()) {
       await catchUp(id);
