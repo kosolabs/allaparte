@@ -109,9 +109,11 @@ and described in its `tools/render-report/README.md`. All of them, and
 
 ## Deploying
 
-Allaparte runs on Cloudflare: the app and its server at `app.allaparte.com`,
-Viritura's editor at `editor.allaparte.com`, and the landing page (`landing/`) at
-`allaparte.com`. Merging to `main` deploys all three, once the tests pass.
+Allaparte runs on Cloudflare: the app at `app.allaparte.com`, its server at
+`api.allaparte.com`, Viritura's editor at `editor.allaparte.com`, and the landing
+page (`landing/`) at `allaparte.com`. Merging to `main` deploys all four, once
+the tests pass. The app reaches the server at the address its build is given in
+`VITE_SERVER_URL`, or else at its own origin, as `pnpm dev` does.
 
 Setting up a new Cloudflare account, before the first deploy:
 

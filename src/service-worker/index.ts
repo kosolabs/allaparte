@@ -5,9 +5,7 @@ import { self } from "$app/service-worker";
 const CACHE = `app-${version}`;
 /** Every page is the same single-page app. */
 const SHELL = "/";
-/** Paths the server answers, which must never come from the cache. */
-const SERVER_PATHS = ["/auth/", "/live/", "/sounds/"];
-/** Static files the app doesn't fetch, such as Cloudflare's `_headers`. */
+/** Static files the app doesn't fetch, such as `.DS_Store`. */
 const SERVER_FILES = /^[._]/;
 const FILES = [
   SHELL,
@@ -40,7 +38,6 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== location.origin) return;
-  if (SERVER_PATHS.some((path) => url.pathname.startsWith(path))) return;
 
   const key = request.mode === "navigate" ? SHELL : url.pathname;
   event.respondWith(

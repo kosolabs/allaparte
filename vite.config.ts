@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vitest/config";
 
 const server = { target: "http://localhost:8787", ws: true };
-const proxy = { "/api": server, "/auth": server, "/live": server };
+const proxy = { "/live": server };
 
 export default defineConfig({
   plugins: [

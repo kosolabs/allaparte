@@ -4,7 +4,7 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "routes": [
-    { "pattern": "app.allaparte.com", "custom_domain": true },
+    { "pattern": "api.allaparte.com", "custom_domain": true },
     { "pattern": "editor.allaparte.com/auth/*", "zone_name": "allaparte.com" },
     { "pattern": "editor.allaparte.com/live/*", "zone_name": "allaparte.com" },
     {
@@ -12,12 +12,6 @@
       "zone_name": "allaparte.com",
     },
   ],
-  "assets": {
-    "directory": "build",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/auth/*", "/live/*", "/sounds/*"],
-  },
-  "vars": { "ALLOWED_ORIGINS": "http://localhost:5173" },
   "r2_buckets": [{ "binding": "SOUNDS", "bucket_name": "allaparte-sounds" }],
   "durable_objects": {
     "bindings": [

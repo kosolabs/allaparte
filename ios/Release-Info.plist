@@ -5,6 +5,7 @@
 	<key>WKAppBoundDomains</key>
 	<array>
 		<string>app.allaparte.com</string>
+		<string>api.allaparte.com</string>
 	</array>
 </dict>
 </plist>
