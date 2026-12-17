@@ -8,7 +8,7 @@ import { partsOf } from "./parts-shown.js";
 import { revise, type Revision } from "./revision.js";
 import { Room, type RoomOptions } from "./room.js";
 import { Setlists } from "./setlists.js";
-import { addRemovedBars, readScore, writeScore } from "./score.js";
+import { addRemovedBars, readScore, renameScore, writeScore } from "./score.js";
 
 export interface Piece extends Metadata {
   id: string;
@@ -58,12 +58,29 @@ export class Library {
     return [...names].sort((a, b) => a.localeCompare(b));
   }
 
-  /** Keeps the piece's part names current with its score. */
-  recordParts(id: string, mnx: Json) {
+  /**
+   * Keeps the piece's title and part names current with its score, which
+   * other libraries with the piece may have changed.
+   */
+  recordScore(id: string, mnx: Json) {
     const piece = this.#pieces.get(id);
+    if (!piece) return;
+    const title = readMetadata(mnx).title ?? piece.title;
     const parts = partsOf(mnx).map((part) => part.name);
-    if (!piece || JSON.stringify(piece.parts) === JSON.stringify(parts)) return;
-    this.#pieces.set(id, { ...piece, parts });
+    if (
+      title === piece.title &&
+      JSON.stringify(piece.parts) === JSON.stringify(parts)
+    ) {
+      return;
+    }
+    this.#pieces.set(id, { ...piece, title, parts });
+  }
+
+  /** Retitles the piece in its score, open in `score`, for every library. */
+  rename(id: string, score: Y.Doc, title: string) {
+    renameScore(score, title);
+    const piece = this.#pieces.get(id);
+    if (piece) this.#pieces.set(id, { ...piece, title });
   }
 
   async add(mnx: Json, fallbackTitle: string) {
