@@ -190,7 +190,8 @@ needed for merging large snapshots.
   a time. An upload is merged into the stored state rather than replacing it,
   and Viritura's host claim (`_meta.hostClientId`) is deleted, since it would
   otherwise lock later editors out.
-- Signaling and snapshots accept only rooms registered to an ensemble.
+- Signaling and snapshots accept any room. Its ID is random and long enough
+  that knowing it is the key to it.
 - `/auth/me` answers "signed out", because the self-hosted editor sends its
   account checks there.
 - The editor's content security policy allows only its own address, so
