@@ -8,7 +8,7 @@ import {
   removeMember,
 } from "./ensembles";
 import { isInvited } from "./invites";
-import { isRegistered, ROOM_NAME } from "./rooms";
+import { ROOM_NAME } from "./rooms";
 import { readSession, sessionCookie, type Session } from "./session";
 import { getSound } from "./sounds";
 
@@ -57,7 +57,7 @@ async function route(
   pathname: string,
 ): Promise<Response> {
   const snapshot = SNAPSHOT.exec(pathname);
-  if (snapshot && (await isRegistered(env.DB, snapshot[1]))) {
+  if (snapshot) {
     const id = env.SNAPSHOTS.idFromName(snapshot[1]);
     const stub = env.SNAPSHOTS.get(id, { locationHint: LOCATION_HINT });
     return stub.fetch(request);

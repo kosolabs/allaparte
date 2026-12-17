@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { isRegistered, ROOM_NAME } from "./rooms";
+import { ROOM_NAME } from "./rooms";
 
 const TOPIC = new RegExp(`^viritura\\.live\\.(${ROOM_NAME})$`);
 const MAX_TOPICS_PER_CONNECTION = 32;
@@ -41,10 +41,7 @@ export class Signaling extends DurableObject<Env> {
     const message = parse(data);
     switch (message?.type) {
       case "subscribe":
-        // A peer announces itself right after subscribing.
-        return this.ctx.blockConcurrencyWhile(() =>
-          this.#subscribe(socket, strings(message.topics)),
-        );
+        return this.#subscribe(socket, strings(message.topics));
       case "unsubscribe":
         return this.#unsubscribe(socket, strings(message.topics));
       case "publish":
@@ -56,14 +53,10 @@ export class Signaling extends DurableObject<Env> {
     socket.close();
   }
 
-  async #subscribe(socket: WebSocket, topics: string[]): Promise<void> {
-    const allowed: string[] = [];
-    for (const topic of topics.slice(0, MAX_TOPICS_PER_CONNECTION)) {
-      const room = TOPIC.exec(topic)?.[1];
-      if (room && (await isRegistered(this.env.DB, room))) {
-        allowed.push(topic);
-      }
-    }
+  #subscribe(socket: WebSocket, topics: string[]) {
+    const allowed = topics
+      .slice(0, MAX_TOPICS_PER_CONNECTION)
+      .filter((topic) => TOPIC.test(topic));
     const merged = [...new Set([...topicsOf(socket), ...allowed])];
     setTopics(socket, merged.slice(0, MAX_TOPICS_PER_CONNECTION));
   }
