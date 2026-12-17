@@ -6,7 +6,7 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import {
-    House,
+    LibraryBig,
     ListChecks,
     LogOut,
     QrCode,
@@ -58,9 +58,9 @@
     new Action({
       id: "ensemble.all",
       category: "Ensemble",
-      name: "Home",
-      icon: House,
-      callback: () => goto(resolve("/")),
+      name: "Your ensembles",
+      icon: LibraryBig,
+      callback: () => goto(resolve("/ensembles")),
     }),
     new Action({
       id: "account.settings",

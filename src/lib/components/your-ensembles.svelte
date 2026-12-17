@@ -41,7 +41,7 @@
 </script>
 
 <TopAppBar>
-  <h1 class="truncate">Allaparte</h1>
+  <h1 class="truncate">Your ensembles</h1>
   {#snippet trailing()}
     {#if account?.invited}
       <Button variant="filled" icon={Plus} onclick={create}>New ensemble</Button

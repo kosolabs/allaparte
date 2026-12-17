@@ -1,9 +1,9 @@
 <script lang="ts">
   import { currentAccount } from "#lib/account.js";
-  import Home from "#lib/components/home.svelte";
+  import YourEnsembles from "#lib/components/your-ensembles.svelte";
   import { CircularProgress } from "kosui";
 
-  // Offline on a device no one has signed in on, its library still opens.
+  // Signed out or offline, the page still opens, with Your library.
   const account = currentAccount().catch(() => undefined);
 </script>
 
@@ -14,5 +14,5 @@
     aria-label="Loading"
   />
 {:then account}
-  <Home {account} />
+  <YourEnsembles {account} />
 {/await}
