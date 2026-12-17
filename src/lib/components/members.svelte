@@ -16,7 +16,7 @@
       icon: UserMinus,
       title: leaving ? `Leave ${name}?` : `Remove ${member.name}?`,
       message: leaving
-        ? "It leaves your ensembles. Opening its link again joins it again."
+        ? "Its pieces stay in your library. Opening its link again joins it again."
         : "Their part choices go with them. Opening the ensemble again joins them again.",
       acceptText: leaving ? "Leave" : "Remove",
     });
