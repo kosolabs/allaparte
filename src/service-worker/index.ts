@@ -6,7 +6,7 @@ const CACHE = `app-${version}`;
 /** Every page is the same single-page app. */
 const SHELL = "/";
 /** Paths the server answers, which must never come from the cache. */
-const SERVER_PATHS = ["/api/", "/auth/", "/live/", "/sounds/"];
+const SERVER_PATHS = ["/auth/", "/live/", "/sounds/"];
 /** Static files the app doesn't fetch, such as Cloudflare's `_headers`. */
 const SERVER_FILES = /^[._]/;
 const FILES = [

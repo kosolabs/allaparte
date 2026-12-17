@@ -15,22 +15,9 @@
   "assets": {
     "directory": "build",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/auth/*", "/live/*", "/sounds/*"],
+    "run_worker_first": ["/auth/*", "/live/*", "/sounds/*"],
   },
-  "vars": {
-    "ALLOWED_ORIGINS": "http://localhost:5173",
-    "LOGIN": "workos",
-    "WORKOS_CLIENT_ID": "client_01M99CQ9CGM04BPD9ZM8Y7CJZN",
-  },
-  "secrets": { "required": ["SESSION_SECRET", "WORKOS_API_KEY"] },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "allaparte",
-      "database_id": "624c2af9-0bec-4b23-b707-499e70ebe286",
-      "preview_database_id": "local",
-    },
-  ],
+  "vars": { "ALLOWED_ORIGINS": "http://localhost:5173" },
   "r2_buckets": [{ "binding": "SOUNDS", "bucket_name": "allaparte-sounds" }],
   "durable_objects": {
     "bindings": [

@@ -40,23 +40,9 @@ pnpm dev
 ```
 
 `pnpm dev` runs the app, a local copy of its server, and Viritura's editor
-(for a piece's **Edit in Viritura** button). The server signs in through
-WorkOS's staging environment. Put its credentials in `.env`:
-
-```bash
-WORKOS_CLIENT_ID=client_…
-WORKOS_API_KEY=sk_test_…
-SESSION_SECRET=dev
-```
-
-Staging needs `http://localhost:5180/auth/callback` as a redirect URI, and
-`http://localhost:5180/` as a sign-out redirect, plus the same with the Mac's
-`.local` name for testing from other devices.
-
-To test with several accounts, run the server with `pnpm dev:server --var
-LOGIN:dev` (and the app with `pnpm dev:app`, and the editor with `pnpm
-dev:editor` if you need it). Signing in then asks only for a name, and anyone
-can be anyone.
+(for a piece's **Edit in Viritura** button). To test as several musicians, open
+the app in separate browser profiles or private windows: each has a library,
+and so a musician, of its own.
 
 Run `pnpm build:viritura` again whenever `vendor/viritura` changes.
 `pnpm test` builds, checks, lints and tests.
@@ -125,40 +111,16 @@ and described in its `tools/render-report/README.md`. All of them, and
 
 Allaparte runs on Cloudflare: the app and its server at `app.allaparte.com`,
 Viritura's editor at `editor.allaparte.com`, and the landing page (`landing/`) at
-`allaparte.com`. Merging to `main` deploys all three, once the tests pass. D1 migrations apply before the new server starts, so they must
-also work with the old one.
+`allaparte.com`. Merging to `main` deploys all three, once the tests pass.
 
 Setting up a new Cloudflare account, before the first deploy:
 
 ```bash
-pnpm exec wrangler d1 create allaparte --location wnam
 pnpm exec wrangler r2 bucket create allaparte-sounds --location wnam
 pnpm exec wrangler r2 object put allaparte-sounds/Shan-SGM-Pro-15.sf2 --remote \
   --file vendor/viritura/packages/audio/assets/sounds/Shan-SGM-Pro-15.sf2
 ```
 
-Put the database's ID in `wrangler.jsonc`.
-
-Sign-in goes through [WorkOS AuthKit](https://workos.com/docs/authkit). In the
-WorkOS dashboard, add `https://app.allaparte.com/auth/callback` as a redirect
-URI and `https://app.allaparte.com/` as the sign-out redirect, and turn on the
-sign-in methods. Put the client ID in `wrangler.jsonc` as `WORKOS_CLIENT_ID`,
-then set the two secrets:
-
-```bash
-pnpm exec wrangler secret put WORKOS_API_KEY
-openssl rand -base64 32 | pnpm exec wrangler secret put SESSION_SECRET
-```
-
-Changing `SESSION_SECRET` signs everyone out.
-
-Allaparte is invite-only. To invite someone:
-
-```bash
-pnpm exec wrangler d1 execute allaparte --remote \
-  --command "INSERT INTO invites (email) VALUES ('ana@example.com')"
-```
-
-In the `allaparte-release` GitHub
-environment, set the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`,
-an account API token that can edit Workers, Workers routes and D1.
+In the `allaparte-release` GitHub environment, set the secrets
+`CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, an account API token that
+can edit Workers and Workers routes.

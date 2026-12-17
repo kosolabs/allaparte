@@ -34,7 +34,6 @@
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME[config=Debug]": "AppIconDev",
         "ASSETCATALOG_COMPILER_APPICON_NAME[config=Release]": "AppIcon",
-        "CODE_SIGN_ENTITLEMENTS[config=Release]": "Allaparte/Allaparte.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "A5S59GAS97",
@@ -50,7 +49,7 @@
         "INFOPLIST_KEY_UIStatusBarStyle": "UIStatusBarStyleDefault",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad": "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone": "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight",
-        "IPHONEOS_DEPLOYMENT_TARGET": "17.4",
+        "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
         "LD_RUNPATH_SEARCH_PATHS": "@executable_path/Frameworks",
         "MARKETING_VERSION": "1.0",
         "PRODUCT_BUNDLE_IDENTIFIER[config=Debug]": "com.kosolabs.Allaparte.dev",
