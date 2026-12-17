@@ -1,17 +1,16 @@
 <script lang="ts">
-  import type { Account } from "#lib/account.js";
   import { DeviceSettings } from "#lib/device-settings.js";
   import sample from "#lib/sample-score.mnx?raw";
   import { boundViewSettings, changeViewSetting } from "#lib/view-settings.js";
   import { ArrowLeft } from "@lucide/svelte";
   import { Button, TopAppBar } from "kosui";
-  import AccountMenu from "./account-menu.svelte";
+  import AppMenu from "./app-menu.svelte";
   import ChordSymbolSettings from "./chord-symbol-settings.svelte";
   import ScorePreview from "./score-preview.svelte";
   import ThemeSetting from "./theme-setting.svelte";
   import ViewSettingsControls from "./view-settings-controls.svelte";
 
-  const { account, back }: { account?: Account; back: () => void } = $props();
+  const { back }: { back: () => void } = $props();
 
   const deviceSettings = new DeviceSettings(localStorage);
   const mnx = JSON.parse(sample);
@@ -38,7 +37,7 @@
     {/snippet}
     <h1 class="truncate">Settings</h1>
     {#snippet trailing()}
-      <AccountMenu {account} />
+      <AppMenu />
     {/snippet}
   </TopAppBar>
   <div class="flex min-h-0 flex-1 flex-col md:flex-row">

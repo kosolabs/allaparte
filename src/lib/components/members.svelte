@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
-  import { forgetEnsemble, removeMember } from "#lib/ensemble.js";
+  import { forgetEnsemble } from "#lib/ensemble.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import type { Member } from "#lib/members.js";
   import { UserMinus } from "@lucide/svelte";
@@ -15,19 +15,12 @@
     const confirmed = await dialogs.confirm({
       icon: UserMinus,
       title: leaving ? `Leave ${name}?` : `Remove ${member.name}?`,
-      message: `${leaving ? "It leaves your" : "It leaves their"} home page. Opening its link again joins it again.`,
+      message: leaving
+        ? "It leaves your ensembles. Opening its link again joins it again."
+        : "Their part choices go with them. Opening the ensemble again joins them again.",
       acceptText: leaving ? "Leave" : "Remove",
     });
     if (!confirmed) return;
-    try {
-      await removeMember(id, member.id);
-    } catch (cause) {
-      await dialogs.alert({
-        title: "Couldn't do that",
-        message: String(cause),
-      });
-      return;
-    }
     library.members.remove(member.id);
     if (leaving) {
       forgetEnsemble(id);

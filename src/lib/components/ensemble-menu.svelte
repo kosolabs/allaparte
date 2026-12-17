@@ -19,7 +19,7 @@
       <ChevronDown class="shrink-0" size={20} />
     </button>
   {/snippet}
-  {#each ["Ensemble", "Account"] as category, index (category)}
+  {#each ["Ensemble", "Settings"] as category, index (category)}
     {#if index > 0}<MenuDivider />{/if}
     {#each commands.in(category) as action (action.id)}
       <MenuItem onSelect={action.callback}>

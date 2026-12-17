@@ -11,7 +11,7 @@
   const library = untrack(() => new Library(id, { local: true }));
   let you = $state.raw<Member>();
   const ready = library.ready.then(() => {
-    you = { id: library.ownerId(), name: "You" };
+    you = { id: library.owner().id, name: "You" };
   });
   onDestroy(() => library.close());
 

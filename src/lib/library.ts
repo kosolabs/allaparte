@@ -22,14 +22,12 @@ export class Library {
   readonly setlists: Setlists;
   /** How to open its pieces' rooms. */
   readonly rooms: RoomOptions;
-  readonly #ensembleId: string;
   readonly #room: Room;
   readonly #subscribe: () => void;
 
-  constructor(ensembleId: string, rooms: RoomOptions) {
-    this.#ensembleId = ensembleId;
+  constructor(id: string, rooms: RoomOptions) {
     this.rooms = rooms;
-    this.#room = new Room(ensembleId, rooms);
+    this.#room = new Room(id, rooms);
     this.#subscribe = docSubscriber(this.#room.doc);
     this.members = new Members(this.#room.doc);
     this.setlists = new Setlists(this.#room.doc, (id) => this.#pieces.has(id));
@@ -37,6 +35,16 @@ export class Library {
 
   get ready() {
     return this.#room.ready;
+  }
+
+  /** An ensemble's name, which everyone in it sees. */
+  get name(): string | undefined {
+    this.#subscribe();
+    return this.#about.get("name");
+  }
+
+  set name(name: string) {
+    this.#about.set("name", name);
   }
 
   piece(id: string): Piece | undefined {
@@ -85,8 +93,6 @@ export class Library {
 
   async add(mnx: Json, fallbackTitle: string) {
     const id = generateRoomId();
-    if (!this.rooms.local) await register(this.#ensembleId, id);
-
     const room = new Room(id, this.rooms);
     await room.ready;
     writeScore(room.doc, mnx);
@@ -122,18 +128,23 @@ export class Library {
   }
 
   /**
-   * The member ID of whoever the library belongs to, made the first time
-   * it's asked for. It's kept in the library, so a copy of the library on
-   * another device is the same musician.
+   * Whoever the library belongs to: their member ID, made the first time
+   * it's asked for, and their name once they've given it. It's kept in the
+   * library, so a copy of the library on another device is the same
+   * musician.
    */
-  ownerId(): string {
+  owner(): { id: string; name?: string } {
     const owner = this.#room.doc.getMap<string>("owner");
     let id = owner.get("id");
     if (!id) {
       id = generateRoomId();
       owner.set("id", id);
     }
-    return id;
+    return { id, name: owner.get("name") };
+  }
+
+  nameOwner(name: string) {
+    this.#room.doc.getMap<string>("owner").set("name", name);
   }
 
   /** Takes a piece out of the library. Its score document stays stored. */
@@ -155,6 +166,10 @@ export class Library {
     });
   }
 
+  get #about() {
+    return this.#room.doc.getMap<string>("about");
+  }
+
   get #pieces() {
     return piecesOf(this.#room.doc);
   }
@@ -163,14 +178,4 @@ export class Library {
 /** The pieces in a library document, by ID. */
 export function piecesOf(doc: Y.Doc) {
   return doc.getMap<Omit<Piece, "id">>("pieces");
-}
-
-async function register(ensembleId: string, pieceId: string) {
-  const response = await fetch(
-    `/api/ensembles/${ensembleId}/pieces/${pieceId}`,
-    {
-      method: "PUT",
-    },
-  );
-  if (!response.ok) throw new Error("The server didn't accept the piece.");
 }
