@@ -24,7 +24,9 @@ struct WebAppView: UIViewRepresentable {
         let configuration = WKWebViewConfiguration()
         configuration.limitsNavigationsToAppBoundDomains =
             Bundle.main.object(forInfoDictionaryKey: "WKAppBoundDomains") != nil
+        configuration.userContentController.add(context.coordinator.nearby, name: "nearby")
         let webView = WKWebView(frame: .zero, configuration: configuration)
+        context.coordinator.nearby.webView = webView
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         let pencil = UIPencilInteraction()
@@ -49,6 +51,7 @@ final class WebAppCoordinator: NSObject {
     private let home: URL
     /// The last link the app was opened with, once the web view has loaded it.
     var link: OpenedLink?
+    let nearby = Nearby()
 
     init(home: URL) {
         self.home = home

@@ -2,12 +2,17 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_allaparte-ens._tcp</string>
+		<string>_allaparte-ens._udp</string>
+	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Opens Allaparte from a development server on your network.</string>
+	<string>Opens Allaparte from a development server on your network, and finds ensembles being shared on iPads and iPhones nearby.</string>
 </dict>
 </plist>

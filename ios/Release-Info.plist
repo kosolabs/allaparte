@@ -2,6 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_allaparte-ens._tcp</string>
+		<string>_allaparte-ens._udp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Finds ensembles being shared on iPads and iPhones nearby.</string>
 	<key>WKAppBoundDomains</key>
 	<array>
 		<string>app.allaparte.com</string>
