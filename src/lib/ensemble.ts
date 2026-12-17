@@ -1,5 +1,7 @@
 import { generateRoomId } from "#viritura/crdt/roomId.ts";
-import { Library } from "./library.js";
+import { inkRoomId } from "./ink.svelte.js";
+import { Library, type Piece } from "./library.js";
+import { catchUp } from "./room.js";
 
 /** An ensemble this device has joined. */
 export interface Ensemble {
@@ -37,6 +39,45 @@ export async function createEnsemble(name: string): Promise<string> {
 
 export function rememberEnsemble({ id, name }: Ensemble) {
   localStorage.setItem(ensembleKey(id), JSON.stringify({ name }));
+}
+
+/** Your ensembles that have the piece, as this device last saw them. */
+export async function ensemblesWith(pieceId: string): Promise<Ensemble[]> {
+  const found = [];
+  for (const ensemble of yourEnsembles()) {
+    const library = new Library(ensemble.id, { local: true });
+    await library.ready;
+    if (library.piece(pieceId)) found.push(ensemble);
+    await library.close();
+  }
+  return found;
+}
+
+/**
+ * Takes a piece out of ensembles. The change reaches the server now if it
+ * can, and otherwise the next time the ensemble opens.
+ */
+export async function removeFromEnsembles(
+  pieceId: string,
+  ensembles: Ensemble[],
+) {
+  for (const { id } of ensembles) {
+    const library = new Library(id, { local: false });
+    await library.ready;
+    library.remove(pieceId);
+    await library.close();
+  }
+}
+
+/**
+ * Adds a piece from your library to an ensemble, sending its score and ink
+ * to the server so the ensemble's other devices can fetch them.
+ */
+export async function share(piece: Piece, ensemble: Library) {
+  ensemble.link(piece);
+  for (const room of [piece.id, inkRoomId(piece.id)]) {
+    (await catchUp(room)).destroy();
+  }
 }
 
 /** Forgets an ensemble this device has left. */

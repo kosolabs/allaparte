@@ -10,10 +10,12 @@ it stay on the device. To share music with a band:
 
 1. **Create an ensemble** from Your ensembles, in the library's menu, and
    share its link with the band.
-2. **Import pieces** by dropping MNX or MusicXML files (`.musicxml` or `.mxl`,
-   full scores rather than separate parts) onto the ensemble. For a MuseScore
+2. **Add pieces** from your library with the button beside Import, or import
+   them into the ensemble by dropping MNX or MusicXML files (`.musicxml` or
+   `.mxl`, full scores rather than separate parts) onto it. For a MuseScore
    chart, run `pnpm export:musescore Song.mscz` and drop the `Song.mnx` it
-   writes.
+   writes. Every piece in an ensemble is in its members' libraries too, and
+   stays there when it leaves the ensemble.
 3. **Build setlists**, with optional set breaks and notes.
 4. **Musicians join** by opening the link or scanning the QR code Share shows,
    and choose their parts under Your parts.

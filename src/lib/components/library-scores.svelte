@@ -1,12 +1,13 @@
 <script lang="ts">
   import OfflineStatus from "#lib/components/offline-status.svelte";
+  import { share } from "#lib/ensemble.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { getCommands } from "#lib/commands.svelte.js";
   import type { Importer } from "#lib/importer.svelte.js";
   import { matches } from "#lib/search.js";
   import { resolve } from "$app/paths";
-  import { Upload } from "@lucide/svelte";
-  import { Alert, Button, Input, List, ListItem } from "kosui";
+  import { LibraryBig, Upload } from "@lucide/svelte";
+  import { Alert, Button, Input, List, ListItem, Menu, MenuItem } from "kosui";
 
   interface Props {
     importer: Importer;
@@ -16,7 +17,7 @@
 
   const { importer, currentId }: Props = $props();
 
-  const { id: ensemble, library } = getEnsembleSession();
+  const { id: ensemble, library, yours } = getEnsembleSession();
   const commands = getCommands();
 
   let query = $state("");
@@ -25,6 +26,11 @@
     library.pieces.filter((piece) =>
       matches(query, piece.title, piece.composer),
     ),
+  );
+  const addable = $derived(
+    yours === library
+      ? []
+      : yours.pieces.filter((piece) => !library.piece(piece.id)),
   );
   const troubles = $derived(
     importer.reports.filter(
@@ -49,6 +55,24 @@
     aria-label="Import scores"
     onclick={() => commands.registry.call("library.import")}
   />
+  {#if addable.length}
+    <Menu placement="bottom-end">
+      {#snippet trigger(props)}
+        <Button
+          {...props}
+          icon={LibraryBig}
+          variant="tonal"
+          tooltip="Add from your library"
+          aria-label="Add from your library"
+        />
+      {/snippet}
+      {#each addable as piece (piece.id)}
+        <MenuItem keepOpen onSelect={() => share(piece, library)}>
+          {piece.title}
+        </MenuItem>
+      {/each}
+    </Menu>
+  {/if}
 </div>
 {#each troubles as report (report.file)}
   <Alert class="mx-4 my-2" color={report.error ? "error" : "secondary"}>

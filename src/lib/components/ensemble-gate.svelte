@@ -3,7 +3,7 @@
   import { setEnsembleSession } from "#lib/ensemble-session.js";
   import { Library } from "#lib/library.js";
   import type { Member } from "#lib/members.js";
-  import { yourself } from "#lib/your-library.js";
+  import { yourLibraryId, yourself } from "#lib/your-library.js";
   import { UserRound } from "@lucide/svelte";
   import { Alert, CircularProgress, getDialogs } from "kosui";
   import { onDestroy, untrack, type Snippet } from "svelte";
@@ -12,6 +12,7 @@
 
   const UNNAMED = "Untitled ensemble";
   const dialogs = getDialogs();
+  const yours = new Library(yourLibraryId(), { local: true });
   let library = $state.raw<Library>();
   let you = $state.raw<Member>();
   let destroyed = false;
@@ -20,10 +21,11 @@
   onDestroy(() => {
     destroyed = true;
     library?.close();
+    yours.close();
   });
 
   async function open(id: string) {
-    const member = await yourself(() =>
+    const member = await yourself(yours, () =>
       dialogs.prompt({
         icon: UserRound,
         title: "What's your name?",
@@ -47,6 +49,11 @@
     if (you) rememberEnsemble({ id, name: library!.name ?? UNNAMED });
   });
 
+  // Everything in the ensemble is in your library too, and stays there.
+  $effect(() => {
+    if (you) for (const piece of library!.pieces) yours.link(piece);
+  });
+
   setEnsembleSession({
     get id() {
       return id;
@@ -60,6 +67,7 @@
     get member() {
       return you!;
     },
+    yours,
   });
 </script>
 

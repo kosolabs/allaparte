@@ -39,8 +39,9 @@
 
   const { id: ensembleId, library, member } = getEnsembleSession();
   const { members } = library;
-  const room = untrack(() => new Room(id, library.rooms));
-  const inkRoom = untrack(() => new Room(inkRoomId(id), library.rooms));
+  const rooms = untrack(() => library.roomsFor(id));
+  const room = untrack(() => new Room(id, rooms));
+  const inkRoom = untrack(() => new Room(inkRoomId(id), rooms));
   let loaded = $state(false);
   const ready = Promise.all([room.ready, inkRoom.ready]).then(() => {
     moveDeviceInk(inkRoom.doc, member.id, id);

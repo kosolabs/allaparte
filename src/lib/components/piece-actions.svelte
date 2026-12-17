@@ -1,5 +1,6 @@
 <script lang="ts">
   import { editorUrl } from "#lib/editor.js";
+  import { ensemblesWith, removeFromEnsembles } from "#lib/ensemble.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { importScore, SCORE_FILES } from "#lib/import-score.js";
   import type { Revision } from "#lib/revision.js";
@@ -25,7 +26,7 @@
 
   const { id, title, onrename }: Props = $props();
 
-  const { id: ensemble, library } = getEnsembleSession();
+  const { id: ensemble, name, library } = getEnsembleSession();
   const dialogs = getDialogs();
 
   let sharing = $state(false);
@@ -64,13 +65,21 @@
       icon: FileUp,
       callback: () => input.click(),
     }),
-    new Action({
-      id: "piece.delete",
-      category: "Piece",
-      name: "Delete",
-      icon: Trash2,
-      callback: remove,
-    }),
+    library.rooms.local
+      ? new Action({
+          id: "piece.delete",
+          category: "Piece",
+          name: "Delete",
+          icon: Trash2,
+          callback: remove,
+        })
+      : new Action({
+          id: "piece.remove",
+          category: "Piece",
+          name: `Remove from ${name}`,
+          icon: Trash2,
+          callback: removeFromEnsemble,
+        }),
   ]);
 
   async function update() {
@@ -131,15 +140,35 @@
   }
 
   async function remove() {
+    const ensembles = await ensemblesWith(id);
+    const names = new Intl.ListFormat("en").format(
+      ensembles.map((ensemble) => ensemble.name),
+    );
     const confirmed = await dialogs.confirm({
       icon: Trash2,
       title: `Delete ${title}?`,
-      message: "It's removed from the library for everyone in the ensemble.",
+      message: ensembles.length
+        ? `It leaves your library and ${names}. Everyone who has it keeps their own copy.`
+        : "It leaves your library.",
       acceptText: "Delete",
     });
     if (!confirmed) return;
-    await goto(resolve("/e/[ensemble]", { ensemble }));
     library.remove(id);
+    const removing = removeFromEnsembles(id, ensembles);
+    await goto(resolve("/e/[ensemble]", { ensemble }));
+    await removing;
+  }
+
+  async function removeFromEnsemble() {
+    const confirmed = await dialogs.confirm({
+      icon: Trash2,
+      title: `Remove ${title} from ${name}?`,
+      message: "It stays in your library, and everyone who has it keeps it.",
+      acceptText: "Remove",
+    });
+    if (!confirmed) return;
+    library.remove(id);
+    await goto(resolve("/e/[ensemble]", { ensemble }));
   }
 </script>
 
