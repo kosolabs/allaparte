@@ -4,7 +4,6 @@
 </script>
 
 <script lang="ts">
-  import type { Account } from "#lib/account.js";
   import { partsOf, showParts, type PartsShown } from "#lib/parts-shown.js";
   import { lastTurn } from "#lib/page-turns.js";
   import { onPencilDoubleTap } from "#lib/pencil-double-tap.js";
@@ -19,7 +18,6 @@
   import { CONTROL_GROUP } from "#lib/controls.js";
   import { SlidersHorizontal } from "@lucide/svelte";
   import { Alert, Button, CircularProgress, getToasts } from "kosui";
-  import type { Snippet } from "svelte";
   import InkLayer from "./ink-layer.svelte";
   import InkPalette from "./ink-palette.svelte";
   import ScoreRegion from "./score-region.svelte";
@@ -33,11 +31,8 @@
     /** Bars that revisions removed, and the bars their ink moved to. */
     removedBars: ReadonlyMap<string, string>;
     title: string;
-    /** Whoever is signed in. */
-    account: Account | undefined;
     settings: ViewSettings;
-    /** Opened outside an ensemble, nothing is kept, so there are no levels. */
-    pieceOnly?: PieceOnly;
+    pieceOnly: PieceOnly;
     shownParts: PartsShown;
     /** Every part, in the order the musician listed them. */
     partsOrder: readonly string[];
@@ -48,15 +43,12 @@
     onpastend?: () => void;
     /** Called on tapping the title, which then opens the library. */
     ontitle?: () => void;
-    /** The controls before the title. */
-    start?: Snippet;
   }
 
   let {
     mnx,
     removedBars,
     title,
-    account,
     settings = $bindable(),
     pieceOnly,
     shownParts = $bindable(),
@@ -65,7 +57,6 @@
     othersInk,
     onpastend,
     ontitle,
-    start,
   }: Props = $props();
 
   // Ink only answers the Apple Pencil, so its tools wait until this device
@@ -269,11 +260,7 @@
           !controls.shown && "invisible",
         ]}
       >
-        <div class="flex">
-          {#if start}
-            <div class={[CONTROL_GROUP, "px-1"]}>{@render start()}</div>
-          {/if}
-        </div>
+        <div></div>
         <TitleButton {title} onclick={ontitle} />
         <div class={[CONTROL_GROUP, "justify-self-end px-1"]}>
           <SearchButton />
@@ -296,7 +283,6 @@
     bind:settings
     {pieceOnly}
     inkColors={othersInk}
-    signedIn={account !== undefined}
     {parts}
     bind:shownParts
     bind:partsOrder

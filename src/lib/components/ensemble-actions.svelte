@@ -6,7 +6,7 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import {
-    LibraryBig,
+    House,
     ListChecks,
     LogOut,
     QrCode,
@@ -18,7 +18,8 @@
   import PreferredParts from "./preferred-parts.svelte";
   import ShareDialog from "./share-dialog.svelte";
 
-  const { id, name } = getEnsembleSession();
+  const { id, name, library } = getEnsembleSession();
+  const { local } = library.rooms;
 
   let sharing = $state(false);
   let showingMembers = $state(false);
@@ -29,20 +30,24 @@
   );
 
   getCommands().offer(() => [
-    new Action({
-      id: "ensemble.share",
-      category: "Ensemble",
-      name: `Share ${name}`,
-      icon: QrCode,
-      callback: () => (sharing = true),
-    }),
-    new Action({
-      id: "ensemble.members",
-      category: "Ensemble",
-      name: "Members",
-      icon: Users,
-      callback: () => (showingMembers = true),
-    }),
+    ...(local
+      ? []
+      : [
+          new Action({
+            id: "ensemble.share",
+            category: "Ensemble",
+            name: `Share ${name}`,
+            icon: QrCode,
+            callback: () => (sharing = true),
+          }),
+          new Action({
+            id: "ensemble.members",
+            category: "Ensemble",
+            name: "Members",
+            icon: Users,
+            callback: () => (showingMembers = true),
+          }),
+        ]),
     new Action({
       id: "ensemble.parts",
       category: "Ensemble",
@@ -53,8 +58,8 @@
     new Action({
       id: "ensemble.all",
       category: "Ensemble",
-      name: "Your ensembles",
-      icon: LibraryBig,
+      name: "Home",
+      icon: House,
       callback: () => goto(resolve("/")),
     }),
     new Action({
@@ -64,13 +69,17 @@
       icon: Settings,
       callback: () => goto(resolve("/settings")),
     }),
-    new Action({
-      id: "account.sign-out",
-      category: "Account",
-      name: "Sign out",
-      icon: LogOut,
-      callback: signOut,
-    }),
+    ...(local
+      ? []
+      : [
+          new Action({
+            id: "account.sign-out",
+            category: "Account",
+            name: "Sign out",
+            icon: LogOut,
+            callback: signOut,
+          }),
+        ]),
   ]);
 </script>
 

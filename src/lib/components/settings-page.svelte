@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getSignedIn } from "#lib/account.js";
+  import type { Account } from "#lib/account.js";
   import { DeviceSettings } from "#lib/device-settings.js";
   import sample from "#lib/sample-score.mnx?raw";
   import { boundViewSettings, changeViewSetting } from "#lib/view-settings.js";
@@ -11,9 +11,8 @@
   import ThemeSetting from "./theme-setting.svelte";
   import ViewSettingsControls from "./view-settings-controls.svelte";
 
-  const { back }: { back: () => void } = $props();
+  const { account, back }: { account?: Account; back: () => void } = $props();
 
-  const { account } = getSignedIn();
   const deviceSettings = new DeviceSettings(localStorage);
   const mnx = JSON.parse(sample);
 

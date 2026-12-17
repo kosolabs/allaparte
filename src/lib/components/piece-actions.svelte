@@ -20,20 +20,24 @@
   let input: HTMLInputElement;
 
   getCommands().offer(() => [
-    new Action({
-      id: "piece.share",
-      category: "Piece",
-      name: "Share",
-      icon: QrCode,
-      callback: () => (sharing = true),
-    }),
-    new Action({
-      id: "piece.edit",
-      category: "Piece",
-      name: "Edit in Viritura",
-      icon: ExternalLink,
-      callback: () => window.open(editorUrl(id), "_blank"),
-    }),
+    ...(library.rooms.local
+      ? []
+      : [
+          new Action({
+            id: "piece.share",
+            category: "Piece",
+            name: "Share",
+            icon: QrCode,
+            callback: () => (sharing = true),
+          }),
+          new Action({
+            id: "piece.edit",
+            category: "Piece",
+            name: "Edit in Viritura",
+            icon: ExternalLink,
+            callback: () => window.open(editorUrl(id), "_blank"),
+          }),
+        ]),
     new Action({
       id: "piece.update",
       category: "Piece",
