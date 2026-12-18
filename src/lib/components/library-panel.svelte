@@ -146,7 +146,7 @@
   modal
   side="start"
   aria-label="Library"
-  class="w-1/2 max-w-3xl p-0 backdrop:bg-black/30 backdrop:backdrop-blur-none"
+  class="max-w-3xl p-0 backdrop:bg-black/30 backdrop:backdrop-blur-none sm:w-1/2"
 >
   <Tabs
     value={left.section}
