@@ -15,8 +15,11 @@ export interface Piece extends Metadata {
   title: string;
   /** The names in its parts list, since it was last imported or opened. */
   parts?: string[];
-  /** In one of your ensembles, so its documents sync. */
-  shared?: boolean;
+  /**
+   * In your library, the ensembles that have it, by ID, as last seen on
+   * this device. Its documents sync while one does.
+   */
+  ensembles?: string[];
 }
 
 export class Library {
@@ -88,17 +91,44 @@ export class Library {
 
   /** How to open the piece's rooms. */
   roomsFor(id: string): RoomOptions {
-    return { local: this.rooms.local && !this.#pieces.get(id)?.shared };
+    return {
+      local: this.rooms.local && !this.#pieces.get(id)?.ensembles?.length,
+    };
+  }
+
+  /** Puts a piece from your library in this ensemble, as the same document. */
+  link({ id, ensembles: _, ...entry }: Piece) {
+    this.#setChanged(id, entry);
   }
 
   /**
-   * Puts a piece from another library in this one, as the same document.
-   * Your library marks it shared, since an ensemble has it.
+   * Keeps an ensemble's pieces in your library, as the same documents, and
+   * notes which pieces the ensemble has. With no pieces, it notes that the
+   * ensemble has none, as after leaving it.
    */
-  link({ id, shared: _, ...entry }: Piece) {
-    const linked = this.rooms.local ? { ...entry, shared: true } : entry;
-    if (JSON.stringify(this.#pieces.get(id)) !== JSON.stringify(linked)) {
-      this.#pieces.set(id, linked);
+  track(ensemble: string, pieces: Piece[]) {
+    const has = new Set(pieces.map(({ id }) => id));
+    this.#room.doc.transact(() => {
+      for (const { id, ensembles: _, ...entry } of pieces) {
+        const ensembles = new Set(this.#pieces.get(id)?.ensembles);
+        ensembles.add(ensemble);
+        this.#setChanged(id, { ...entry, ensembles: [...ensembles].sort() });
+      }
+      for (const [id, piece] of [...this.#pieces]) {
+        if (has.has(id) || !piece.ensembles?.includes(ensemble)) continue;
+        const { ensembles, ...entry } = piece;
+        const left = ensembles.filter((other) => other !== ensemble);
+        this.#setChanged(
+          id,
+          left.length ? { ...entry, ensembles: left } : entry,
+        );
+      }
+    });
+  }
+
+  #setChanged(id: string, entry: Omit<Piece, "id">) {
+    if (JSON.stringify(this.#pieces.get(id)) !== JSON.stringify(entry)) {
+      this.#pieces.set(id, entry);
     }
   }
 
@@ -172,12 +202,13 @@ export class Library {
 
   #describe(id: string, mnx: Json, fallbackTitle: string) {
     const { title, composer, arranger } = readMetadata(mnx);
+    const ensembles = this.#pieces.get(id)?.ensembles;
     this.#pieces.set(id, {
       title: title ?? fallbackTitle,
       ...(composer && { composer }),
       ...(arranger && { arranger }),
       parts: partsOf(mnx).map((part) => part.name),
-      ...(this.#pieces.get(id)?.shared && { shared: true }),
+      ...(ensembles && { ensembles }),
     });
   }
 

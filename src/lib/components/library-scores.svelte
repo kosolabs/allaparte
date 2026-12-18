@@ -1,10 +1,11 @@
 <script lang="ts">
   import OfflineStatus from "#lib/components/offline-status.svelte";
   import PieceMenu from "#lib/components/piece-menu.svelte";
-  import { share } from "#lib/ensemble.js";
+  import { ensemblesWith, share } from "#lib/ensemble.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { getCommands } from "#lib/commands.svelte.js";
   import type { Importer } from "#lib/importer.svelte.js";
+  import type { Piece } from "#lib/library.js";
   import { matches } from "#lib/search.js";
   import { resolve } from "$app/paths";
   import { LibraryBig, Upload } from "@lucide/svelte";
@@ -33,6 +34,11 @@
       ? []
       : yours.pieces.filter((piece) => !library.piece(piece.id)),
   );
+  function describe(piece: Piece) {
+    const ensembles = ensemblesWith(piece).map(({ name }) => name);
+    return [piece.composer, ensembles.join(", ")].filter(Boolean).join(" · ");
+  }
+
   const troubles = $derived(
     importer.reports.filter(
       (report) => report.error || report.diagnostics.length,
@@ -96,7 +102,7 @@
     {@const current = piece.id === currentId}
     <ListItem
       href={resolve("/e/[ensemble]/[piece]", { ensemble, piece: piece.id })}
-      supporting={piece.composer}
+      supporting={describe(piece)}
       aria-current={current ? "page" : undefined}
       class={current ? "bg-m3-secondary-container" : undefined}
     >
