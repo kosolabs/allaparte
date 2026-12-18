@@ -21,10 +21,18 @@ declare global {
  */
 class Nearby {
   found = $state.raw<NearbyEnsemble[]>([]);
+  /**
+   * The ensemble this device announces nearby, until it's switched off or
+   * the app is left.
+   */
+  sharing = $state.raw<NearbyEnsemble>();
 
   constructor() {
     addEventListener("nearbyensembles", (event) => {
       this.found = (event as CustomEvent<NearbyEnsemble[]>).detail;
+    });
+    addEventListener("visibilitychange", () => {
+      if (document.hidden) this.share(undefined);
     });
   }
 
@@ -38,10 +46,10 @@ class Nearby {
     return () => this.#native?.postMessage({ browse: false });
   }
 
-  /** Announces an ensemble nearby until the returned function is called. */
-  advertise(ensemble: NearbyEnsemble): () => void {
-    this.#native?.postMessage({ advertise: ensemble });
-    return () => this.#native?.postMessage({ advertise: null });
+  /** Announces the ensemble nearby, in place of any other, or none. */
+  share(ensemble: NearbyEnsemble | undefined) {
+    this.sharing = ensemble;
+    this.#native?.postMessage({ advertise: ensemble ?? null });
   }
 
   get #native() {
