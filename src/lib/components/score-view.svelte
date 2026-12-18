@@ -25,6 +25,7 @@
   import TitleButton from "./title-button.svelte";
   import ViewActions from "./view-actions.svelte";
   import ViewSheet from "./view-sheet.svelte";
+  import type { Snippet } from "svelte";
 
   interface Props {
     mnx: Json;
@@ -43,6 +44,8 @@
     onpastend?: () => void;
     /** Called on tapping the title, which then opens the library. */
     ontitle?: () => void;
+    /** Controls at the start of the toolbar. */
+    leading?: Snippet;
   }
 
   let {
@@ -57,6 +60,7 @@
     othersInk,
     onpastend,
     ontitle,
+    leading,
   }: Props = $props();
 
   // Ink only answers the Apple Pencil, so its tools wait until this device
@@ -260,7 +264,7 @@
           !controls.shown && "invisible",
         ]}
       >
-        <div></div>
+        <div class="flex">{@render leading?.()}</div>
         <TitleButton {title} onclick={ontitle} />
         <div class={[CONTROL_GROUP, "justify-self-end px-1"]}>
           <SearchButton />
