@@ -26,7 +26,6 @@
     Plus,
     QrCode,
     Radio,
-    Settings,
     Users,
     UsersRound,
   } from "@lucide/svelte";
@@ -219,13 +218,6 @@
         </Button>
         <Button variant="tonal" icon={LogIn} onclick={joinByLink}>
           Join by link
-        </Button>
-        <Button
-          variant="plain"
-          icon={Settings}
-          onclick={() => goto(resolve("/settings"))}
-        >
-          Settings
         </Button>
       </div>
     </div>
