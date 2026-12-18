@@ -1,5 +1,6 @@
 <script lang="ts">
   import OfflineStatus from "#lib/components/offline-status.svelte";
+  import PieceMenu from "#lib/components/piece-menu.svelte";
   import { share } from "#lib/ensemble.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { getCommands } from "#lib/commands.svelte.js";
@@ -102,6 +103,7 @@
       {piece.title}
       {#snippet trailing()}
         <OfflineStatus pieceId={piece.id} />
+        <PieceMenu {piece} {current} />
       {/snippet}
     </ListItem>
   {:else}

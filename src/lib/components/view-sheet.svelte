@@ -2,8 +2,6 @@
   import type { Part, PartsShown } from "#lib/parts-shown.js";
   import type { PieceOnly, ViewSettings } from "#lib/view-settings.js";
   import { Sheet, Tab, TabList, TabPanel, Tabs } from "kosui";
-  import { getCommands } from "#lib/commands.svelte.js";
-  import ActionList from "./action-list.svelte";
   import PartsChooser from "./parts-chooser.svelte";
   import ThemeSetting from "./theme-setting.svelte";
   import ViewSettingsControls from "./view-settings-controls.svelte";
@@ -30,10 +28,7 @@
     partsOrder = $bindable(),
   }: Props = $props();
 
-  type Section = "parts" | "display" | "piece";
-
-  const commands = getCommands();
-  const pieceActions = $derived(commands.in("Piece").length > 0);
+  type Section = "parts" | "display";
 
   let chosen = $state<Section>("parts");
   // A piece of one part has nothing to choose.
@@ -56,18 +51,15 @@
     >
       {#if parts.length > 1}<Tab value="parts">Parts</Tab>{/if}
       <Tab value="display">Display</Tab>
-      {#if pieceActions}<Tab value="piece">Piece</Tab>{/if}
     </TabList>
     <TabPanel value={tab}>
       {#if tab === "parts"}
         <PartsChooser {parts} bind:shown={shownParts} bind:order={partsOrder} />
-      {:else if tab === "display"}
+      {:else}
         <div class="flex flex-col gap-4 p-4">
           <ThemeSetting />
           <ViewSettingsControls bind:settings {pieceOnly} {inkColors} />
         </div>
-      {:else if pieceActions}
-        <ActionList category="Piece" />
       {/if}
     </TabPanel>
   </Tabs>

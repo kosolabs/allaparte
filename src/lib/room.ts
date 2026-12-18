@@ -14,6 +14,8 @@ const ICE_SERVERS = [
 ];
 /** The rooms with a copy on the device. */
 const stored = new SvelteSet<string>();
+/** The rooms open in this page, which y-webrtc allows only once each. */
+const opened = new Map<string, Room>();
 
 export interface RoomOptions {
   /** Kept on this device only, never reaching the server or other devices. */
@@ -38,10 +40,12 @@ export class Room {
     this.#id = id;
     this.#snapshots = snapshotClient(id);
     this.ready = local ? this.#openLocal(id) : this.#open(id);
+    opened.set(id, this);
   }
 
   async close() {
     this.#closed = true;
+    if (opened.get(this.#id) === this) opened.delete(this.#id);
     this.#provider?.destroy();
     removeEventListener("online", this.#exchange);
     if (this.#uploadTimer) {
@@ -104,6 +108,26 @@ export class Room {
       console.warn("Couldn't reach the server; will retry later", cause);
     }
   };
+}
+
+/** Works on a room's document, in the room already open if there is one. */
+export async function withRoom<T>(
+  id: string,
+  options: RoomOptions,
+  use: (doc: Y.Doc) => T | Promise<T>,
+): Promise<T> {
+  const open = opened.get(id);
+  if (open) {
+    await open.ready;
+    return use(open.doc);
+  }
+  const room = new Room(id, options);
+  try {
+    await room.ready;
+    return await use(room.doc);
+  } finally {
+    await room.close();
+  }
 }
 
 /**

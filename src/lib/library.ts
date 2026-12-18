@@ -6,7 +6,7 @@ import { Members } from "./members.js";
 import { readMetadata, type Metadata } from "./metadata.js";
 import { partsOf } from "./parts-shown.js";
 import { revise, type Revision } from "./revision.js";
-import { Room, type RoomOptions } from "./room.js";
+import { Room, withRoom, type RoomOptions } from "./room.js";
 import { Setlists } from "./setlists.js";
 import { addRemovedBars, readScore, renameScore, writeScore } from "./score.js";
 
@@ -102,9 +102,9 @@ export class Library {
     }
   }
 
-  /** Retitles the piece in its score, open in `score`, for every library. */
-  rename(id: string, score: Y.Doc, title: string) {
-    renameScore(score, title);
+  /** Retitles the piece in its score, for every library. */
+  async rename(id: string, title: string) {
+    await withRoom(id, this.roomsFor(id), (score) => renameScore(score, title));
     const piece = this.#pieces.get(id);
     if (piece) this.#pieces.set(id, { ...piece, title });
   }
@@ -128,21 +128,17 @@ export class Library {
     mnx: Json,
     confirm: (revision: Revision) => Promise<boolean>,
   ) {
-    const room = new Room(id, this.roomsFor(id));
-    try {
-      await room.ready;
-      const current = readScore(room.doc);
+    await withRoom(id, this.roomsFor(id), async (score) => {
+      const current = readScore(score);
       if (!current) throw new Error("The piece couldn't be loaded.");
       const revision = revise(current, mnx);
       if (!(await confirm(revision))) return;
-      room.doc.transact(() => {
-        writeScore(room.doc, revision.mnx);
-        addRemovedBars(room.doc, revision.removedBars);
+      score.transact(() => {
+        writeScore(score, revision.mnx);
+        addRemovedBars(score, revision.removedBars);
       });
       this.#describe(id, mnx, this.#pieces.get(id)!.title);
-    } finally {
-      await room.close();
-    }
+    });
   }
 
   /**

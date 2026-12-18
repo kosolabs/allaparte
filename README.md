@@ -28,9 +28,9 @@ it stay on the device. To share music with a band:
    Install it on the Home Screen.
 6. **Rehearse and perform.** Open a setlist and tap a piece. Turn pages with a
    tap or a Bluetooth pedal; turning past the last page opens the next piece.
-7. **Revise.** Edit in Viritura's editor from a piece's **Edit in Viritura**
-   button. For a chart revised in MuseScore, export it again and choose
-   Update on the piece.
+7. **Revise.** Each piece's ⋮ menu in the library has **Edit in Viritura**,
+   which opens Viritura's editor. For a chart revised in MuseScore, export it
+   again and choose Update from that menu.
 
 ## Setup
 
@@ -45,7 +45,7 @@ pnpm dev
 ```
 
 `pnpm dev` runs the app, a local copy of its server, and Viritura's editor
-(for a piece's **Edit in Viritura** button). To test as several musicians, open
+(for a piece's **Edit in Viritura**). To test as several musicians, open
 the app in separate browser profiles or private windows: each has a library,
 and so a musician, of its own.
 
