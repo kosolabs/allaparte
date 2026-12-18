@@ -22,10 +22,12 @@ it stay on the device. To share music with a band:
 4. **Musicians join** by opening the link or scanning the QR code Share shows,
    which opens the iOS app where it's installed, or from the ensembles sheet:
    with Join by link, or, in the iOS app, by picking the ensemble under Nearby,
-   or from the toast that offers it, while someone close by is sharing it. Sharing nearby is switched on
-   from the ensemble's row, or by Share, and the ensembles button turns orange
-   until it's switched off or the app is left, so latecomers can join without
-   interrupting. They join under a made-up name, such as Dolce Fox, which they
+   or from the toast that offers it, while someone close by is sharing it; the
+   ensembles button counts the ones you could join. Sharing nearby is switched
+   on from the ensemble's row, or by Share, and the ensembles button turns
+   orange until it's switched off or the app is left, so latecomers can join
+   without interrupting. The button shows a library in your library and people
+   in an ensemble. They join under a made-up name, such as Dolce Fox, which they
    can change when they join or at the top of the ensembles sheet. Then they
    choose their parts under Your parts, in the ensemble's ⋮ menu.
 5. **Prepare for offline.** While online, the app downloads every piece.
