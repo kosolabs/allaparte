@@ -37,8 +37,10 @@
 
   const { id, setlistId }: { id: string; setlistId?: string } = $props();
 
-  const { id: ensembleId, library, member } = getEnsembleSession();
+  const { id: ensembleId, library, yours, member } = getEnsembleSession();
   const { members } = library;
+  // Your parts for each piece are the same in every ensemble that has it.
+  const choices = yours.members;
   const rooms = untrack(() => library.roomsFor(id));
   const room = untrack(() => new Room(id, rooms));
   const inkRoom = untrack(() => new Room(inkRoomId(id), rooms));
@@ -66,9 +68,9 @@
     set: (key, on) => saveViewLevels(keepForPiece(viewLevels, key, on)),
   };
   let chosenParts = $state<PartsShown | undefined>(
-    untrack(() => members.partsShown(member.id, id)),
+    untrack(() => choices.partsShown(member.id, id)),
   );
-  let partsOrder = $state(untrack(() => members.partsOrder(member.id, id)));
+  let partsOrder = $state(untrack(() => choices.partsOrder(member.id, id)));
   const preferred = untrack(() => members.preferredParts(member.id).shown);
 
   function saveViewLevels(levels: ViewLevels) {
@@ -78,12 +80,12 @@
 
   function choose(shown: PartsShown) {
     chosenParts = shown;
-    members.setPartsShown(member.id, id, shown);
+    choices.setPartsShown(member.id, id, shown);
   }
 
   function arrange(order: readonly string[]) {
     partsOrder = order;
-    members.setPartsOrder(member.id, id, order);
+    choices.setPartsOrder(member.id, id, order);
   }
 
   const subscribe = docSubscriber(room.doc);

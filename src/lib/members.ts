@@ -38,17 +38,9 @@ export class Members {
     setChanged(this.#names, id, { name });
   }
 
-  /** Takes them off the list, with their settings. Their ink stays. */
+  /** Takes them off the list. Their settings and ink stay. */
   remove(memberId: string) {
-    this.#doc.transact(() => {
-      this.#names.delete(memberId);
-      this.#preferredParts.delete(memberId);
-      for (const perPiece of [this.#partsShown, this.#partsOrder]) {
-        for (const key of perPiece.keys()) {
-          if (key.startsWith(`${memberId}/`)) perPiece.delete(key);
-        }
-      }
-    });
+    this.#names.delete(memberId);
   }
 
   /** The parts they chose for the piece, if they chose any. */

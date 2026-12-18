@@ -57,8 +57,8 @@ they leave the ensemble. Deleting a piece from your library takes it out of
 your ensembles too, so they don't bring it back. Its ID is
 random and long enough that the link is the key, so whoever has it can read
 and change the ensemble, and Viritura's editor, which sends no cookies, needs
-nothing more. Removing a member drops their settings but keeps their ink, and
-doesn't lock them out: the link joins them again.
+nothing more. Leaving, or removing a member, only takes them off the list:
+their settings and ink stay, and the link joins them again.
 
 Ensembles bring their own arrangements and are responsible for what they make
 available.
@@ -102,7 +102,10 @@ invert the music mid-performance. Dark draws the music light on a dark page,
 for dim venues.
 
 The parts a musician sees are about the music, not the screen, so they follow
-the musician across devices, in the library document under their member ID.
+the score: they're kept in your library under your member ID, the same in
+every ensemble that has the piece. The parts you play in an ensemble, its
+starting choice for pieces you haven't chosen parts for, are kept in the
+ensemble.
 
 ## Annotations
 
