@@ -170,8 +170,8 @@ importers:
         specifier: ^1.1.0
         version: 1.77.0(svelte@5.59.1(@typescript-eslint/types@8.72.1))
       kosui:
-        specifier: github:kosolabs/kosui#ca304588194cf7bfbd8e3c15e8057313c2a386e5
-        version: https://codeload.github.com/kosolabs/kosui/tar.gz/ca304588194cf7bfbd8e3c15e8057313c2a386e5(svelte@5.59.1(@typescript-eslint/types@8.72.1))
+        specifier: github:kosolabs/kosui#a2f2579396466e1fd127fc031577c6909a51b3f8
+        version: https://codeload.github.com/kosolabs/kosui/tar.gz/a2f2579396466e1fd127fc031577c6909a51b3f8(svelte@5.59.1(@typescript-eslint/types@8.72.1))
       perfect-freehand:
         specifier: ^1.2.3
         version: 1.2.3
@@ -1573,9 +1573,9 @@ packages:
   known-css-properties@0.37.0:
     resolution: {integrity: sha512-JCDrsP4Z1Sb9JwG0aJ8Eo2r7k4Ou5MwmThS/6lcIe1ICyb7UBJKGRIUUdqc2ASdE/42lgz6zFUnzAIhtXnBVrQ==}
 
-  kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/ca304588194cf7bfbd8e3c15e8057313c2a386e5:
-    resolution: {gitHosted: true, integrity: sha512-aEiKgqNzFNDROw2cLqAiQVIGE0Z/6H+yet9+g+2RvbWrqEV9hnSbG9DN+6XFw8FIBM1QH6G81D4PAAMk0mn4AQ==, tarball: https://codeload.github.com/kosolabs/kosui/tar.gz/ca304588194cf7bfbd8e3c15e8057313c2a386e5}
-    version: 0.14.1
+  kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/a2f2579396466e1fd127fc031577c6909a51b3f8:
+    resolution: {gitHosted: true, integrity: sha512-/hY/pmr6J5tmTWB60PHFrCMC2srRx1at6pcPR8bnqDR4ANlwPmZrfFXMq9D84hZu9IeJC6I5GyZnXAU4qwifTg==, tarball: https://codeload.github.com/kosolabs/kosui/tar.gz/a2f2579396466e1fd127fc031577c6909a51b3f8}
+    version: 0.15.0
     engines: {node: '>= 20'}
     peerDependencies:
       svelte: ^5.0.0
@@ -3476,7 +3476,7 @@ snapshots:
 
   known-css-properties@0.37.0: {}
 
-  kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/ca304588194cf7bfbd8e3c15e8057313c2a386e5(svelte@5.59.1(@typescript-eslint/types@8.72.1)):
+  kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/a2f2579396466e1fd127fc031577c6909a51b3f8(svelte@5.59.1(@typescript-eslint/types@8.72.1)):
     dependencies:
       '@lucide/svelte': 1.77.0(svelte@5.59.1(@typescript-eslint/types@8.72.1))
       clsx: 2.1.1
