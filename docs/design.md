@@ -46,8 +46,9 @@ Allaparte has no accounts. Every device has a library of its own, whose
 pieces, setlists and ink stay on the device and never reach the server
 until a piece is shared into an ensemble. The
 library is its owner's identity: it holds the member ID their ink and part
-choices are kept under, and the name they give the first time they join an
-ensemble.
+choices are kept under, and their name in every ensemble. Joining needs no
+name: the first join makes one up from a performance marking and an animal
+("Dolce Fox"), which the musician can change.
 
 An ensemble is a library of music and setlists with one link. Opening the
 link joins it; every member can do everything, with no roles. Its pieces

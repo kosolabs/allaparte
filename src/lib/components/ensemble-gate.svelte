@@ -3,15 +3,19 @@
   import { setEnsembleSession } from "#lib/ensemble-session.js";
   import { Library } from "#lib/library.js";
   import type { Member } from "#lib/members.js";
-  import { yourLibraryId, yourself } from "#lib/your-library.js";
-  import { UserRound } from "@lucide/svelte";
-  import { Alert, CircularProgress, getDialogs } from "kosui";
+  import {
+    renameYourself,
+    yourLibraryId,
+    yourself,
+  } from "#lib/your-library.js";
+  import { Alert, CircularProgress, getDialogs, getToasts } from "kosui";
   import { onDestroy, untrack, type Snippet } from "svelte";
 
   const { id, children }: { id: string; children: Snippet } = $props();
 
   const UNNAMED = "Untitled ensemble";
   const dialogs = getDialogs();
+  const toasts = getToasts();
   const yours = new Library(yourLibraryId(), { local: true });
   let library = $state.raw<Library>();
   let you = $state.raw<Member>();
@@ -25,24 +29,26 @@
   });
 
   async function open(id: string) {
-    const member = await yourself(yours, () =>
-      dialogs.prompt({
-        icon: UserRound,
-        title: "What's your name?",
-        message: "Everyone in your ensembles sees it.",
-        input: { placeholder: "Name" },
-        acceptText: "Join",
-      }),
-    );
-    if (!member || destroyed) return;
+    const member = await yourself(yours);
+    if (destroyed) return;
     const opened = new Library(id, { local: false });
     library = opened;
     await opened.ready;
     // The name this device knows it by, if its document has none.
     const known = storedName(id);
     if (!opened.name && known) opened.name = known;
+    const joining = !opened.members.all.some(({ id }) => id === member.id);
     opened.members.join(member);
     you = member;
+    if (joining) introduce(opened, member);
+  }
+
+  async function introduce(opened: Library, member: Member) {
+    const ensemble = opened.name ?? UNNAMED;
+    const message = `You're ${member.name} in ${ensemble}`;
+    if (!(await toasts.show({ message, action: "Change" }))) return;
+    const name = await renameYourself(dialogs, yours);
+    if (name) opened.members.join({ id: member.id, name });
   }
 
   $effect(() => {
@@ -78,13 +84,7 @@
     aria-label="Loading"
   />
 {:then}
-  {#if you}
-    {@render children()}
-  {:else}
-    <Alert class="m-4" color="error">
-      Joining an ensemble needs your name. Open its link again to give it.
-    </Alert>
-  {/if}
+  {@render children()}
 {:catch error}
   <Alert class="m-4" color="error">{error.message}</Alert>
 {/await}

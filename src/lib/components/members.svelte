@@ -4,11 +4,17 @@
   import { forgetEnsemble } from "#lib/ensemble.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import type { Member } from "#lib/members.js";
-  import { UserMinus } from "@lucide/svelte";
+  import { renameYourself } from "#lib/your-library.js";
+  import { Pencil, UserMinus } from "@lucide/svelte";
   import { Button, getDialogs } from "kosui";
 
-  const { id, name, library, member: you } = getEnsembleSession();
+  const { id, name, library, yours, member: you } = getEnsembleSession();
   const dialogs = getDialogs();
+
+  async function rename() {
+    const name = await renameYourself(dialogs, yours);
+    if (name) library.members.join({ id: you.id, name });
+  }
 
   async function remove(member: Member) {
     const leaving = member.id === you.id;
@@ -38,6 +44,14 @@
           <span class="text-sm opacity-70">(you)</span>
         {/if}
       </span>
+      {#if member.id === you.id}
+        <Button
+          icon={Pencil}
+          variant="plain"
+          aria-label="Change your name"
+          onclick={rename}
+        />
+      {/if}
       <Button
         icon={UserMinus}
         variant="plain"

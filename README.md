@@ -21,8 +21,9 @@ it stay on the device. To share music with a band:
 4. **Musicians join** by opening the link or scanning the QR code Share shows,
    which opens the iOS app where it's installed, or from Join ensemble: by
    pasting the link, or, in the iOS app, by picking the ensemble under Nearby
-   while someone close by has Share open. Then they choose their parts under
-   Your parts.
+   while someone close by has Share open. They join under a made-up name, such
+   as Dolce Fox, which they can change when they join, from their row in
+   Members, or in Settings. Then they choose their parts under Your parts.
 5. **Prepare for offline.** While online, the app downloads every piece.
    Install it on the Home Screen.
 6. **Rehearse and perform.** Open a setlist and tap a piece. Turn pages with a
