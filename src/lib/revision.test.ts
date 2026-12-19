@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { areVersions, barNow, revise } from "./revision.js";
+import { areVersions, barNow, correspondence, revise } from "./revision.js";
 
 function score(bars: string[], parts: [id: string, name: string][] = []) {
   return {
@@ -88,4 +88,26 @@ test("pieces are versions of each other when half the shorter's bars are in the 
   expect(areVersions(["a", "b", "c", "d"], ["a", "x", "y", "z"])).toBe(false);
   expect(areVersions(["a", "b"], ["b", "a", "c", "d", "e", "f"])).toBe(true);
   expect(areVersions([], ["a"])).toBe(false);
+});
+
+test("what's on one copy goes to the same bar of another, or the one before, and the part of the same name", () => {
+  const yours = score(
+    ["a", "b", "c"],
+    [
+      ["P1", "Violin"],
+      ["P2", "Cello"],
+    ],
+  );
+  const theirs = score(
+    ["a", "c", "d"],
+    [
+      ["X1", "Cello"],
+      ["X2", "Violin"],
+    ],
+  );
+
+  const { bar, part } = correspondence(revise(yours, theirs), theirs);
+
+  expect(["a", "b", "c"].map(bar)).toEqual(["a", "a", "c"]);
+  expect(["P1", "P2"].map(part)).toEqual(["X2", "X1"]);
 });

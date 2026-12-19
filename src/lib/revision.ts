@@ -72,6 +72,21 @@ export function areVersions(
   return shorter.length > 0 && shared * 2 >= shorter.length;
 }
 
+/**
+ * Where what's anchored to the bars and parts of `from` belongs on `to`,
+ * another version of the piece: on the same bar, or the closest one before it
+ * that `to` has, and on the part with the same name.
+ */
+export function correspondence({ mnx, removedBars }: Revision, to: Json) {
+  const toPart = new Map(
+    parts(mnx).map((part, index) => [part.id, parts(to)[index].id]),
+  );
+  return {
+    bar: (id: string) => removedBars.get(id) ?? id,
+    part: (id: string) => toPart.get(id) ?? id,
+  };
+}
+
 /** What a revision changes, in a sentence or two. */
 export function describeRevision({ added, removedBars }: Revision): string {
   const bars = (count: number) => `${count} bar${count === 1 ? "" : "s"}`;

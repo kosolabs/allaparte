@@ -101,6 +101,19 @@ export class Setlists {
     if (index >= 0) entries.delete(index);
   }
 
+  /** Puts one piece in place of another, in every setlist. */
+  replacePiece(pieceId: string, by: string) {
+    this.#doc.transact(() => {
+      for (const id of this.#setlists.keys()) {
+        for (const entry of this.#entries(id).toArray()) {
+          if (entry.type === "piece" && entry.pieceId === pieceId) {
+            this.#replace(id, entry.id, () => ({ ...entry, pieceId: by }));
+          }
+        }
+      }
+    });
+  }
+
   #replace(id: string, entryId: string, change: (entry: Entry) => Entry) {
     const entries = this.#entries(id);
     this.#doc.transact(() => {

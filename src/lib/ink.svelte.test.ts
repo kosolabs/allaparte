@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import * as Y from "yjs";
-import { Ink, moveDeviceInk } from "./ink.svelte.js";
+import { copyInk, Ink, moveDeviceInk } from "./ink.svelte.js";
 import type { InkPlacement, PagePoint } from "./ink-placement.js";
 
 // One staff along the top of page 0, ten units per staff space, with beats
@@ -141,4 +141,18 @@ test("toggling the eraser switches between it and the pen", () => {
   expect(ink.tool).toBe("eraser");
   ink.toggleEraser();
   expect(ink.tool).toBe("pen");
+});
+
+test("a musician's ink copied to another copy of the piece joins their ink there, placed anew", () => {
+  const yours = new Y.Doc();
+  const theirs = new Y.Doc();
+  draw(new Ink(yours, "ana"), at(100, 50), at(120, 50), 0);
+  draw(new Ink(theirs, "ana"), at(300, 50), at(320, 50), 0);
+  draw(new Ink(yours, "bea"), at(500, 50), at(520, 50), 0);
+
+  copyInk(yours, theirs, "ana", (anchor) => ({ ...anchor, measureId: "n" }));
+
+  const groups = new Ink(theirs, "ana").groups;
+  expect(groups.map(({ anchor }) => anchor.measureId)).toEqual(["m", "n"]);
+  expect(new Ink(theirs, "bea").groups).toEqual([]);
 });
