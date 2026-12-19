@@ -46,7 +46,7 @@ test("a member's name follows their account's", () => {
   expect(members.all).toEqual([{ id: "ana", name: "Ana Ruiz" }]);
 });
 
-test("a removed member leaves the list, with their settings", () => {
+test("a removed member leaves the list and keeps their settings", () => {
   const members = new Members(new Y.Doc());
   members.join({ id: "ana", name: "Ana" });
   members.join({ id: "bea", name: "Bea" });
@@ -56,9 +56,12 @@ test("a removed member leaves the list, with their settings", () => {
 
   members.remove("ana");
   expect(members.all).toEqual([{ id: "bea", name: "Bea" }]);
-  expect(members.partsShown("ana", "piece")).toBeUndefined();
-  expect(members.partsOrder("ana", "piece")).toEqual([]);
-  expect(members.preferredParts("ana")).toEqual({ shown: [], order: [] });
+  expect(members.partsShown("ana", "piece")).toEqual(["P2"]);
+  expect(members.partsOrder("ana", "piece")).toEqual(["P2", "P1"]);
+  expect(members.preferredParts("ana")).toEqual({
+    shown: ["Voice"],
+    order: ["Voice"],
+  });
 });
 
 test("choosing the full score clears a member's choice for the piece", () => {
