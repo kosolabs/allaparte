@@ -57,7 +57,36 @@ export function barNow(
   return bar;
 }
 
-function barIds(mnx: Json): string[] {
+/**
+ * Whether two pieces' bars, by ID, look like versions of one piece: at least
+ * half the bars of the shorter are in the other.
+ */
+export function areVersions(
+  bars: readonly string[],
+  others: readonly string[],
+): boolean {
+  const [shorter, longer] =
+    bars.length <= others.length ? [bars, others] : [others, bars];
+  const inLonger = new Set(longer);
+  const shared = shorter.filter((id) => inLonger.has(id)).length;
+  return shorter.length > 0 && shared * 2 >= shorter.length;
+}
+
+/** What a revision changes, in a sentence or two. */
+export function describeRevision({ added, removedBars }: Revision): string {
+  const bars = (count: number) => `${count} bar${count === 1 ? "" : "s"}`;
+  const changes = [
+    added && `${bars(added)} added`,
+    removedBars.size && `${bars(removedBars.size)} removed`,
+  ].filter(Boolean);
+  if (changes.length === 0) return "No bars are added or removed.";
+  const moves = removedBars.size
+    ? " Ink on a removed bar moves to the bar before it."
+    : "";
+  return `${changes.join(", ")}.${moves}`;
+}
+
+export function barIds(mnx: Json): string[] {
   const global = mnx.global as { measures: { id: string }[] };
   return global.measures.map((measure) => measure.id);
 }

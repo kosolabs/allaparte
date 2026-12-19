@@ -36,7 +36,9 @@ it stay on the device. To share music with a band:
    tap or a Bluetooth pedal; turning past the last page opens the next piece.
 7. **Revise.** Each piece's ⋮ menu in the library has **Edit in Viritura**,
    which opens Viritura's editor. For a chart revised in MuseScore, export it
-   again and choose Update from that menu.
+   again and choose Update from that menu, or import it: an MNX file sharing at
+   least half its bars with a piece offers to update it. MusicXML has no bar
+   IDs, so a new version of it can't be recognized.
 
 ## Setup
 

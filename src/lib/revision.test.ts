@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { barNow, revise } from "./revision.js";
+import { areVersions, barNow, revise } from "./revision.js";
 
 function score(bars: string[], parts: [id: string, name: string][] = []) {
   return {
@@ -79,4 +79,13 @@ test("removed bars pointing at each other don't trap ink", () => {
   ]);
 
   expect(["a", "b"]).toContain(barNow("a", removedBars, () => false));
+});
+
+test("pieces are versions of each other when half the shorter's bars are in the other", () => {
+  expect(areVersions(["a", "b", "c", "d"], ["a", "b", "x", "y", "z"])).toBe(
+    true,
+  );
+  expect(areVersions(["a", "b", "c", "d"], ["a", "x", "y", "z"])).toBe(false);
+  expect(areVersions(["a", "b"], ["b", "a", "c", "d", "e", "f"])).toBe(true);
+  expect(areVersions([], ["a"])).toBe(false);
 });

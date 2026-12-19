@@ -4,7 +4,7 @@
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { importScore, SCORE_FILES } from "#lib/import-score.js";
   import type { Piece } from "#lib/library.js";
-  import type { Revision } from "#lib/revision.js";
+  import { describeRevision } from "#lib/revision.js";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import {
@@ -52,17 +52,22 @@
     if (!file) return;
     const { title } = piece;
     try {
-      const { mnx, diagnostics } = await importScore(file);
+      const { mnx, diagnostics, bars } = await importScore(file);
       let updated = false;
-      await library.update(piece.id, mnx, async (revision) => {
-        updated = await dialogs.confirm({
-          icon: FileUp,
-          title: `Update ${title}?`,
-          message: describe(revision),
-          acceptText: "Update",
-        });
-        return updated;
-      });
+      await library.update(
+        piece.id,
+        mnx,
+        async (revision) => {
+          updated = await dialogs.confirm({
+            icon: FileUp,
+            title: `Update ${title}?`,
+            message: describeRevision(revision),
+            acceptText: "Update",
+          });
+          return updated;
+        },
+        bars,
+      );
       if (updated && diagnostics.length) {
         await dialogs.alert({
           title: "Updated, with converter messages",
@@ -78,19 +83,6 @@
         message: String(cause),
       });
     }
-  }
-
-  function describe({ added, removedBars }: Revision) {
-    const bars = (count: number) => `${count} bar${count === 1 ? "" : "s"}`;
-    const changes = [
-      added && `${bars(added)} added`,
-      removedBars.size && `${bars(removedBars.size)} removed`,
-    ].filter(Boolean);
-    if (changes.length === 0) return "No bars are added or removed.";
-    const moves = removedBars.size
-      ? " Ink on a removed bar moves to the bar before it."
-      : "";
-    return `${changes.join(", ")}.${moves}`;
   }
 
   async function remove() {
