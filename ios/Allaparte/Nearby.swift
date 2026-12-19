@@ -3,9 +3,8 @@ import WebKit
 
 /// Finds ensembles shared from iPads and iPhones nearby, over Bluetooth and
 /// peer-to-peer Wi-Fi, so musicians needn't join the same network. A device
-/// announces an ensemble only while its Share dialog is open, and the
-/// announcement carries the ensemble's link, as public as the QR code on its
-/// screen.
+/// announces an ensemble only while the musician has sharing switched on, and
+/// the announcement carries the ensemble's link, which joins it.
 ///
 /// The web app asks with `{ advertise: { name, link } | null }` and
 /// `{ browse: true | false }`, and hears what's found from a

@@ -25,6 +25,7 @@
     Pencil,
     Plus,
     QrCode,
+    Radio,
     Settings,
     Users,
     UsersRound,
@@ -43,17 +44,20 @@
   import PreferredParts from "./preferred-parts.svelte";
   import ShareDialog from "./share-dialog.svelte";
 
+  /** Orange, as iOS marks a microphone in use. */
+  const SHARING = "text-orange-500";
+
   const { id: current, library, yours, member } = getEnsembleSession();
   const dialogs = getDialogs();
 
   let open = $state(false);
   let ensembles = $state.raw<Ensemble[]>([]);
   let yourName = $state<string>();
-  let sharing = $state.raw<Ensemble>();
+  /** The ensemble whose link and QR code are on screen. */
+  let showing = $state.raw<Ensemble>();
   let showingMembers = $state(false);
   let choosingParts = $state(false);
 
-  const sharedUrl = $derived(sharing && linkTo(sharing.id));
   const nearbyToJoin = $derived(
     unique(nearby.found).filter(
       ({ link }) => !ensembles.some(({ id }) => id === ensembleOfLink(link)),
@@ -68,17 +72,26 @@
     return nearby.available ? nearby.browse() : undefined;
   });
 
-  // Devices nearby can find the ensemble while it's being shared.
-  $effect(() => {
-    if (sharing)
-      return nearby.advertise({ name: sharing.name, link: sharedUrl! });
-  });
-
   afterNavigate(() => (open = false));
 
   function linkTo(id: string) {
     return new URL(resolve("/e/[ensemble]", { ensemble: id }), location.origin)
       .href;
+  }
+
+  function sharingNearby({ id }: Ensemble) {
+    return nearby.sharing?.link === linkTo(id);
+  }
+
+  function shareNearby(ensemble: Ensemble, on: boolean) {
+    nearby.share(
+      on ? { name: ensemble.name, link: linkTo(ensemble.id) } : undefined,
+    );
+  }
+
+  function share(ensemble: Ensemble) {
+    showing = ensemble;
+    shareNearby(ensemble, true);
   }
 
   function unique<T extends { link: string }>(found: T[]): T[] {
@@ -104,6 +117,7 @@
       acceptText: "Leave",
     });
     if (!confirmed) return;
+    if (sharingNearby(ensemble)) shareNearby(ensemble, false);
     if (ensemble.id === current) {
       await leaveEnsemble(yours, current, library);
       await goto(resolve("/"));
@@ -136,7 +150,10 @@
   <Button
     icon={UsersRound}
     variant="plain"
-    aria-label="Ensembles"
+    class={nearby.sharing ? SHARING : undefined}
+    aria-label={nearby.sharing
+      ? `Ensembles, sharing ${nearby.sharing.name}`
+      : "Ensembles"}
     aria-haspopup="dialog"
     onclick={() => (open = true)}
   />
@@ -223,6 +240,17 @@
     >
       {ensemble.name}
       {#snippet trailing()}
+        {#if isEnsemble && nearby.available}
+          {@const on = sharingNearby(ensemble)}
+          <Button
+            icon={Radio}
+            variant="plain"
+            class={on ? SHARING : undefined}
+            aria-label={`Share ${ensemble.name} nearby`}
+            aria-pressed={on}
+            onclick={() => shareNearby(ensemble, !on)}
+          />
+        {/if}
         {#if isEnsemble || here}
           <Menu placement="bottom-end">
             {#snippet trigger(props)}
@@ -234,7 +262,7 @@
               />
             {/snippet}
             {#if isEnsemble}
-              <MenuItem onSelect={() => (sharing = ensemble)}>
+              <MenuItem onSelect={() => share(ensemble)}>
                 <QrCode size={16} />
                 Share
               </MenuItem>
@@ -263,11 +291,11 @@
     </ListItem>
   {/snippet}
 
-  {#if sharing}
+  {#if showing}
     <ShareDialog
-      what={sharing.name}
-      url={sharedUrl!}
-      bind:open={() => true, (shown) => !shown && (sharing = undefined)}
+      what={showing.name}
+      url={linkTo(showing.id)}
+      bind:open={() => true, (shown) => !shown && (showing = undefined)}
     />
   {/if}
   <Dialog bind:open={showingMembers} icon={Users} title="Members">
