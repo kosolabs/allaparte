@@ -27,8 +27,6 @@
     Tabs,
   } from "kosui";
   import { untrack } from "svelte";
-  import EnsembleActions from "./ensemble-actions.svelte";
-  import EnsembleMenu from "./ensemble-menu.svelte";
   import LibraryScores from "./library-scores.svelte";
   import LibrarySetlists from "./library-setlists.svelte";
 
@@ -42,7 +40,7 @@
 
   let { open = $bindable(), pieceId, setlistId }: Props = $props();
 
-  const { id: ensemble, library } = getEnsembleSession();
+  const { id: ensemble, name, library } = getEnsembleSession();
   const importer = new Importer(library);
   const dialogs = getDialogs();
 
@@ -138,7 +136,6 @@
   multiple
   onchange={chooseFiles}
 />
-<EnsembleActions />
 
 <!-- Dimmed but not blurred, like the view sheet -->
 <Sheet
@@ -153,7 +150,7 @@
     onChange={(value: Section) => (left.section = value)}
   >
     <div class="sticky top-0 z-10 bg-m3-surface-container-low">
-      <div class="px-2 pt-2 pb-1"><EnsembleMenu /></div>
+      <h2 class="truncate px-4 pt-3 pb-1 text-lg">{name}</h2>
       <TabList aria-label="Library">
         <Tab value="scores">Scores</Tab>
         <Tab value="setlists">Setlists</Tab>

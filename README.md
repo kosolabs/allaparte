@@ -8,9 +8,9 @@ controls how their part looks. See [the design](docs/design.md).
 Allaparte opens in your library, which needs no account: pieces imported into
 it stay on the device. To share music with a band:
 
-1. **Create an ensemble** from the menu under the library's title, and share
-   its link with the band. The same menu switches between your ensembles, and
-   Manage ensembles leaves one.
+1. **Create an ensemble** from the ensembles button at the top left, and share
+   its link from its ⋮ menu there. The same sheet switches between your
+   ensembles and leaves one.
 2. **Add pieces** from your library with the button beside Import, or import
    them into the ensemble by dropping MNX or MusicXML files (`.musicxml` or
    `.mxl`, full scores rather than separate parts) onto it. For a MuseScore
@@ -20,11 +20,12 @@ it stay on the device. To share music with a band:
    that have each piece.
 3. **Build setlists**, with optional set breaks and notes.
 4. **Musicians join** by opening the link or scanning the QR code Share shows,
-   which opens the iOS app where it's installed, or from Join ensemble: by
-   pasting the link, or, in the iOS app, by picking the ensemble under Nearby
+   which opens the iOS app where it's installed, or from the ensembles sheet:
+   with Join by link, or, in the iOS app, by picking the ensemble under Nearby
    while someone close by has Share open. They join under a made-up name, such
-   as Dolce Fox, which they can change when they join, from their row in
-   Members, or in Settings. Then they choose their parts under Your parts.
+   as Dolce Fox, which they can change when they join or at the top of the
+   ensembles sheet. Then they choose their parts under Your parts, in the
+   ensemble's ⋮ menu.
 5. **Prepare for offline.** While online, the app downloads every piece.
    Install it on the Home Screen.
 6. **Rehearse and perform.** Open a setlist and tap a piece. Turn pages with a

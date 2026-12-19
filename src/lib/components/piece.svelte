@@ -31,6 +31,7 @@
   import { resolve } from "$app/paths";
   import { Alert, CircularProgress } from "kosui";
   import { onDestroy, untrack } from "svelte";
+  import EnsemblesSheet from "./ensembles-sheet.svelte";
   import LibraryPanel from "./library-panel.svelte";
   import ScoreView from "./score-view.svelte";
 
@@ -155,7 +156,9 @@
       othersInk={othersInk(ink)}
       onpastend={next && (() => goto(pieceHref(next.pieceId)))}
       ontitle={() => (browsing = true)}
-    />
+    >
+      {#snippet leading()}<EnsemblesSheet />{/snippet}
+    </ScoreView>
     <LibraryPanel bind:open={browsing} pieceId={id} {setlistId} />
   {:else}
     <Alert color="error">

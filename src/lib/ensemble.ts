@@ -2,7 +2,6 @@ import { generateRoomId } from "#viritura/crdt/roomId.ts";
 import { inkRoomId } from "./ink.svelte.js";
 import { Library, type Piece } from "./library.js";
 import { catchUp } from "./room.js";
-import { yourLibraryId } from "./your-library.js";
 
 /** An ensemble this device has joined. */
 export interface Ensemble {
@@ -76,18 +75,18 @@ export async function share(piece: Piece, ensemble: Library) {
 
 /**
  * Takes you out of an ensemble's members and forgets it on this device.
- * Its pieces stay in your library.
+ * Its pieces stay in your library. `open` is the ensemble, if it's open.
  */
-export async function leaveEnsemble(id: string) {
-  const yours = new Library(yourLibraryId(), { local: true });
-  await yours.ready;
-  const you = yours.owner().id;
+export async function leaveEnsemble(
+  yours: Library,
+  id: string,
+  open?: Library,
+) {
   yours.track(id, []);
-  await yours.close();
-  const ensemble = new Library(id, { local: false });
+  const ensemble = open ?? new Library(id, { local: false });
   await ensemble.ready;
-  ensemble.members.remove(you);
-  await ensemble.close();
+  ensemble.members.remove(yours.owner().id);
+  if (!open) await ensemble.close();
   forgetEnsemble(id);
 }
 
