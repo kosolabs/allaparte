@@ -26,33 +26,21 @@ class Nearby {
    * the app is left.
    */
   sharing = $state.raw<NearbyEnsemble>();
-  #browsing = 0;
 
+  /** Looks for ensembles nearby while the app is in front. */
   constructor() {
     addEventListener("nearbyensembles", (event) => {
       this.found = (event as CustomEvent<NearbyEnsemble[]>).detail;
     });
     addEventListener("visibilitychange", () => {
       if (document.hidden) this.share(undefined);
+      this.#native?.postMessage({ browse: !document.hidden });
     });
+    if (!document.hidden) this.#native?.postMessage({ browse: true });
   }
 
   get available(): boolean {
     return this.#native !== undefined;
-  }
-
-  /**
-   * Looks for ensembles nearby until the returned function is called, and
-   * until everything else that asked stops too.
-   */
-  browse(): () => void {
-    if (this.#browsing++ === 0) this.#native?.postMessage({ browse: true });
-    let stopped = false;
-    return () => {
-      if (stopped) return;
-      stopped = true;
-      if (--this.#browsing === 0) this.#native?.postMessage({ browse: false });
-    };
   }
 
   /** Announces the ensemble nearby, in place of any other, or none. */

@@ -19,6 +19,7 @@
   import { resolve } from "$app/paths";
   import {
     EllipsisVertical,
+    LibraryBig,
     ListChecks,
     LogIn,
     LogOut,
@@ -50,14 +51,14 @@
   const dialogs = getDialogs();
 
   let open = $state(false);
-  let ensembles = $state.raw<Ensemble[]>([]);
+  let ensembles = $state.raw(yourEnsembles());
   let yourName = $state<string>();
   /** The ensemble whose link and QR code are on screen. */
   let showing = $state.raw<Ensemble>();
   let showingMembers = $state(false);
   let choosingParts = $state(false);
 
-  const nearbyToJoin = $derived(
+  const joinable = $derived(
     unique(nearby.found).filter(
       ({ link }) => !ensembles.some(({ id }) => id === ensembleOfLink(link)),
     ),
@@ -68,7 +69,6 @@
     if (!open) return;
     ensembles = yourEnsembles();
     yourself(yours).then(({ name }) => (yourName = name));
-    return nearby.available ? nearby.browse() : undefined;
   });
 
   afterNavigate(() => (open = false));
@@ -147,12 +147,17 @@
 
 <div class={[CONTROL_GROUP, "justify-self-start px-1"]}>
   <Button
-    icon={UsersRound}
+    icon={current === yourLibraryId() ? LibraryBig : UsersRound}
     variant="plain"
     class={nearby.sharing ? SHARING : undefined}
-    aria-label={nearby.sharing
-      ? `Ensembles, sharing ${nearby.sharing.name}`
-      : "Ensembles"}
+    badge={joinable.length > 0 ? String(joinable.length) : undefined}
+    aria-label={[
+      "Ensembles",
+      nearby.sharing && `sharing ${nearby.sharing.name}`,
+      joinable.length > 0 && `${joinable.length} nearby to join`,
+    ]
+      .filter(Boolean)
+      .join(", ")}
     aria-haspopup="dialog"
     onclick={() => (open = true)}
   />
@@ -189,7 +194,7 @@
         <section aria-label="Nearby" class="flex flex-col">
           <h2 class="px-4 pt-2 text-sm text-m3-on-surface-variant">Nearby</h2>
           <List>
-            {#each nearbyToJoin as ensemble (ensemble.link)}
+            {#each joinable as ensemble (ensemble.link)}
               <ListItem
                 href={resolve("/e/[ensemble]", {
                   ensemble: ensembleOfLink(ensemble.link)!,

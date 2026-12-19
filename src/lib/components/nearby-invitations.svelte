@@ -9,11 +9,6 @@
   const toasts = getToasts();
   // Each ensemble is offered once while the app runs.
   const offered: string[] = [];
-  let visible = $state(!document.hidden);
-
-  $effect(() => {
-    if (visible) return nearby.browse();
-  });
 
   $effect(() => {
     const yours = new Set(yourEnsembles().map(({ id }) => id));
@@ -33,5 +28,3 @@
     }
   }
 </script>
-
-<svelte:document onvisibilitychange={() => (visible = !document.hidden)} />
