@@ -105,3 +105,17 @@ test("an entry moves any distance, either way", () => {
   lists.move(id, 3, 0);
   expect(shape(lists.get(id))).toEqual(["d", "b", "c", "a"]);
 });
+
+test("a piece put in another's place takes its entries in every setlist", () => {
+  const lists = setlists(new Y.Doc(), [...library, "copy"]);
+  const friday = lists.create("Friday");
+  const saturday = lists.create("Saturday");
+  lists.add(friday, { type: "piece", pieceId: "copy", note: "capo 2" });
+  lists.add(friday, { type: "piece", pieceId: "closer" });
+  lists.add(saturday, { type: "piece", pieceId: "copy" });
+
+  lists.replacePiece("copy", "ballad");
+
+  expect(shape(lists.get(friday))).toEqual(["ballad (capo 2)", "closer"]);
+  expect(shape(lists.get(saturday))).toEqual(["ballad"]);
+});

@@ -55,6 +55,26 @@ export function moveDeviceInk(doc: Y.Doc, memberId: string, pieceId: string) {
   localStorage.removeItem(key);
 }
 
+/**
+ * Adds a musician's ink on one copy of a piece to another copy's, each group
+ * anchored where `place` puts it.
+ */
+export function copyInk(
+  from: Y.Doc,
+  to: Y.Doc,
+  memberId: string,
+  place: (anchor: InkAnchor) => InkAnchor,
+) {
+  const groups = inkMap(from).get(memberId);
+  if (!groups?.length) return;
+  const ink = inkMap(to);
+  const placed = groups.map((group) => ({
+    ...group,
+    anchor: place(group.anchor),
+  }));
+  ink.set(memberId, [...(ink.get(memberId) ?? []), ...placed]);
+}
+
 /** One musician's ink on one piece, shared with their other devices. */
 export class Ink {
   groups = $state<InkGroup[]>([]);

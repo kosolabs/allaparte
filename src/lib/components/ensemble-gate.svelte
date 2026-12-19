@@ -1,13 +1,16 @@
 <script lang="ts">
   import { rememberEnsemble, storedName } from "#lib/ensemble.js";
   import { setEnsembleSession } from "#lib/ensemble-session.js";
-  import { Library } from "#lib/library.js";
+  import { mergeCopy } from "#lib/merge-copy.js";
+  import { Library, type Piece } from "#lib/library.js";
   import type { Member } from "#lib/members.js";
+  import { describeRevision } from "#lib/revision.js";
   import {
     renameYourself,
     yourLibraryId,
     yourself,
   } from "#lib/your-library.js";
+  import { CopyMinus } from "@lucide/svelte";
   import { Alert, CircularProgress, getDialogs, getToasts } from "kosui";
   import { onDestroy, untrack, type Snippet } from "svelte";
 
@@ -57,8 +60,41 @@
 
   // Everything in the ensemble is in your library too, and stays there.
   $effect(() => {
-    if (you) yours.track(id, library!.pieces);
+    if (!you) return;
+    const pieces = library!.pieces;
+    untrack(() => {
+      const copies = pieces.flatMap((piece) => {
+        if (yours.piece(piece.id) || !piece.bars) return [];
+        const copy = yours.versionOf(piece.bars);
+        return copy && !copy.ensembles?.length ? [{ piece, copy }] : [];
+      });
+      yours.track(id, pieces);
+      for (const { piece, copy } of copies) merge(piece, copy);
+    });
   });
+
+  // Importing a piece on two devices leaves you a copy of your own beside
+  // the ensemble's.
+  async function merge(piece: Piece, copy: Piece) {
+    const ensemble = library!.name ?? UNNAMED;
+    try {
+      await mergeCopy(yours, you!.id, copy.id, piece.id, (revision) =>
+        dialogs.confirm({
+          icon: CopyMinus,
+          title: `Merge your ${copy.title} into ${ensemble}'s?`,
+          message: `${ensemble}'s ${piece.title} is another version of yours. ${describeRevision(revision)} Merging moves your ink, parts and setlist entries to ${ensemble}'s and removes your copy.`,
+          cancelText: "Keep two copies",
+          acceptText: "Merge",
+        }),
+      );
+    } catch (cause) {
+      console.error(`Merging into ${ensemble}'s ${piece.title} failed`, cause);
+      await dialogs.alert({
+        title: `Couldn't merge your ${copy.title} into ${ensemble}'s`,
+        message: String(cause),
+      });
+    }
+  }
 
   setEnsembleSession({
     get id() {
