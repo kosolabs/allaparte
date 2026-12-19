@@ -13,13 +13,15 @@
   import { getCommands } from "#lib/commands.svelte.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { SCORE_FILES } from "#lib/import-score.js";
-  import { Importer } from "#lib/importer.svelte.js";
+  import { Importer, type ImportChoice } from "#lib/importer.svelte.js";
+  import { describeRevision } from "#lib/revision.js";
   import { afterNavigate, goto } from "$app/navigation";
   import { resolve } from "$app/paths";
-  import { ListMusic, Music, Plus, Upload } from "@lucide/svelte";
+  import { FileUp, ListMusic, Music, Plus, Upload } from "@lucide/svelte";
   import {
     Action,
     getDialogs,
+    getToasts,
     Sheet,
     Tab,
     TabList,
@@ -41,8 +43,20 @@
   let { open = $bindable(), pieceId, setlistId }: Props = $props();
 
   const { id: ensemble, name, library } = getEnsembleSession();
-  const importer = new Importer(library);
   const dialogs = getDialogs();
+  const toasts = getToasts();
+  const importer = new Importer(library, (piece, revision) =>
+    dialogs.show<ImportChoice>({
+      icon: FileUp,
+      title: `Update ${piece.title}?`,
+      message: `This looks like another version of ${piece.title}. ${describeRevision(revision)}`,
+      actions: [
+        { text: "Cancel", value: undefined, variant: "plain" },
+        { text: "Import as new", value: "new", variant: "plain" },
+        { text: "Update", value: "update", variant: "filled", default: true },
+      ],
+    }),
+  );
 
   let input: HTMLInputElement;
 
@@ -118,11 +132,15 @@
   }
 
   // The panel shows how the import went.
-  function importFiles(files: File[]) {
+  async function importFiles(files: File[]) {
     if (files.length === 0) return;
     left.section = "scores";
     open = true;
-    importer.add(files);
+    await importer.add(files);
+    for (const { existing } of importer.reports) {
+      if (existing)
+        toasts.show({ message: `Already in ${name}: ${existing.title}` });
+    }
   }
 </script>
 

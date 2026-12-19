@@ -5,10 +5,16 @@ import {
   type MnxDiagnostic,
 } from "#viritura/musicxml";
 import type { Json } from "./json.js";
+import { barIds } from "./revision.js";
 
 export interface ImportedScore {
   mnx: Json;
   diagnostics: readonly MnxDiagnostic[];
+  /**
+   * Its bars' IDs, if the file has its own. MusicXML has none, so the
+   * converter numbers its bars.
+   */
+  bars?: string[];
 }
 
 const EXTENSIONS = ".mnx,.mxl,.musicxml";
@@ -24,7 +30,12 @@ export const SCORE_FILES = isIos()
 export async function importScore(file: File): Promise<ImportedScore> {
   const diagnostics = new DiagnosticCollector();
   const mnx = (await convert(file, diagnostics)) as Json;
-  return { mnx, diagnostics: diagnostics.all() };
+  const own = file.name.toLowerCase().endsWith(".mnx");
+  return {
+    mnx,
+    diagnostics: diagnostics.all(),
+    ...(own && { bars: barIds(mnx) }),
+  };
 }
 
 async function convert(

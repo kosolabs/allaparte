@@ -40,9 +40,7 @@
   }
 
   const troubles = $derived(
-    importer.reports.filter(
-      (report) => report.error || report.diagnostics.length,
-    ),
+    importer.reports.filter((report) => report.error || report.messages.length),
   );
 </script>
 
@@ -86,12 +84,11 @@
     <details>
       <summary>
         {report.file}:
-        {report.error ??
-          `imported, with converter messages (${report.diagnostics.length})`}
+        {report.error ?? `imported, with messages (${report.messages.length})`}
       </summary>
       <ul class="list-disc pl-6 text-sm">
-        {#each report.diagnostics as { severity, message }, index (index)}
-          <li>{severity}: {message}</li>
+        {#each report.messages as message, index (index)}
+          <li>{message}</li>
         {/each}
       </ul>
     </details>

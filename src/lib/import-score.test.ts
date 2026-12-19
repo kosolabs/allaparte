@@ -31,20 +31,29 @@ test.each([
 ])("imports .%s with its title and credits", async (extension, contents) => {
   const file = new File([await contents()], `milonga.${extension}`);
 
-  const { mnx } = await importScore(file);
+  const { mnx, bars } = await importScore(file);
 
   expect(readMetadata(mnx)).toMatchObject({
     title: "Milonga",
     composer: "A. Composer",
   });
   expect(mnx.parts).toHaveLength(1);
+  // The converter numbers its bars, which don't identify them.
+  expect(bars).toBeUndefined();
 });
 
-test("imports .mnx as is", async () => {
-  const mnx = { mnx: { version: 1 }, parts: [] };
+test("imports .mnx as is, with its bar IDs", async () => {
+  const mnx = {
+    mnx: { version: 1 },
+    global: { measures: [{ id: "a1" }, { id: "b2" }] },
+    parts: [],
+  };
   const file = new File([JSON.stringify(mnx)], "piece.MNX");
 
-  expect((await importScore(file)).mnx).toEqual(mnx);
+  const imported = await importScore(file);
+
+  expect(imported.mnx).toEqual(mnx);
+  expect(imported.bars).toEqual(["a1", "b2"]);
 });
 
 test("rejects other files", async () => {

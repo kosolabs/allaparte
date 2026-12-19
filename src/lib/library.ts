@@ -1,11 +1,11 @@
 import { generateRoomId } from "#viritura/crdt/roomId.ts";
 import type * as Y from "yjs";
 import { docSubscriber } from "./doc-subscriber.js";
-import type { Json } from "./json.js";
+import { sameJson, type Json } from "./json.js";
 import { Members } from "./members.js";
 import { readMetadata, type Metadata } from "./metadata.js";
 import { partsOf } from "./parts-shown.js";
-import { revise, type Revision } from "./revision.js";
+import { areVersions, revise, type Revision } from "./revision.js";
 import { Room, withRoom, type RoomOptions } from "./room.js";
 import { Setlists } from "./setlists.js";
 import { addRemovedBars, readScore, renameScore, writeScore } from "./score.js";
@@ -20,6 +20,11 @@ export interface Piece extends Metadata {
    * this device. Its documents sync while one does.
    */
   ensembles?: string[];
+  /**
+   * Its bars' IDs, if the file it came from has its own, to recognize
+   * another version of it.
+   */
+  bars?: string[];
 }
 
 export class Library {
@@ -62,6 +67,13 @@ export class Library {
     this.#subscribe();
     return Array.from(this.#pieces, ([id, piece]) => ({ id, ...piece })).sort(
       (a, b) => a.title.localeCompare(b.title),
+    );
+  }
+
+  /** A piece whose bars look like another version of `bars`, if any. */
+  versionOf(bars: readonly string[]): Piece | undefined {
+    return this.pieces.find(
+      (piece) => piece.bars && areVersions(piece.bars, bars),
     );
   }
 
@@ -139,35 +151,36 @@ export class Library {
     if (piece) this.#pieces.set(id, { ...piece, title });
   }
 
-  async add(mnx: Json, fallbackTitle: string) {
+  async add(mnx: Json, fallbackTitle: string, bars?: string[]) {
     const id = generateRoomId();
     const room = new Room(id, this.rooms);
     await room.ready;
     writeScore(room.doc, mnx);
     await room.close();
 
-    this.#describe(id, mnx, fallbackTitle);
+    this.#describe(id, mnx, fallbackTitle, bars);
   }
 
   /**
    * Replaces a piece's score with a new version of it, if `confirm` agrees
-   * once it knows what changes.
+   * once it knows what changes. An identical one changes nothing, unasked.
    */
   async update(
     id: string,
     mnx: Json,
     confirm: (revision: Revision) => Promise<boolean>,
+    bars?: string[],
   ) {
     await withRoom(id, this.roomsFor(id), async (score) => {
       const current = readScore(score);
       if (!current) throw new Error("The piece couldn't be loaded.");
       const revision = revise(current, mnx);
-      if (!(await confirm(revision))) return;
+      if (sameJson(current, revision.mnx) || !(await confirm(revision))) return;
       score.transact(() => {
         writeScore(score, revision.mnx);
         addRemovedBars(score, revision.removedBars);
       });
-      this.#describe(id, mnx, this.#pieces.get(id)!.title);
+      this.#describe(id, mnx, this.#pieces.get(id)!.title, bars);
     });
   }
 
@@ -200,7 +213,7 @@ export class Library {
     return this.#room.close();
   }
 
-  #describe(id: string, mnx: Json, fallbackTitle: string) {
+  #describe(id: string, mnx: Json, fallbackTitle: string, bars?: string[]) {
     const { title, composer, arranger } = readMetadata(mnx);
     const ensembles = this.#pieces.get(id)?.ensembles;
     this.#pieces.set(id, {
@@ -209,6 +222,7 @@ export class Library {
       ...(arranger && { arranger }),
       parts: partsOf(mnx).map((part) => part.name),
       ...(ensembles && { ensembles }),
+      ...(bars && { bars }),
     });
   }
 
