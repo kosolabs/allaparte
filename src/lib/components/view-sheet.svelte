@@ -2,6 +2,7 @@
   import type { Part, PartsShown } from "#lib/parts-shown.js";
   import type { PieceOnly, ViewSettings } from "#lib/view-settings.js";
   import { Sheet, Tab, TabList, TabPanel, Tabs } from "kosui";
+  import ChordSymbolSettings from "./chord-symbol-settings.svelte";
   import PartsChooser from "./parts-chooser.svelte";
   import ThemeSetting from "./theme-setting.svelte";
   import ViewSettingsControls from "./view-settings-controls.svelte";
@@ -59,6 +60,7 @@
         <div class="flex flex-col gap-4 p-4">
           <ThemeSetting />
           <ViewSettingsControls bind:settings {pieceOnly} {inkColors} />
+          <ChordSymbolSettings bind:style={settings.chordSymbols} />
         </div>
       {/if}
     </TabPanel>
