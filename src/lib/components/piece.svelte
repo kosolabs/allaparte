@@ -33,7 +33,6 @@
   import { onDestroy, untrack } from "svelte";
   import LibraryPanel from "./library-panel.svelte";
   import ScoreView from "./score-view.svelte";
-  import PieceActions from "./piece-actions.svelte";
 
   const { id, setlistId }: { id: string; setlistId?: string } = $props();
 
@@ -156,11 +155,6 @@
       othersInk={othersInk(ink)}
       onpastend={next && (() => goto(pieceHref(next.pieceId)))}
       ontitle={() => (browsing = true)}
-    />
-    <PieceActions
-      {id}
-      {title}
-      onrename={(title) => library.rename(id, room.doc, title)}
     />
     <LibraryPanel bind:open={browsing} pieceId={id} {setlistId} />
   {:else}
