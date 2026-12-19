@@ -95,7 +95,7 @@
 
   async function remove() {
     const { id, title } = piece;
-    const ensembles = await ensemblesWith(id);
+    const ensembles = ensemblesWith(piece);
     const names = new Intl.ListFormat("en").format(
       ensembles.map((ensemble) => ensemble.name),
     );

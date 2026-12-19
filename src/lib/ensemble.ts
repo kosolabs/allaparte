@@ -42,16 +42,9 @@ export function rememberEnsemble({ id, name }: Ensemble) {
   localStorage.setItem(ensembleKey(id), JSON.stringify({ name }));
 }
 
-/** Your ensembles that have the piece, as this device last saw them. */
-export async function ensemblesWith(pieceId: string): Promise<Ensemble[]> {
-  const found = [];
-  for (const ensemble of yourEnsembles()) {
-    const library = new Library(ensemble.id, { local: true });
-    await library.ready;
-    if (library.piece(pieceId)) found.push(ensemble);
-    await library.close();
-  }
-  return found;
+/** The ensembles of yours that have the piece, as this device last saw them. */
+export function ensemblesWith(piece: Piece): Ensemble[] {
+  return yourEnsembles().filter(({ id }) => piece.ensembles?.includes(id));
 }
 
 /**
@@ -89,6 +82,7 @@ export async function leaveEnsemble(id: string) {
   const yours = new Library(yourLibraryId(), { local: true });
   await yours.ready;
   const you = yours.owner().id;
+  yours.track(id, []);
   await yours.close();
   const ensemble = new Library(id, { local: false });
   await ensemble.ready;

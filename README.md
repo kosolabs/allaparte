@@ -16,7 +16,8 @@ it stay on the device. To share music with a band:
    `.mxl`, full scores rather than separate parts) onto it. For a MuseScore
    chart, run `pnpm export:musescore Song.mscz` and drop the `Song.mnx` it
    writes. Every piece in an ensemble is in its members' libraries too, and
-   stays there when it leaves the ensemble.
+   stays there when it leaves the ensemble. Your library names the ensembles
+   that have each piece.
 3. **Build setlists**, with optional set breaks and notes.
 4. **Musicians join** by opening the link or scanning the QR code Share shows,
    which opens the iOS app where it's installed, or from Join ensemble: by

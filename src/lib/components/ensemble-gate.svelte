@@ -57,7 +57,7 @@
 
   // Everything in the ensemble is in your library too, and stays there.
   $effect(() => {
-    if (you) for (const piece of library!.pieces) yours.link(piece);
+    if (you) yours.track(id, library!.pieces);
   });
 
   setEnsembleSession({

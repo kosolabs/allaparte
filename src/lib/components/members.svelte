@@ -29,6 +29,7 @@
     if (!confirmed) return;
     library.members.remove(member.id);
     if (leaving) {
+      yours.track(id, []);
       forgetEnsemble(id);
       await goto(resolve("/"));
     }
