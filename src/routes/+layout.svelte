@@ -8,7 +8,9 @@
   } from "kosui";
   import { THEME_LABELS, THEMES } from "#lib/appearance.svelte.js";
   import { Commands, setCommands } from "#lib/commands.svelte.js";
+  import NearbyInvitations from "#lib/components/nearby-invitations.svelte";
   import OfflineApp from "#lib/components/offline-app.svelte";
+  import { nearby } from "#lib/nearby.svelte.js";
   import { appearance } from "#lib/theme.svelte.js";
   import { Moon, Search, Sun, SunMoon } from "@lucide/svelte";
   import type { Snippet } from "svelte";
@@ -50,6 +52,7 @@
 
 <ToastProvider>
   <OfflineApp />
+  {#if nearby.available}<NearbyInvitations />{/if}
   <DialogProvider>
     {@render children()}
     <CommandPalette

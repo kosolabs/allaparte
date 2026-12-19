@@ -21,8 +21,8 @@ it stay on the device. To share music with a band:
 3. **Build setlists**, with optional set breaks and notes.
 4. **Musicians join** by opening the link or scanning the QR code Share shows,
    which opens the iOS app where it's installed, or from the ensembles sheet:
-   with Join by link, or, in the iOS app, by picking the ensemble under Nearby
-   while someone close by is sharing it nearby. Sharing nearby is switched on
+   with Join by link, or, in the iOS app, by picking the ensemble under Nearby,
+   or from the toast that offers it, while someone close by is sharing it. Sharing nearby is switched on
    from the ensemble's row, or by Share, and the ensembles button turns orange
    until it's switched off or the app is left, so latecomers can join without
    interrupting. They join under a made-up name, such as Dolce Fox, which they
