@@ -11,12 +11,15 @@ export interface ImportedScore {
   diagnostics: readonly MnxDiagnostic[];
 }
 
+const EXTENSIONS = ".mnx,.mxl,.musicxml";
+
 /**
- * What a file input accepts. iOS doesn't know the score extensions and would
- * gray those files out, so `application/octet-stream` lets it offer any file.
+ * What a file input accepts. On iOS, a score's type is whatever its storage
+ * says, and Google Drive's is plain data, so iOS is let offer any file.
  */
-export const SCORE_FILES =
-  ".mxl,.musicxml,.xml,.mnx,.json,application/octet-stream";
+export const SCORE_FILES = isIos()
+  ? `${EXTENSIONS},application/octet-stream`
+  : EXTENSIONS;
 
 export async function importScore(file: File): Promise<ImportedScore> {
   const diagnostics = new DiagnosticCollector();
@@ -33,12 +36,18 @@ async function convert(
     case "mxl":
       return convertMxlToMnx(await file.arrayBuffer(), options);
     case "musicxml":
-    case "xml":
       return convertMusicXmlToMnx(await file.text(), options);
     case "mnx":
-    case "json":
       return JSON.parse(await file.text());
     default:
       throw new Error("Choose a .mxl, .musicxml or .mnx file.");
   }
+}
+
+/** iPadOS Safari presents itself as a Mac, but one with touch. */
+function isIos(): boolean {
+  return (
+    /iPhone|iPad/.test(navigator.userAgent) ||
+    (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1)
+  );
 }
