@@ -7,17 +7,20 @@
   import { getToasts } from "kosui";
 
   const toasts = getToasts();
-  // Each ensemble is offered once while the app runs.
-  const offered: string[] = [];
+  // Ensembles are offered as they appear nearby, unless they're yours.
+  let present: string[] = [];
 
   $effect(() => {
-    const yours = new Set(yourEnsembles().map(({ id }) => id));
+    const yours = yourEnsembles().map(({ id }) => id);
+    const before = present;
+    present = [];
     for (const { name, link } of nearby.found) {
       const ensemble = ensembleOfLink(link);
-      if (!ensemble || yours.has(ensemble) || offered.includes(ensemble))
-        continue;
-      offered.push(ensemble);
-      offer(name, ensemble);
+      if (!ensemble || present.includes(ensemble)) continue;
+      present.push(ensemble);
+      if (!before.includes(ensemble) && !yours.includes(ensemble)) {
+        offer(name, ensemble);
+      }
     }
   });
 
