@@ -32,7 +32,9 @@
   import { Alert, CircularProgress } from "kosui";
   import { onDestroy, untrack } from "svelte";
   import EnsemblesSheet from "./ensembles-sheet.svelte";
+  import LibraryButton from "./library-button.svelte";
   import LibraryPanel from "./library-panel.svelte";
+  import PieceTitle from "./piece-title.svelte";
   import ScoreView from "./score-view.svelte";
 
   const { id, setlistId }: { id: string; setlistId?: string } = $props();
@@ -149,7 +151,6 @@
     <ScoreView
       {mnx}
       {removedBars}
-      {title}
       {settings}
       {pieceOnly}
       bind:shownParts={() => shownParts, choose}
@@ -157,9 +158,12 @@
       {ink}
       othersInk={othersInk(ink)}
       onpastend={next && (() => goto(pieceHref(next.pieceId)))}
-      ontitle={() => (browsing = true)}
     >
-      {#snippet leading()}<EnsemblesSheet />{/snippet}
+      {#snippet leading()}
+        <EnsemblesSheet />
+        <LibraryButton onclick={() => (browsing = true)} />
+      {/snippet}
+      {#snippet center()}<PieceTitle {title} pieceId={id} {setlist} />{/snippet}
     </ScoreView>
     <LibraryPanel bind:open={browsing} pieceId={id} {setlistId} />
   {:else}

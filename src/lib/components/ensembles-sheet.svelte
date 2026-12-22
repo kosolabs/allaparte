@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { CONTROL_GROUP } from "#lib/controls.js";
   import {
     leaveEnsemble,
     yourEnsembles,
@@ -19,7 +18,6 @@
   import { resolve } from "$app/paths";
   import {
     EllipsisVertical,
-    LibraryBig,
     ListChecks,
     LogIn,
     LogOut,
@@ -27,6 +25,7 @@
     Plus,
     QrCode,
     Radio,
+    UserRound,
     Users,
     UsersRound,
   } from "@lucide/svelte";
@@ -145,23 +144,21 @@
   }
 </script>
 
-<div class={[CONTROL_GROUP, "justify-self-start px-1"]}>
-  <Button
-    icon={current === yourLibraryId() ? LibraryBig : UsersRound}
-    variant="plain"
-    class={nearby.sharing ? SHARING : undefined}
-    badge={joinable.length > 0 ? String(joinable.length) : undefined}
-    aria-label={[
-      "Ensembles",
-      nearby.sharing && `sharing ${nearby.sharing.name}`,
-      joinable.length > 0 && `${joinable.length} nearby to join`,
-    ]
-      .filter(Boolean)
-      .join(", ")}
-    aria-haspopup="dialog"
-    onclick={() => (open = true)}
-  />
-</div>
+<Button
+  icon={current === yourLibraryId() ? UserRound : UsersRound}
+  variant="plain"
+  class={nearby.sharing ? SHARING : undefined}
+  badge={joinable.length > 0 ? String(joinable.length) : undefined}
+  aria-label={[
+    "Ensembles",
+    nearby.sharing && `sharing ${nearby.sharing.name}`,
+    joinable.length > 0 && `${joinable.length} nearby to join`,
+  ]
+    .filter(Boolean)
+    .join(", ")}
+  aria-haspopup="dialog"
+  onclick={() => (open = true)}
+/>
 
 <!-- A toolbar it sits in may let taps through and hide; its dialogs mustn't inherit that -->
 <div class="pointer-events-auto visible contents">

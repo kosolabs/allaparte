@@ -6,11 +6,11 @@
   import { resolve } from "$app/paths";
   import { untrack } from "svelte";
   import EnsemblesSheet from "./ensembles-sheet.svelte";
+  import LibraryButton from "./library-button.svelte";
   import LibraryPanel from "./library-panel.svelte";
   import SearchButton from "./search-button.svelte";
-  import TitleButton from "./title-button.svelte";
 
-  const { id: ensemble, name, library } = getEnsembleSession();
+  const { id: ensemble, library } = getEnsembleSession();
 
   const place = untrack(() => lastPlace(ensemble));
   const returning = place !== undefined && library.piece(place.pieceId);
@@ -33,13 +33,13 @@
 
 {#if !returning}
   <div
-    class="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 ps-[calc(env(safe-area-inset-left)+0.5rem)] pe-[calc(env(safe-area-inset-right)+0.5rem)] pt-[calc(env(safe-area-inset-top)+0.5rem)]"
+    class="flex justify-between ps-[calc(env(safe-area-inset-left)+0.5rem)] pe-[calc(env(safe-area-inset-right)+0.5rem)] pt-[calc(env(safe-area-inset-top)+0.5rem)]"
   >
-    <div class="flex"><EnsemblesSheet /></div>
-    <div class="flex min-w-0">
-      <TitleButton title={name} onclick={() => (browsing = true)} />
+    <div class={[CONTROL_GROUP, "px-1"]}>
+      <EnsemblesSheet />
+      <LibraryButton onclick={() => (browsing = true)} />
     </div>
-    <div class={[CONTROL_GROUP, "justify-self-end px-1"]}>
+    <div class={[CONTROL_GROUP, "px-1"]}>
       <SearchButton />
     </div>
   </div>

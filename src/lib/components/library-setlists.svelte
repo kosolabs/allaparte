@@ -1,9 +1,7 @@
 <script lang="ts">
   import { getCommands } from "#lib/commands.svelte.js";
-  import OfflineStatus from "#lib/components/offline-status.svelte";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import type { Entry } from "#lib/setlists.js";
-  import { resolve } from "$app/paths";
   import {
     ArrowLeft,
     Check,
@@ -17,6 +15,8 @@
     X,
   } from "@lucide/svelte";
   import { Button, getDialogs, List, ListItem, Menu, MenuItem } from "kosui";
+  import { SET_BREAK } from "./set-break.js";
+  import SetlistOrder from "./setlist-order.svelte";
 
   interface Props {
     /** The setlist shown, or none for the list of setlists. */
@@ -33,23 +33,12 @@
     current,
   }: Props = $props();
 
-  const { id: ensemble, library } = getEnsembleSession();
+  const { library } = getEnsembleSession();
   const { setlists } = library;
   const dialogs = getDialogs();
   const commands = getCommands();
-  const BREAK =
-    "text-sm font-medium tracking-wide text-m3-on-surface-variant uppercase";
 
   const setlist = $derived(chosenId ? setlists.get(chosenId) : undefined);
-  // Pieces are numbered in playing order; breaks aren't.
-  const numbers = $derived.by(() => {
-    let count = 0;
-    return new Map(
-      setlist?.entries
-        .filter((entry) => entry.type === "piece")
-        .map((entry) => [entry.id, ++count]),
-    );
-  });
 
   async function rename(id: string, name: string) {
     const renamed = await dialogs.prompt({
@@ -141,7 +130,7 @@
       {#each setlist.entries as entry (entry.id)}
         <ListItem
           reorderable
-          class={entry.type === "break" ? BREAK : undefined}
+          class={entry.type === "break" ? SET_BREAK : undefined}
         >
           {#if entry.type === "piece"}
             {library.piece(entry.pieceId)?.title}
@@ -196,43 +185,10 @@
       </Button>
     </div>
   {:else}
-    <List aria-label={setlist.name}>
-      {#each setlist.entries as entry (entry.id)}
-        {#if entry.type === "piece"}
-          {@const marked =
-            entry.pieceId === current.pieceId &&
-            setlist.id === current.setlistId}
-          <ListItem
-            href={resolve("/e/[ensemble]/setlists/[setlist]/[piece]", {
-              ensemble,
-              setlist: setlist.id,
-              piece: entry.pieceId,
-            })}
-            supporting={entry.note}
-            aria-current={marked ? "page" : undefined}
-            class={marked ? "bg-m3-secondary-container" : undefined}
-          >
-            {#snippet leading()}
-              <span class="w-6 text-right text-sm">
-                {numbers.get(entry.id)}
-              </span>
-            {/snippet}
-            {library.piece(entry.pieceId)?.title}
-            {#snippet trailing()}
-              <OfflineStatus pieceId={entry.pieceId} />
-            {/snippet}
-          </ListItem>
-        {:else}
-          <li class={["px-4 pt-4 pb-1", BREAK]}>
-            {entry.note || "Set break"}
-          </li>
-        {/if}
-      {:else}
-        <li class="p-4 text-m3-on-surface-variant">
-          No pieces yet. Edit the setlist to add some.
-        </li>
-      {/each}
-    </List>
+    <SetlistOrder
+      {setlist}
+      currentId={setlist.id === current.setlistId ? current.pieceId : undefined}
+    />
   {/if}
 {:else}
   <div class="p-4 pb-2">
