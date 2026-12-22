@@ -26,17 +26,19 @@ it stay on the device. To share music with a band:
    ensembles button counts the ones you could join. Sharing nearby is switched
    on from the ensemble's row, or by Share, and the ensembles button turns
    orange until it's switched off or the app is left, so latecomers can join
-   without interrupting. The button shows a library in your library and people
-   in an ensemble. They join under a made-up name, such as Dolce Fox, which they
-   can change when they join or at the top of the ensembles sheet. Then they
-   choose their parts under Your parts, in the ensemble's ⋮ menu. A piece they
-   had imported themselves merges into the ensemble's, taking their ink, parts
-   and setlist entries with it; if the two versions differ, they're asked
-   first.
+   without interrupting. The button shows one person in your library and
+   several in an ensemble. They join under a made-up name, such as Dolce Fox,
+   which they can change when they join or at the top of the ensembles sheet.
+   Then they choose their parts under Your parts, in the ensemble's ⋮ menu. A
+   piece they had imported themselves merges into the ensemble's, taking their
+   ink, parts and setlist entries with it; if the two versions differ, they're
+   asked first.
 5. **Prepare for offline.** While online, the app downloads every piece.
    Install it on the Home Screen.
 6. **Rehearse and perform.** Open a setlist and tap a piece. Turn pages with a
    tap or a Bluetooth pedal; turning past the last page opens the next piece.
+   In a setlist, tapping the piece's name shows the running order, to jump to
+   any piece.
 7. **Revise.** Each piece's ⋮ menu in the library has **Edit in Viritura**,
    which opens Viritura's editor. For a chart revised in MuseScore, export it
    again and choose Update from that menu, or import it: an MNX file sharing at

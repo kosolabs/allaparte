@@ -22,7 +22,6 @@
   import InkPalette from "./ink-palette.svelte";
   import ScoreRegion from "./score-region.svelte";
   import SearchButton from "./search-button.svelte";
-  import TitleButton from "./title-button.svelte";
   import ViewActions from "./view-actions.svelte";
   import ViewSheet from "./view-sheet.svelte";
   import type { Snippet } from "svelte";
@@ -31,7 +30,6 @@
     mnx: Json;
     /** Bars that revisions removed, and the bars their ink moved to. */
     removedBars: ReadonlyMap<string, string>;
-    title: string;
     settings: ViewSettings;
     pieceOnly: PieceOnly;
     shownParts: PartsShown;
@@ -42,16 +40,15 @@
     othersInk: MemberInk[];
     /** Called on turning past the last page, to go on to what follows. */
     onpastend?: () => void;
-    /** Called on tapping the title, which then opens the library. */
-    ontitle?: () => void;
     /** Controls at the start of the toolbar. */
-    leading?: Snippet;
+    leading: Snippet;
+    /** What sits in the middle of the toolbar, gone while the controls hide. */
+    center: Snippet;
   }
 
   let {
     mnx,
     removedBars,
-    title,
     settings = $bindable(),
     pieceOnly,
     shownParts = $bindable(),
@@ -59,8 +56,8 @@
     ink,
     othersInk,
     onpastend,
-    ontitle,
     leading,
+    center,
   }: Props = $props();
 
   // Ink only answers the Apple Pencil, so its tools wait until this device
@@ -264,9 +261,12 @@
           !controls.shown && "invisible",
         ]}
       >
-        <div class="flex">{@render leading?.()}</div>
-        <TitleButton {title} onclick={ontitle} />
-        <div class={[CONTROL_GROUP, "justify-self-end px-1"]}>
+        <div class={[CONTROL_GROUP, "justify-self-start px-1"]}>
+          {@render leading()}
+        </div>
+        <!-- Unmounted, so that a pedal's page turn closes what it opened -->
+        {#if controls.shown}{@render center()}{/if}
+        <div class={[CONTROL_GROUP, "col-start-3 justify-self-end px-1"]}>
           <SearchButton />
           <Button
             icon={SlidersHorizontal}
