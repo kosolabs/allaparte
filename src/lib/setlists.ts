@@ -155,6 +155,17 @@ export function entryBeside(setlist: Setlist, entryId: string, by: 1 | -1) {
   return index < 0 ? undefined : setlist.entries[index + by];
 }
 
+/** The pieces played before and after an entry, past any notes between. */
+export function piecesBeside({ entries }: Setlist, entryId: string): string[] {
+  const index = entries.findIndex(({ id }) => id === entryId);
+  if (index < 0) return [];
+  const isPiece = (entry: Entry) => entry.type === "piece";
+  return [
+    entries.slice(0, index).findLast(isPiece),
+    entries.slice(index + 1).find(isPiece),
+  ].flatMap((entry) => (entry ? [entry.pieceId] : []));
+}
+
 /** What to call a note in a list: its Markdown's first line, unmarked. */
 export function noteTitle(note: string): string {
   const [first] = note.trim().split("\n");

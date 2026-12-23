@@ -4,10 +4,9 @@
 </script>
 
 <script lang="ts">
-  import { partsOf, showParts, type PartsShown } from "#lib/parts-shown.js";
+  import { partsOf, type PartsShown } from "#lib/parts-shown.js";
   import { lastTurn, turnOfKey } from "#lib/page-turns.js";
   import { onPencilDoubleTap } from "#lib/pencil-double-tap.js";
-  import { toReaderPresentation } from "#lib/reader-presentation.js";
   import { ScoreLayout } from "#lib/score-layout.svelte.js";
   import type { PieceOnly, ViewSettings } from "#lib/view-settings.js";
   import type { Json } from "#lib/json.js";
@@ -91,11 +90,9 @@
   // Measured from the content box, which narrows when a scrollbar appears.
   // A clientWidth binding doesn't notice.
   const width = $derived(Math.floor(content?.width ?? 0));
-  const reader = $derived(
-    showParts(toReaderPresentation(mnx, settings.chordSymbols), shownParts),
-  );
   const score = new ScoreLayout(() => ({
-    mnx: reader,
+    mnx,
+    shownParts,
     settings,
     width,
     height,

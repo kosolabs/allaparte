@@ -1,14 +1,11 @@
-import type {
-  DisplayList,
-  Engine,
-  LayoutOptions,
-  LayoutWorker,
-  Rect,
-} from "#viritura/engine";
-import { scoreEngine } from "./engine.js";
+import type { DisplayList, Engine, Rect } from "#viritura/engine";
+import { layouts, scoreEngine } from "./engine.js";
 import type { Json } from "./json.js";
 import { latestOnly } from "./latest-only.js";
+import type { LayoutRequest } from "./layouts.js";
 import { pagesShown } from "./page-turns.js";
+import { showParts, type PartsShown } from "./parts-shown.js";
+import { toReaderPresentation } from "./reader-presentation.js";
 import { layoutSpacing, type ViewSettings } from "./view-settings.js";
 
 // Scroll mode lays the piece out on one page too tall to fill, so the
@@ -21,20 +18,27 @@ export interface Region {
   region: Rect;
 }
 
-interface Screen {
-  /** The score as the reader sees it. */
+/** A score, and how the musician sees it. */
+interface Reading {
   mnx: Json;
+  shownParts: PartsShown;
   settings: ViewSettings;
+}
+
+interface Screen {
   width: number;
   height: number;
   /** Pixels at the top of each page that the status bar covers. */
   statusBarHeight: number;
 }
 
-type LayoutRequest = {
-  mnx: Json;
-  options: LayoutOptions & { spatium: number };
-};
+/** The screen a score was last laid out for. */
+let lastScreen: Screen | undefined;
+
+/** Lays a score out for the screen in use, so that opening it is quick. */
+export async function prepareLayout(reading: Reading) {
+  if (lastScreen) await layouts.lay(layoutRequest(reading, lastScreen));
+}
 
 /**
  * A score laid out by the engine to fill a screen, and laid out again when
@@ -47,28 +51,26 @@ export class ScoreLayout {
   /** The staff size the layout was made at, which lags the setting. */
   spatium = $state(0);
   error = $state<string>();
-  readonly #screen: () => Screen;
-  #worker = $state.raw<LayoutWorker>();
+  readonly #view: () => Reading & Screen;
 
   // A slider fires faster than the engine lays out, so layouts that would
   // only be replaced are skipped.
-  readonly #request = $derived.by(() => {
-    const worker = this.#worker;
-    if (!worker) return;
-    return latestOnly(async ({ mnx, options }: LayoutRequest) => {
-      try {
-        this.layout = await worker.layout(mnx, options);
-        this.spatium = options.spatium;
-        this.error = undefined;
-      } catch (cause) {
-        this.error = String(cause);
-      }
-    });
+  readonly #request = latestOnly(async (request: LayoutRequest) => {
+    try {
+      this.layout = await layouts.lay(request);
+      this.spatium = request.options.spatium;
+      this.error = undefined;
+    } catch (cause) {
+      this.error = String(cause);
+    }
   });
 
-  constructor(screen: () => Screen) {
-    this.#screen = screen;
-    $effect(() => this.#loadEngine());
+  constructor(view: () => Reading & Screen) {
+    this.#view = view;
+    scoreEngine().then(
+      (engine) => (this.engine = engine),
+      (cause) => (this.error = String(cause)),
+    );
     $effect(() => this.#lay());
   }
 
@@ -85,7 +87,7 @@ export class ScoreLayout {
   regions(turn: number): Region[] {
     const { engine, layout } = this;
     if (!engine || !layout) return [];
-    const { mode } = this.#screen().settings;
+    const { mode } = this.#view().settings;
     if (mode === "scroll") return this.#strips(engine, layout);
     return pagesShown(mode, turn, this.pages.length).map((page) => {
       const { width, height } = this.pages[page];
@@ -93,43 +95,16 @@ export class ScoreLayout {
     });
   }
 
-  #loadEngine() {
-    let current: LayoutWorker | undefined;
-    let closed = false;
-    scoreEngine().then(
-      (loaded) => {
-        if (closed) return;
-        this.engine = loaded;
-        this.#worker = current = loaded.createLayoutWorker();
-      },
-      (cause) => (this.error = String(cause)),
-    );
-    return () => {
-      closed = true;
-      current?.dispose();
-    };
-  }
-
   #lay() {
-    const { mnx, settings, width, height, statusBarHeight } = this.#screen();
-    if (!this.#request || !width || !height) return;
-    this.#request({
-      mnx,
-      options: {
-        pageWidth: width,
-        pageSetup: {
-          height: pageHeight(settings, height),
-          margins: margins(settings, statusBarHeight),
-        },
-        ...layoutSpacing(settings),
-        spatium: settings.staffSize,
-      },
-    });
+    const { width, height, statusBarHeight, ...reading } = this.#view();
+    if (!width || !height) return;
+    lastScreen = { width, height, statusBarHeight };
+    this.#request(layoutRequest(reading, lastScreen));
   }
 
   // Strips a screen tall, because Safari limits the size of one canvas.
   #strips(engine: Engine, layout: DisplayList): Region[] {
-    const { settings, height, statusBarHeight } = this.#screen();
+    const { settings, height, statusBarHeight } = this.#view();
     const { width } = this.pages[0];
     const systems = engine
       .systems(layout)
@@ -149,6 +124,27 @@ export class ScoreLayout {
     }
     return strips;
   }
+}
+
+function layoutRequest(
+  { mnx, shownParts, settings }: Reading,
+  { width, height, statusBarHeight }: Screen,
+): LayoutRequest {
+  return {
+    mnx: showParts(
+      toReaderPresentation(mnx, settings.chordSymbols),
+      shownParts,
+    ),
+    options: {
+      pageWidth: width,
+      pageSetup: {
+        height: pageHeight(settings, height),
+        margins: margins(settings, statusBarHeight),
+      },
+      ...layoutSpacing(settings),
+      spatium: settings.staffSize,
+    },
+  };
 }
 
 function pageHeight({ mode }: ViewSettings, screenHeight: number) {

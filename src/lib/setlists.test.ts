@@ -1,6 +1,12 @@
 import { expect, test } from "vitest";
 import * as Y from "yjs";
-import { noteTitle, entryBeside, Setlists, type Setlist } from "./setlists.js";
+import {
+  noteTitle,
+  entryBeside,
+  piecesBeside,
+  Setlists,
+  type Setlist,
+} from "./setlists.js";
 
 const library = ["intro", "ballad", "closer"];
 
@@ -92,6 +98,20 @@ test("a piece in a setlist twice leads on to what follows each", () => {
   expect(entryBeside(setlist, again.id, 1)).toEqual(closer);
   expect(entryBeside(setlist, again.id, -1)).toEqual(ballad);
   expect(entryBeside(setlist, closer.id, 1)).toBeUndefined();
+});
+
+test("the pieces beside an entry are found past notes", () => {
+  const lists = setlists();
+  const id = lists.create("Friday");
+  lists.add(id, { type: "piece", pieceId: "intro" });
+  lists.add(id, { type: "note", note: "Set 2" });
+  lists.add(id, { type: "piece", pieceId: "ballad" });
+  lists.add(id, { type: "piece", pieceId: "closer" });
+  const setlist = lists.get(id)!;
+  const [intro, , ballad] = setlist.entries;
+
+  expect(piecesBeside(setlist, intro.id)).toEqual(["ballad"]);
+  expect(piecesBeside(setlist, ballad.id)).toEqual(["intro", "closer"]);
 });
 
 test("a note is listed by its first line", () => {

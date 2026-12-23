@@ -149,6 +149,15 @@ export async function catchUp(id: string): Promise<Y.Doc> {
   return doc;
 }
 
+/** The device's copy of a room, as it is, without reaching the server. */
+export async function deviceCopy(id: string): Promise<Y.Doc> {
+  const doc = new Y.Doc();
+  const persistence = new IndexeddbPersistence(storeName(id), doc);
+  await persistence.whenSynced;
+  await persistence.destroy();
+  return doc;
+}
+
 /** Whether the device has a copy of the room, so it opens offline. */
 export function isOnDevice(id: string): boolean {
   return stored.has(id);
