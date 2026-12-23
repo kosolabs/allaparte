@@ -8,7 +8,7 @@
 
   interface Props {
     setlist: Setlist;
-    /** The piece on screen, if it was opened from this setlist. */
+    /** The entry on screen, if it was opened from this setlist. */
     currentId?: string;
   }
 
@@ -30,12 +30,12 @@
 <List aria-label={setlist.name}>
   {#each setlist.entries as entry (entry.id)}
     {#if entry.type === "piece"}
-      {@const marked = entry.pieceId === currentId}
+      {@const marked = entry.id === currentId}
       <ListItem
-        href={resolve("/e/[ensemble]/setlists/[setlist]/[piece]", {
+        href={resolve("/e/[ensemble]/setlists/[setlist]/[entry]", {
           ensemble,
           setlist: setlist.id,
-          piece: entry.pieceId,
+          entry: entry.id,
         })}
         supporting={entry.note}
         aria-current={marked ? "page" : undefined}

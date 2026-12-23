@@ -14,19 +14,22 @@
   const { id: ensemble, library } = getEnsembleSession();
 
   const place = untrack(() => lastPlace(ensemble));
-  const returning = place !== undefined && library.piece(place.pieceId);
+  const entry = place?.setlist && library.setlists.entry(place.setlist);
+  const returning = entry ?? (place && library.piece(place.pieceId));
   let browsing = $state(!returning);
 
-  if (returning) {
-    const { pieceId: piece, setlistId: setlist } = place;
+  if (place && returning) {
     goto(
-      setlist
-        ? resolve("/e/[ensemble]/setlists/[setlist]/[piece]", {
+      place.setlist && entry
+        ? resolve("/e/[ensemble]/setlists/[setlist]/[entry]", {
             ensemble,
-            setlist,
-            piece,
+            setlist: place.setlist.setlistId,
+            entry: entry.id,
           })
-        : resolve("/e/[ensemble]/[piece]", { ensemble, piece }),
+        : resolve("/e/[ensemble]/[piece]", {
+            ensemble,
+            piece: place.pieceId,
+          }),
       { replaceState: true, state: page.state },
     );
   }

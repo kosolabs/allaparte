@@ -82,6 +82,19 @@ test("pieces added on two devices at once are both kept", () => {
   expect(shape(setlists(phone).get(id))).toEqual(shape(setlists(ipad).get(id)));
 });
 
+test("a piece in a setlist twice leads on to what follows each", () => {
+  const lists = setlists();
+  const id = lists.create("Friday");
+  for (const pieceId of ["intro", "ballad", "intro", "closer"]) {
+    lists.add(id, { type: "piece", pieceId });
+  }
+  const setlist = lists.get(id)!;
+  const [first, , again] = setlist.entries;
+
+  expect(nextPiece(setlist, first.id)).toMatchObject({ pieceId: "ballad" });
+  expect(nextPiece(setlist, again.id)).toMatchObject({ pieceId: "closer" });
+});
+
 test("the next piece skips set breaks", () => {
   const lists = setlists();
   const id = lists.create("Friday");
@@ -90,8 +103,10 @@ test("the next piece skips set breaks", () => {
   lists.add(id, { type: "piece", pieceId: "ballad" });
   const setlist = lists.get(id)!;
 
-  expect(nextPiece(setlist, "intro")).toMatchObject({ pieceId: "ballad" });
-  expect(nextPiece(setlist, "ballad")).toBeUndefined();
+  const [intro, , ballad] = setlist.entries;
+
+  expect(nextPiece(setlist, intro.id)).toMatchObject({ pieceId: "ballad" });
+  expect(nextPiece(setlist, ballad.id)).toBeUndefined();
 });
 
 test("an entry moves any distance, either way", () => {
