@@ -3,7 +3,7 @@
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import type { Piece } from "#lib/library.js";
   import { matches } from "#lib/search.js";
-  import type { Entry } from "#lib/setlists.js";
+  import { breakTitle, type Entry } from "#lib/setlists.js";
   import {
     Check,
     MessageSquare,
@@ -12,7 +12,16 @@
     Trash2,
     X,
   } from "@lucide/svelte";
-  import { Button, getDialogs, Input, List, ListItem, Modal } from "kosui";
+  import {
+    Button,
+    Dialog,
+    getDialogs,
+    Input,
+    List,
+    ListItem,
+    Modal,
+    Textarea,
+  } from "kosui";
   import { SET_BREAK } from "./set-break.js";
 
   interface Props {
@@ -27,7 +36,12 @@
   const { setlists } = library;
   const dialogs = getDialogs();
 
+  const BREAK_EXAMPLE = "# Set 2\n\n- Thank the venue";
+
   let query = $state("");
+  /** The set break whose notes are being written, and the draft of them. */
+  let breakId = $state<string>();
+  let breakNotes = $state("");
   let entriesEl = $state<HTMLElement>();
   /** Whether an entry was added here that the list hasn't shown yet. */
   let added = false;
@@ -92,14 +106,21 @@
     setlists.remove(setlistId);
   }
 
-  async function editNote(setlistId: string, entry: Entry) {
+  function editNote(setlistId: string, entry: Entry) {
+    if (entry.type === "piece") return editPieceNote(setlistId, entry);
+    breakId = entry.id;
+    breakNotes = entry.note ?? "";
+  }
+
+  function saveBreak(setlistId: string) {
+    if (breakId) setlists.setNote(setlistId, breakId, breakNotes.trim());
+  }
+
+  async function editPieceNote(setlistId: string, entry: Entry) {
     const note = await dialogs.prompt({
       icon: MessageSquare,
-      title: entry.type === "break" ? "Set break" : "Note",
-      message:
-        entry.type === "break"
-          ? "A label for the break, like “Set 2”."
-          : "A short note shown with the piece, like “capo 2”.",
+      title: "Note",
+      message: "Shown at the top while the piece is played, like “capo 2”.",
       input: { value: entry.note ?? "", placeholder: "Note" },
       acceptText: "Save",
     });
@@ -157,13 +178,13 @@
                   {#if entry.type === "piece"}
                     {library.piece(entry.pieceId)?.title}
                   {:else}
-                    {entry.note || "Set break"}
+                    {breakTitle(entry.note)}
                   {/if}
                   {#snippet trailing()}
                     <Button
                       icon={MessageSquare}
                       variant="plain"
-                      aria-label={entry.type === "break" ? "Label" : "Note"}
+                      aria-label={entry.type === "break" ? "Notes" : "Note"}
                       onclick={() => editNote(setlist.id, entry)}
                     />
                     <Button
@@ -230,5 +251,39 @@
         </section>
       </div>
     </div>
+    <Dialog
+      bind:open={
+        () => breakId !== undefined, (open) => !open && (breakId = undefined)
+      }
+      icon={SeparatorHorizontal}
+      title="Set break"
+    >
+      <div class="flex flex-col gap-3">
+        <p id="break-notes-hint">
+          Fills the screen between pieces, for what to tell the audience. Its
+          first line names it in the setlist. Markdown works: # heading, - list,
+          **bold**.
+        </p>
+        <Textarea
+          bind:value={breakNotes}
+          rows={8}
+          placeholder={BREAK_EXAMPLE}
+          aria-label="Set break notes"
+          aria-describedby="break-notes-hint"
+          class="w-full"
+        />
+      </div>
+      {#snippet actions(select)}
+        <Button variant="plain" onclick={() => select(undefined)}>Cancel</Button
+        >
+        <Button
+          variant="filled"
+          onclick={() => {
+            saveBreak(setlist.id);
+            select(undefined);
+          }}>Save</Button
+        >
+      {/snippet}
+    </Dialog>
   {/if}
 </Modal>

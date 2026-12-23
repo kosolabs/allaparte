@@ -20,7 +20,9 @@ it stay on the device. To share music with a band:
    stays there when it leaves the ensemble. Your library names the ensembles
    that have each piece.
 3. **Build setlists**, with optional set breaks and notes. A
-   piece's note stays at the top of its pages while you play. The editor shows the
+   piece's note stays at the top of its pages while you play. A set break is a
+   page of its own, for what to tell the audience, written in Markdown. The
+   editor shows the
    setlist beside your library; tapping a piece adds it to the setlist, and to
    the ensemble if it isn't there yet.
 4. **Musicians join** by opening the link or scanning the QR code Share shows,
@@ -40,7 +42,8 @@ it stay on the device. To share music with a band:
 5. **Prepare for offline.** While online, the app downloads every piece.
    Install it on the Home Screen.
 6. **Rehearse and perform.** Open a setlist and tap a piece. Turn pages with a
-   tap or a Bluetooth pedal; turning past the last page opens the next piece.
+   tap or a Bluetooth pedal; turning past the last page opens the next piece
+   or set break.
    In a setlist, tapping the piece's name shows the running order, to jump to
    any piece.
 7. **Revise.** Each piece's ⋮ menu in the library has **Edit in Viritura**,

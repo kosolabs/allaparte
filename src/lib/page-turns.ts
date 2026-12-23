@@ -1,5 +1,15 @@
 import type { ViewMode } from "./view-settings.js";
 
+const FORWARD_KEYS = ["ArrowRight", "ArrowDown", "PageDown"];
+const BACK_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
+
+/** Which way a key, or the pedal that types it, turns the page, if it does. */
+export function turnOfKey(key: string): 1 | -1 | undefined {
+  if (FORWARD_KEYS.includes(key)) return 1;
+  if (BACK_KEYS.includes(key)) return -1;
+  return undefined;
+}
+
 /** The turn that brings the last page into view. */
 export function lastTurn(mode: ViewMode, pageCount: number): number {
   return Math.max(0, pageCount - (mode === "halves" ? 2 : 1));

@@ -1,7 +1,7 @@
 <script lang="ts">
   import OfflineStatus from "#lib/components/offline-status.svelte";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
-  import type { Setlist } from "#lib/setlists.js";
+  import { breakTitle, type Setlist } from "#lib/setlists.js";
   import { resolve } from "$app/paths";
   import { List, ListItem } from "kosui";
   import { SET_BREAK } from "./set-break.js";
@@ -29,8 +29,8 @@
 
 <List aria-label={setlist.name}>
   {#each setlist.entries as entry (entry.id)}
+    {@const marked = entry.id === currentId}
     {#if entry.type === "piece"}
-      {@const marked = entry.id === currentId}
       <ListItem
         href={resolve("/e/[ensemble]/setlists/[setlist]/[entry]", {
           ensemble,
@@ -52,9 +52,17 @@
         {/snippet}
       </ListItem>
     {:else}
-      <li class={["px-4 pt-4 pb-1", SET_BREAK]}>
-        {entry.note || "Set break"}
-      </li>
+      <ListItem
+        href={resolve("/e/[ensemble]/setlists/[setlist]/[entry]", {
+          ensemble,
+          setlist: setlist.id,
+          entry: entry.id,
+        })}
+        aria-current={marked ? "page" : undefined}
+        class={[SET_BREAK, marked && "bg-m3-secondary-container"]}
+      >
+        {breakTitle(entry.note)}
+      </ListItem>
     {/if}
   {:else}
     <li class="p-4 text-m3-on-surface-variant">

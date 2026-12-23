@@ -4,7 +4,12 @@ import { docSubscriber } from "./doc-subscriber.js";
 
 export type Entry =
   | { id: string; type: "piece"; pieceId: string; note?: string }
-  | { id: string; type: "break"; note?: string };
+  | {
+      id: string;
+      type: "break";
+      /** Markdown, shown as a page of its own. */
+      note?: string;
+    };
 
 export interface Setlist {
   id: string;
@@ -148,9 +153,14 @@ function indexOf(entries: Y.Array<Entry>, entryId: string) {
   return entries.toArray().findIndex((entry) => entry.id === entryId);
 }
 
-/** The piece after an entry in a setlist, skipping breaks. */
-export function nextPiece(setlist: Setlist, entryId: string) {
+/** The entry before (-1) or after (1) another in a setlist. */
+export function entryBeside(setlist: Setlist, entryId: string, by: 1 | -1) {
   const index = setlist.entries.findIndex(({ id }) => id === entryId);
-  if (index < 0) return undefined;
-  return setlist.entries.slice(index + 1).find(({ type }) => type === "piece");
+  return index < 0 ? undefined : setlist.entries[index + by];
+}
+
+/** What to call a set break in a list: its Markdown's first line, unmarked. */
+export function breakTitle(note = ""): string {
+  const [first] = note.trim().split("\n");
+  return first.replace(/^[#>*+\s-]+|[*_`]/g, "").trim() || "Set break";
 }
