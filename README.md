@@ -19,7 +19,9 @@ it stay on the device. To share music with a band:
    writes. Every piece in an ensemble is in its members' libraries too, and
    stays there when it leaves the ensemble. Your library names the ensembles
    that have each piece.
-3. **Build setlists**, with optional set breaks and notes.
+3. **Build setlists**, with optional set breaks and notes. The editor shows the
+   setlist beside your library; tapping a piece adds it to the setlist, and to
+   the ensemble if it isn't there yet.
 4. **Musicians join** by opening the link or scanning the QR code Share shows,
    which opens the iOS app where it's installed, or from the ensembles sheet:
    with Join by link, or, in the iOS app, by picking the ensemble under Nearby,
