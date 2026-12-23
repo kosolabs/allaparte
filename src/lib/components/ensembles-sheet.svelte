@@ -5,7 +5,7 @@
     type Ensemble,
   } from "#lib/ensemble.js";
   import { newEnsemble } from "#lib/ensemble-dialogs.js";
-  import { ensembleOfLink } from "#lib/ensemble-link.js";
+  import { ensembleOfLink, linkTo } from "#lib/ensemble-link.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { nearby } from "#lib/nearby.svelte.js";
   import {
@@ -71,11 +71,6 @@
   });
 
   afterNavigate(() => (open = false));
-
-  function linkTo(id: string) {
-    return new URL(resolve("/e/[ensemble]", { ensemble: id }), location.origin)
-      .href;
-  }
 
   function sharingNearby({ id }: Ensemble) {
     return nearby.sharing?.link === linkTo(id);

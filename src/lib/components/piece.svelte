@@ -29,6 +29,7 @@
   } from "#lib/view-settings.js";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
+  import { page } from "$app/state";
   import { Alert, CircularProgress } from "kosui";
   import { onDestroy, untrack } from "svelte";
   import EnsemblesSheet from "./ensembles-sheet.svelte";
@@ -114,7 +115,7 @@
     setlistId ? library.setlists.get(setlistId) : undefined,
   );
   const next = $derived(setlist && nextPiece(setlist, id));
-  let browsing = $state(false);
+  let browsing = $state(page.state.browsing ?? false);
 
   function pieceHref(piece: string) {
     return resolve("/e/[ensemble]/setlists/[setlist]/[piece]", {

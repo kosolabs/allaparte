@@ -10,7 +10,8 @@ it stay on the device. To share music with a band:
 
 1. **Create an ensemble** from the ensembles button at the top left, and share
    its link from its ⋮ menu there. The same sheet switches between your
-   ensembles and leaves one.
+   ensembles and leaves one. Tapping the name at the top of the library
+   switches too, keeping the library open, and shares the ensemble you're in.
 2. **Add pieces** from your library with the button beside Import, or import
    them into the ensemble by dropping MNX or MusicXML files (`.musicxml` or
    `.mxl`, full scores rather than separate parts) onto it. For a MuseScore

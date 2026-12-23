@@ -17,6 +17,7 @@
   import { describeRevision } from "#lib/revision.js";
   import { afterNavigate, goto } from "$app/navigation";
   import { resolve } from "$app/paths";
+  import { page } from "$app/state";
   import { FileUp, ListMusic, Music, Plus, Upload } from "@lucide/svelte";
   import {
     Action,
@@ -31,6 +32,7 @@
   import { untrack } from "svelte";
   import LibraryScores from "./library-scores.svelte";
   import LibrarySetlists from "./library-setlists.svelte";
+  import LibrarySwitcher from "./library-switcher.svelte";
 
   interface Props {
     open: boolean;
@@ -101,7 +103,7 @@
   untrack(() => {
     if (setlistId) Object.assign(left, { section: "setlists", setlistId });
   });
-  afterNavigate(() => (open = false));
+  afterNavigate(() => (open = page.state.browsing ?? false));
 
   async function createSetlist() {
     const name = await dialogs.prompt({
@@ -168,7 +170,7 @@
     onChange={(value: Section) => (left.section = value)}
   >
     <div class="sticky top-0 z-10 bg-m3-surface-container-low">
-      <h2 class="truncate px-4 pt-3 pb-1 text-lg">{name}</h2>
+      <LibrarySwitcher />
       <TabList aria-label="Library">
         <Tab value="scores">Scores</Tab>
         <Tab value="setlists">Setlists</Tab>

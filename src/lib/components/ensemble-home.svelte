@@ -4,6 +4,7 @@
   import { lastPlace } from "#lib/last-place.js";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
+  import { page } from "$app/state";
   import { untrack } from "svelte";
   import EnsemblesSheet from "./ensembles-sheet.svelte";
   import LibraryButton from "./library-button.svelte";
@@ -26,7 +27,7 @@
             piece,
           })
         : resolve("/e/[ensemble]/[piece]", { ensemble, piece }),
-      { replaceState: true },
+      { replaceState: true, state: page.state },
     );
   }
 </script>
