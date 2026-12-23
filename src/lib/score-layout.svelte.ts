@@ -27,8 +27,8 @@ interface Screen {
   settings: ViewSettings;
   width: number;
   height: number;
-  /** Pixels at the top of each page that controls float over. */
-  controlsHeight: number;
+  /** Pixels at the top of each page that the status bar covers. */
+  statusBarHeight: number;
 }
 
 type LayoutRequest = {
@@ -111,7 +111,7 @@ export class ScoreLayout {
   }
 
   #lay() {
-    const { mnx, settings, width, height, controlsHeight } = this.#screen();
+    const { mnx, settings, width, height, statusBarHeight } = this.#screen();
     if (!this.#request || !width || !height) return;
     this.#request({
       mnx,
@@ -119,7 +119,7 @@ export class ScoreLayout {
         pageWidth: width,
         pageSetup: {
           height: pageHeight(settings, height),
-          margins: margins(settings, controlsHeight),
+          margins: margins(settings, statusBarHeight),
         },
         ...layoutSpacing(settings),
         spatium: settings.staffSize,
@@ -129,7 +129,7 @@ export class ScoreLayout {
 
   // Strips a screen tall, because Safari limits the size of one canvas.
   #strips(engine: Engine, layout: DisplayList): Region[] {
-    const { settings, height, controlsHeight } = this.#screen();
+    const { settings, height, statusBarHeight } = this.#screen();
     const { width } = this.pages[0];
     const systems = engine
       .systems(layout)
@@ -140,7 +140,7 @@ export class ScoreLayout {
     const gaps = systems.slice(1).map((system, i) => system.y - bottoms[i]);
     const bottom = Math.ceil(
       bottoms.at(-1)! +
-        Math.max(margins(settings, controlsHeight).bottom, ...gaps),
+        Math.max(margins(settings, statusBarHeight).bottom, ...gaps),
     );
     const strips = [];
     for (let y = 0; y < bottom; y += height) {
@@ -158,9 +158,9 @@ function pageHeight({ mode }: ViewSettings, screenHeight: number) {
 }
 
 // The engine puts the page number inside the top margin.
-function margins({ staffSize }: ViewSettings, controlsHeight: number) {
+function margins({ staffSize }: ViewSettings, statusBarHeight: number) {
   return {
-    top: Math.max(4 * staffSize, controlsHeight),
+    top: Math.max(4 * staffSize, statusBarHeight + 2 * staffSize),
     right: 2 * staffSize,
     bottom: 2 * staffSize,
     left: 2 * staffSize,

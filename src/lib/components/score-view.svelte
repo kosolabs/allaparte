@@ -38,8 +38,6 @@
     ink: Ink;
     /** Other musicians' ink, when shown. */
     othersInk: MemberInk[];
-    /** A note to keep in view, such as "capo 2". */
-    note?: string;
     /** Whether to open at the last page. */
     atEnd?: boolean;
     /** Called on turning back from the first page, to what comes before. */
@@ -50,6 +48,8 @@
     leading: Snippet;
     /** What sits in the middle of the toolbar, gone while the controls hide. */
     center: Snippet;
+    /** Controls before the toolbar's last ones, gone while they hide. */
+    trailing: Snippet;
   }
 
   let {
@@ -61,12 +61,12 @@
     partsOrder = $bindable(),
     ink,
     othersInk,
-    note,
     atEnd = false,
     onpaststart,
     onpastend,
     leading,
     center,
+    trailing: extra,
   }: Props = $props();
 
   // Ink only answers the Apple Pencil, so its tools wait until this device
@@ -81,7 +81,7 @@
   let pressedY = 0;
 
   let height = $state(0);
-  let controlsHeight = $state(0);
+  let statusBarHeight = $state(0);
   let content = $state<DOMRectReadOnly>();
   let turned = $state(untrack(() => (atEnd ? Infinity : 0)));
   let pencilUsed = $state(localStorage.getItem(PENCIL_KEY) !== null);
@@ -99,7 +99,7 @@
     settings,
     width,
     height,
-    controlsHeight,
+    statusBarHeight,
   }));
   const { engine, layout, error } = $derived(score);
   const placement = $derived(
@@ -248,20 +248,6 @@
           </ScoreRegion>
         {/each}
       </div>
-      <!-- In the space the controls leave clear, scrolling away with it -->
-      {#if note && !controls.shown}
-        <div
-          role="note"
-          class="pointer-events-none absolute inset-x-0 top-0 flex items-end justify-center px-4"
-          style:height="{controlsHeight}px"
-        >
-          <p
-            class="truncate rounded-full bg-m3-primary-container px-4 py-1 text-lg text-m3-on-primary-container"
-          >
-            {note}
-          </p>
-        </div>
-      {/if}
     {:else if !error}
       <CircularProgress
         class="fixed inset-0 m-auto"
@@ -270,15 +256,16 @@
       />
     {/if}
   </main>
+  <div
+    class="invisible absolute h-[env(safe-area-inset-top)]"
+    bind:clientHeight={statusBarHeight}
+  ></div>
   <!-- Taps between the groups reach the music, to hide them or turn the page -->
   <div class="pointer-events-none absolute inset-x-0 top-0">
-    <PieceToolbar
-      shown={controls.shown}
-      bind:height={controlsHeight}
-      {leading}
-      {center}
-    >
+    <PieceToolbar shown={controls.shown} {leading} {center}>
       {#snippet trailing()}
+        <!-- Unmounted, so that a pedal's page turn closes what it opened -->
+        {#if controls.shown}{@render extra()}{/if}
         <SearchButton />
         <Button
           icon={SlidersHorizontal}

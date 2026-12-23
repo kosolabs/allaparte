@@ -2,7 +2,7 @@ import type { SetlistPlace } from "./setlists.js";
 
 /** Where a musician last was in an ensemble on this device. */
 export interface Place {
-  /** The piece, unless it was a set break. */
+  /** The piece, unless it was a note. */
   pieceId?: string;
   /** Where in a setlist it was, if one was open. */
   setlist?: SetlistPlace;

@@ -116,6 +116,10 @@ ensemble.
 - **Synced across devices** in a per-piece ink document, separate from the
   score to keep its bulk out of the score and out of Viritura's editor.
 
+A piece also has one shared note, in Markdown, about the piece rather than
+anyone's part: what to fix, or follow up on. It's kept in the ink document,
+so it's the same wherever the piece is.
+
 Strokes are grouped so a handwritten mark, such as a word across a barline,
 stays together when the layout changes. A stroke starts a new group after a
 pause, far from the current group, or after the view changes (scrolling, a

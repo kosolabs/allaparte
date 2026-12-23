@@ -9,6 +9,7 @@
     type MemberInk,
   } from "#lib/ink.svelte.js";
   import { rememberPlace } from "#lib/last-place.js";
+  import { scoreFacts } from "#lib/library.js";
   import { readMetadata } from "#lib/metadata.js";
   import {
     FULL_SCORE,
@@ -16,6 +17,7 @@
     preferredParts,
     type PartsShown,
   } from "#lib/parts-shown.js";
+  import { readNote } from "#lib/piece-note.js";
   import { isOnDevice, Room } from "#lib/room.js";
   import { readRemovedBars, readScore } from "#lib/score.js";
   import { entryBeside, type SetlistPlace } from "#lib/setlists.js";
@@ -35,6 +37,7 @@
   import EnsemblesSheet from "./ensembles-sheet.svelte";
   import LibraryButton from "./library-button.svelte";
   import LibraryPanel from "./library-panel.svelte";
+  import PieceNote from "./piece-note.svelte";
   import PieceTitle from "./piece-title.svelte";
   import ScoreView from "./score-view.svelte";
 
@@ -107,7 +110,13 @@
     chosenParts ?? (mnx ? preferredParts(partsOf(mnx), preferred) : FULL_SCORE),
   );
   $effect(() => {
-    if (mnx) library.recordScore(id, mnx);
+    if (mnx) library.record(id, scoreFacts(mnx));
+  });
+  const subscribeToInk = docSubscriber(inkRoom.doc);
+  $effect(() => {
+    if (!loaded) return;
+    subscribeToInk();
+    library.record(id, { hasNote: readNote(inkRoom.doc) !== "" });
   });
   const removedBars = $derived.by(() => {
     subscribe();
@@ -124,7 +133,6 @@
   const next = $derived(
     place && setlist && entryBeside(setlist, place.entryId, 1),
   );
-  const note = $derived(place && library.setlists.entry(place)?.note);
   let browsing = $state(page.state.browsing ?? false);
 
   function entryHref(entry: string) {
@@ -168,7 +176,6 @@
       bind:partsOrder={() => partsOrder, arrange}
       {ink}
       othersInk={othersInk(ink)}
-      {note}
       atEnd={page.state.atEnd}
       onpaststart={previous &&
         (() => goto(entryHref(previous.id), { state: { atEnd: true } }))}
@@ -182,8 +189,8 @@
           {title}
           {setlist}
           entryId={place?.entryId}
-          {note}
         />{/snippet}
+      {#snippet trailing()}<PieceNote pieceId={id} />{/snippet}
     </ScoreView>
     <LibraryPanel bind:open={browsing} pieceId={id} {place} />
   {:else}

@@ -42,8 +42,8 @@ export function rememberEnsemble({ id, name }: Ensemble) {
 }
 
 /** The ensembles of yours that have the piece, as this device last saw them. */
-export function ensemblesWith(piece: Piece): Ensemble[] {
-  return yourEnsembles().filter(({ id }) => piece.ensembles?.includes(id));
+export function ensemblesWith(piece?: Piece): Ensemble[] {
+  return yourEnsembles().filter(({ id }) => piece?.ensembles?.includes(id));
 }
 
 /**
@@ -54,10 +54,31 @@ export async function removeFromEnsembles(
   pieceId: string,
   ensembles: Ensemble[],
 ) {
+  await changeEach(ensembles, (library) => library.remove(pieceId));
+}
+
+/**
+ * Tells ensembles that aren't open whether a piece has a note, which would
+ * otherwise tell your library what they last knew.
+ */
+export async function recordNoteIn(
+  pieceId: string,
+  ensembles: Ensemble[],
+  hasNote: boolean,
+) {
+  await changeEach(ensembles, (library) =>
+    library.record(pieceId, { hasNote }),
+  );
+}
+
+async function changeEach(
+  ensembles: Ensemble[],
+  change: (library: Library) => void,
+) {
   for (const { id } of ensembles) {
     const library = new Library(id, { local: false });
     await library.ready;
-    library.remove(pieceId);
+    change(library);
     await library.close();
   }
 }

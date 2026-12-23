@@ -1,5 +1,7 @@
 <script lang="ts">
   import OfflineStatus from "#lib/components/offline-status.svelte";
+  import NoteMark from "#lib/components/note-mark.svelte";
+  import PieceFacts from "#lib/components/piece-facts.svelte";
   import PieceMenu from "#lib/components/piece-menu.svelte";
   import { ensemblesWith, share } from "#lib/ensemble.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
@@ -34,9 +36,10 @@
       ? []
       : yours.pieces.filter((piece) => !library.piece(piece.id)),
   );
-  function describe(piece: Piece) {
-    const ensembles = ensemblesWith(piece).map(({ name }) => name);
-    return [piece.composer, ensembles.join(", ")].filter(Boolean).join(" · ");
+  function ensemblesOf(piece: Piece) {
+    return ensemblesWith(piece)
+      .map(({ name }) => name)
+      .join(", ");
   }
 
   const troubles = $derived(
@@ -74,6 +77,7 @@
       {#each addable as piece (piece.id)}
         <MenuItem keepOpen onSelect={() => share(piece, library)}>
           {piece.title}
+          <NoteMark {piece} />
         </MenuItem>
       {/each}
     </Menu>
@@ -99,12 +103,15 @@
     {@const current = piece.id === currentId}
     <ListItem
       href={resolve("/e/[ensemble]/[piece]", { ensemble, piece: piece.id })}
-      supporting={describe(piece)}
       aria-current={current ? "page" : undefined}
       class={current ? "bg-m3-secondary-container" : undefined}
     >
       {piece.title}
+      {#snippet supporting()}
+        <PieceFacts {piece} also={ensemblesOf(piece)} />
+      {/snippet}
       {#snippet trailing()}
+        <NoteMark {piece} />
         <OfflineStatus pieceId={piece.id} />
         <PieceMenu {piece} {current} />
       {/snippet}

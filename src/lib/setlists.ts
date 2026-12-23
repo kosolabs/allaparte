@@ -3,12 +3,12 @@ import * as Y from "yjs";
 import { docSubscriber } from "./doc-subscriber.js";
 
 export type Entry =
-  | { id: string; type: "piece"; pieceId: string; note?: string }
+  | { id: string; type: "piece"; pieceId: string }
   | {
       id: string;
-      type: "break";
+      type: "note";
       /** Markdown, shown as a page of its own. */
-      note?: string;
+      note: string;
     };
 
 export interface Setlist {
@@ -24,8 +24,7 @@ export interface SetlistPlace {
 }
 
 type EntryContent =
-  | { type: "piece"; pieceId: string; note?: string }
-  | { type: "break"; note?: string };
+  { type: "piece"; pieceId: string } | { type: "note"; note: string };
 
 /**
  * The ensemble's shared setlists, kept in its library document. An entry
@@ -57,7 +56,7 @@ export class Setlists {
     const entries = this.#entries(id)
       .toArray()
       .filter(
-        (entry) => entry.type === "break" || this.#hasPiece(entry.pieceId),
+        (entry) => entry.type === "note" || this.#hasPiece(entry.pieceId),
       );
     return { id, name: setlist.get("name") as string, entries };
   }
@@ -88,10 +87,7 @@ export class Setlists {
   }
 
   setNote(id: string, entryId: string, note: string) {
-    this.#replace(id, entryId, (entry) => {
-      const { note: _, ...rest } = entry;
-      return note ? { ...rest, note } : rest;
-    });
+    this.#replace(id, entryId, () => ({ id: entryId, type: "note", note }));
   }
 
   /** Moves the entry shown at one index to another, among those shown. */
@@ -159,8 +155,8 @@ export function entryBeside(setlist: Setlist, entryId: string, by: 1 | -1) {
   return index < 0 ? undefined : setlist.entries[index + by];
 }
 
-/** What to call a set break in a list: its Markdown's first line, unmarked. */
-export function breakTitle(note = ""): string {
+/** What to call a note in a list: its Markdown's first line, unmarked. */
+export function noteTitle(note: string): string {
   const [first] = note.trim().split("\n");
-  return first.replace(/^[#>*+\s-]+|[*_`]/g, "").trim() || "Set break";
+  return first.replace(/^[#>*+\s-]+|[*_`]/g, "").trim() || "Note";
 }
