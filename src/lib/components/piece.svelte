@@ -18,7 +18,7 @@
   } from "#lib/parts-shown.js";
   import { isOnDevice, Room } from "#lib/room.js";
   import { readRemovedBars, readScore } from "#lib/score.js";
-  import { nextPiece, type SetlistPlace } from "#lib/setlists.js";
+  import { entryBeside, type SetlistPlace } from "#lib/setlists.js";
   import { appearance, palette } from "#lib/theme.svelte.js";
   import {
     boundViewSettings,
@@ -118,7 +118,9 @@
   );
 
   const setlist = $derived(place && library.setlists.get(place.setlistId));
-  const next = $derived(place && setlist && nextPiece(setlist, place.entryId));
+  const next = $derived(
+    place && setlist && entryBeside(setlist, place.entryId, 1),
+  );
   const note = $derived(place && library.setlists.entry(place)?.note);
   let browsing = $state(page.state.browsing ?? false);
 

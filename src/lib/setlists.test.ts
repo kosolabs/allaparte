@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import * as Y from "yjs";
-import { nextPiece, Setlists, type Setlist } from "./setlists.js";
+import { breakTitle, entryBeside, Setlists, type Setlist } from "./setlists.js";
 
 const library = ["intro", "ballad", "closer"];
 
@@ -89,24 +89,18 @@ test("a piece in a setlist twice leads on to what follows each", () => {
     lists.add(id, { type: "piece", pieceId });
   }
   const setlist = lists.get(id)!;
-  const [first, , again] = setlist.entries;
+  const [first, ballad, again, closer] = setlist.entries;
 
-  expect(nextPiece(setlist, first.id)).toMatchObject({ pieceId: "ballad" });
-  expect(nextPiece(setlist, again.id)).toMatchObject({ pieceId: "closer" });
+  expect(entryBeside(setlist, first.id, 1)).toEqual(ballad);
+  expect(entryBeside(setlist, again.id, 1)).toEqual(closer);
+  expect(entryBeside(setlist, again.id, -1)).toEqual(ballad);
+  expect(entryBeside(setlist, closer.id, 1)).toBeUndefined();
 });
 
-test("the next piece skips set breaks", () => {
-  const lists = setlists();
-  const id = lists.create("Friday");
-  lists.add(id, { type: "piece", pieceId: "intro" });
-  lists.add(id, { type: "break" });
-  lists.add(id, { type: "piece", pieceId: "ballad" });
-  const setlist = lists.get(id)!;
-
-  const [intro, , ballad] = setlist.entries;
-
-  expect(nextPiece(setlist, intro.id)).toMatchObject({ pieceId: "ballad" });
-  expect(nextPiece(setlist, ballad.id)).toBeUndefined();
+test("a set break is listed by the first line of its notes", () => {
+  expect(breakTitle("# Set **2**\n\n- Thank the venue")).toBe("Set 2");
+  expect(breakTitle("- Thank the venue")).toBe("Thank the venue");
+  expect(breakTitle()).toBe("Set break");
 });
 
 test("an entry moves any distance, either way", () => {

@@ -5,7 +5,7 @@
 
 <script lang="ts">
   import { partsOf, showParts, type PartsShown } from "#lib/parts-shown.js";
-  import { lastTurn } from "#lib/page-turns.js";
+  import { lastTurn, turnOfKey } from "#lib/page-turns.js";
   import { onPencilDoubleTap } from "#lib/pencil-double-tap.js";
   import { toReaderPresentation } from "#lib/reader-presentation.js";
   import { ScoreLayout } from "#lib/score-layout.svelte.js";
@@ -15,11 +15,11 @@
   import { inkPlacement } from "#lib/ink-placement.js";
   import { appearance, palette } from "#lib/theme.svelte.js";
   import { lockZoom } from "#lib/zoom-lock.js";
-  import { CONTROL_GROUP } from "#lib/controls.js";
   import { SlidersHorizontal } from "@lucide/svelte";
   import { Alert, Button, CircularProgress, getToasts } from "kosui";
   import InkLayer from "./ink-layer.svelte";
   import InkPalette from "./ink-palette.svelte";
+  import PieceToolbar from "./piece-toolbar.svelte";
   import ScoreRegion from "./score-region.svelte";
   import SearchButton from "./search-button.svelte";
   import ViewActions from "./view-actions.svelte";
@@ -66,8 +66,6 @@
   // Ink only answers the Apple Pencil, so its tools wait until this device
   // has written with one.
   const PENCIL_KEY = "allaparte.pencil";
-  const FORWARD_KEYS = ["ArrowRight", "ArrowDown", "PageDown"];
-  const BACK_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
   /** How far a finger moves, in pixels, before it's dragging, not tapping. */
   const DRAG_DISTANCE = 10;
 
@@ -126,10 +124,9 @@
   // An open menu takes Escape for itself, so it closes before the controls do.
   function onkeydown(event: KeyboardEvent) {
     if (event.target instanceof HTMLInputElement) return;
-    const turns = mode !== "scroll";
+    const by = mode === "scroll" ? undefined : turnOfKey(event.key);
     if (event.key === "Escape") showControls(false);
-    else if (turns && FORWARD_KEYS.includes(event.key)) turn(1);
-    else if (turns && BACK_KEYS.includes(event.key)) turn(-1);
+    else if (by) turn(by);
     else return;
     event.preventDefault();
   }
@@ -265,36 +262,23 @@
   </main>
   <!-- Taps between the groups reach the music, to hide them or turn the page -->
   <div class="pointer-events-none absolute inset-x-0 top-0">
-    <!-- Measured even while hidden: the page keeps its height clear -->
-    <div
-      class="ps-[calc(env(safe-area-inset-left)+0.5rem)] pe-[calc(env(safe-area-inset-right)+0.5rem)] pt-[calc(env(safe-area-inset-top)+0.5rem)]"
-      bind:clientHeight={controlsHeight}
+    <PieceToolbar
+      shown={controls.shown}
+      bind:height={controlsHeight}
+      {leading}
+      {center}
     >
-      <div
-        role="toolbar"
-        aria-label="Piece"
-        class={[
-          "grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2",
-          !controls.shown && "invisible",
-        ]}
-      >
-        <div class={[CONTROL_GROUP, "justify-self-start px-1"]}>
-          {@render leading()}
-        </div>
-        <!-- Unmounted, so that a pedal's page turn closes what it opened -->
-        {#if controls.shown}{@render center()}{/if}
-        <div class={[CONTROL_GROUP, "col-start-3 justify-self-end px-1"]}>
-          <SearchButton />
-          <Button
-            icon={SlidersHorizontal}
-            aria-label="View"
-            aria-expanded={viewing}
-            variant="plain"
-            onclick={() => (viewing = !viewing)}
-          />
-        </div>
-      </div>
-    </div>
+      {#snippet trailing()}
+        <SearchButton />
+        <Button
+          icon={SlidersHorizontal}
+          aria-label="View"
+          aria-expanded={viewing}
+          variant="plain"
+          onclick={() => (viewing = !viewing)}
+        />
+      {/snippet}
+    </PieceToolbar>
     {#if error}
       <Alert class="pointer-events-auto m-2" color="error">{error}</Alert>
     {/if}

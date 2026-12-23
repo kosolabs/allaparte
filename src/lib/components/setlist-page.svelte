@@ -5,6 +5,7 @@
   import { resolve } from "$app/paths";
   import { untrack } from "svelte";
   import Piece from "./piece.svelte";
+  import SetBreakPage from "./set-break-page.svelte";
 
   const { place }: { place: SetlistPlace } = $props();
 
@@ -19,4 +20,6 @@
 
 {#if entry?.type === "piece"}
   <Piece id={entry.pieceId} {place} />
+{:else if entry}
+  <SetBreakPage {place} />
 {/if}
