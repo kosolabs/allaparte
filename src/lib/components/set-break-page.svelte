@@ -50,6 +50,7 @@
         setlist: place.setlistId,
         entry: entry.id,
       }),
+      { state: { atEnd: by < 0 } },
     );
   }
 

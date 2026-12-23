@@ -43,7 +43,7 @@ it stay on the device. To share music with a band:
    Install it on the Home Screen.
 6. **Rehearse and perform.** Open a setlist and tap a piece. Turn pages with a
    tap or a Bluetooth pedal; turning past the last page opens the next piece
-   or set break.
+   or set break, and turning back from the first page the one before.
    In a setlist, tapping the piece's name shows the running order, to jump to
    any piece.
 7. **Revise.** Each piece's ⋮ menu in the library has **Edit in Viritura**,

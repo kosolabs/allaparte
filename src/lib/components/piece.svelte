@@ -118,6 +118,9 @@
   );
 
   const setlist = $derived(place && library.setlists.get(place.setlistId));
+  const previous = $derived(
+    place && setlist && entryBeside(setlist, place.entryId, -1),
+  );
   const next = $derived(
     place && setlist && entryBeside(setlist, place.entryId, 1),
   );
@@ -166,6 +169,9 @@
       {ink}
       othersInk={othersInk(ink)}
       {note}
+      atEnd={page.state.atEnd}
+      onpaststart={previous &&
+        (() => goto(entryHref(previous.id), { state: { atEnd: true } }))}
       onpastend={next && (() => goto(entryHref(next.id)))}
     >
       {#snippet leading()}
