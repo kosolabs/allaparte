@@ -8,12 +8,13 @@
 
   interface Props {
     title: string;
-    pieceId: string;
     /** The setlist the piece was opened from, which tapping the title shows. */
     setlist?: Setlist;
+    /** The piece's entry in that setlist. */
+    entryId?: string;
   }
 
-  const { title, pieceId, setlist }: Props = $props();
+  const { title, setlist, entryId }: Props = $props();
 
   let open = $state(false);
   let button = $state<HTMLButtonElement>();
@@ -58,6 +59,6 @@
     <h2 class="truncate px-4 pt-3 text-sm text-m3-on-surface-variant">
       {setlist.name}
     </h2>
-    <SetlistOrder {setlist} currentId={pieceId} />
+    <SetlistOrder {setlist} currentId={entryId} />
   </Popover>
 {/if}

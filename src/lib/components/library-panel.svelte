@@ -13,6 +13,7 @@
   import { SCORE_FILES } from "#lib/import-score.js";
   import { Importer, type ImportChoice } from "#lib/importer.svelte.js";
   import { describeRevision } from "#lib/revision.js";
+  import type { SetlistPlace } from "#lib/setlists.js";
   import { afterNavigate, goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
@@ -37,11 +38,11 @@
     open: boolean;
     /** The piece on screen, marked in the lists. */
     pieceId?: string;
-    /** The setlist the piece on screen was opened from. */
-    setlistId?: string;
+    /** Where in a setlist it was opened from. */
+    place?: SetlistPlace;
   }
 
-  let { open = $bindable(), pieceId, setlistId }: Props = $props();
+  let { open = $bindable(), pieceId, place }: Props = $props();
 
   const { id: ensemble, name, library } = getEnsembleSession();
   const dialogs = getDialogs();
@@ -102,7 +103,11 @@
   ]);
 
   untrack(() => {
-    if (setlistId) Object.assign(left, { section: "setlists", setlistId });
+    if (place)
+      Object.assign(left, {
+        section: "setlists",
+        setlistId: place.setlistId,
+      });
   });
   afterNavigate(() => {
     open = page.state.browsing ?? false;
@@ -185,11 +190,11 @@
     </div>
     <TabPanel value={left.section}>
       {#if left.section === "scores"}
-        <LibraryScores {importer} currentId={setlistId ? undefined : pieceId} />
+        <LibraryScores {importer} currentId={place ? undefined : pieceId} />
       {:else}
         <LibrarySetlists
           bind:chosenId={left.setlistId}
-          current={{ pieceId, setlistId }}
+          {place}
           onedit={(id) => (editingId = id)}
         />
       {/if}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { getCommands } from "#lib/commands.svelte.js";
   import { getEnsembleSession } from "#lib/ensemble-session.js";
+  import type { SetlistPlace } from "#lib/setlists.js";
   import { ArrowLeft, ChevronRight, Pencil, Plus } from "@lucide/svelte";
   import { Button, List, ListItem } from "kosui";
   import SetlistOrder from "./setlist-order.svelte";
@@ -8,12 +9,12 @@
   interface Props {
     /** The setlist shown, or none for the list of setlists. */
     chosenId: string | undefined;
-    /** The piece on screen and the setlist it was opened from. */
-    current: { pieceId?: string; setlistId?: string };
+    /** Where in a setlist the piece on screen was opened from. */
+    place?: SetlistPlace;
     onedit: (id: string) => void;
   }
 
-  let { chosenId = $bindable(), current, onedit }: Props = $props();
+  let { chosenId = $bindable(), place, onedit }: Props = $props();
 
   const { library } = getEnsembleSession();
   const { setlists } = library;
@@ -40,7 +41,7 @@
   </div>
   <SetlistOrder
     {setlist}
-    currentId={setlist.id === current.setlistId ? current.pieceId : undefined}
+    currentId={setlist.id === place?.setlistId ? place.entryId : undefined}
   />
 {:else}
   <div class="p-4 pb-2">

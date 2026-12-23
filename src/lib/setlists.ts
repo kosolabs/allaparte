@@ -12,6 +12,12 @@ export interface Setlist {
   entries: Entry[];
 }
 
+/** An entry's place in a setlist, which a piece can hold several of. */
+export interface SetlistPlace {
+  setlistId: string;
+  entryId: string;
+}
+
 type EntryContent =
   | { type: "piece"; pieceId: string; note?: string }
   | { type: "break"; note?: string };
@@ -49,6 +55,10 @@ export class Setlists {
         (entry) => entry.type === "break" || this.#hasPiece(entry.pieceId),
       );
     return { id, name: setlist.get("name") as string, entries };
+  }
+
+  entry({ setlistId, entryId }: SetlistPlace): Entry | undefined {
+    return this.get(setlistId)?.entries.find(({ id }) => id === entryId);
   }
 
   create(name: string): string {
@@ -138,9 +148,9 @@ function indexOf(entries: Y.Array<Entry>, entryId: string) {
   return entries.toArray().findIndex((entry) => entry.id === entryId);
 }
 
-/** The piece after one in a setlist, skipping breaks. */
-export function nextPiece(setlist: Setlist, pieceId: string) {
-  const pieces = setlist.entries.filter((entry) => entry.type === "piece");
-  const index = pieces.findIndex((entry) => entry.pieceId === pieceId);
-  return index < 0 ? undefined : pieces[index + 1];
+/** The piece after an entry in a setlist, skipping breaks. */
+export function nextPiece(setlist: Setlist, entryId: string) {
+  const index = setlist.entries.findIndex(({ id }) => id === entryId);
+  if (index < 0) return undefined;
+  return setlist.entries.slice(index + 1).find(({ type }) => type === "piece");
 }

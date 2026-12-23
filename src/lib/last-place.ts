@@ -1,8 +1,10 @@
+import type { SetlistPlace } from "./setlists.js";
+
 /** Where a musician last was in an ensemble on this device. */
 export interface Place {
   pieceId: string;
-  /** The setlist the piece was opened from. */
-  setlistId?: string;
+  /** Where in a setlist the piece was opened from. */
+  setlist?: SetlistPlace;
 }
 
 const key = (ensemble: string) => `allaparte.place.${ensemble}`;

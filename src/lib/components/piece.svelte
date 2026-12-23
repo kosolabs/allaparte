@@ -18,7 +18,7 @@
   } from "#lib/parts-shown.js";
   import { isOnDevice, Room } from "#lib/room.js";
   import { readRemovedBars, readScore } from "#lib/score.js";
-  import { nextPiece } from "#lib/setlists.js";
+  import { nextPiece, type SetlistPlace } from "#lib/setlists.js";
   import { appearance, palette } from "#lib/theme.svelte.js";
   import {
     boundViewSettings,
@@ -38,7 +38,13 @@
   import PieceTitle from "./piece-title.svelte";
   import ScoreView from "./score-view.svelte";
 
-  const { id, setlistId }: { id: string; setlistId?: string } = $props();
+  interface Props {
+    id: string;
+    /** Where in a setlist it was opened from. */
+    place?: SetlistPlace;
+  }
+
+  const { id, place }: Props = $props();
 
   const { id: ensembleId, library, yours, member } = getEnsembleSession();
   const { members } = library;
@@ -58,7 +64,7 @@
     inkRoom.close();
   });
 
-  untrack(() => rememberPlace(ensembleId, { pieceId: id, setlistId }));
+  untrack(() => rememberPlace(ensembleId, { pieceId: id, setlist: place }));
 
   const deviceSettings = new DeviceSettings(localStorage);
   let viewLevels = $state(untrack(() => deviceSettings.levels(id)));
@@ -111,17 +117,15 @@
     library.piece(id)?.title ?? (mnx && readMetadata(mnx).title) ?? "Untitled",
   );
 
-  const setlist = $derived(
-    setlistId ? library.setlists.get(setlistId) : undefined,
-  );
-  const next = $derived(setlist && nextPiece(setlist, id));
+  const setlist = $derived(place && library.setlists.get(place.setlistId));
+  const next = $derived(place && setlist && nextPiece(setlist, place.entryId));
   let browsing = $state(page.state.browsing ?? false);
 
-  function pieceHref(piece: string) {
-    return resolve("/e/[ensemble]/setlists/[setlist]/[piece]", {
+  function entryHref(entry: string) {
+    return resolve("/e/[ensemble]/setlists/[setlist]/[entry]", {
       ensemble: ensembleId,
-      setlist: setlistId!,
-      piece,
+      setlist: place!.setlistId,
+      entry,
     });
   }
 
@@ -158,15 +162,19 @@
       bind:partsOrder={() => partsOrder, arrange}
       {ink}
       othersInk={othersInk(ink)}
-      onpastend={next && (() => goto(pieceHref(next.pieceId)))}
+      onpastend={next && (() => goto(entryHref(next.id)))}
     >
       {#snippet leading()}
         <EnsemblesSheet />
         <LibraryButton onclick={() => (browsing = true)} />
       {/snippet}
-      {#snippet center()}<PieceTitle {title} pieceId={id} {setlist} />{/snippet}
+      {#snippet center()}<PieceTitle
+          {title}
+          {setlist}
+          entryId={place?.entryId}
+        />{/snippet}
     </ScoreView>
-    <LibraryPanel bind:open={browsing} pieceId={id} {setlistId} />
+    <LibraryPanel bind:open={browsing} pieceId={id} {place} />
   {:else}
     <Alert color="error">
       {#if isOnDevice(id)}
