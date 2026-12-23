@@ -38,6 +38,8 @@
     ink: Ink;
     /** Other musicians' ink, when shown. */
     othersInk: MemberInk[];
+    /** A note to keep in view, such as "capo 2". */
+    note?: string;
     /** Called on turning past the last page, to go on to what follows. */
     onpastend?: () => void;
     /** Controls at the start of the toolbar. */
@@ -55,6 +57,7 @@
     partsOrder = $bindable(),
     ink,
     othersInk,
+    note,
     onpastend,
     leading,
     center,
@@ -238,6 +241,20 @@
           </ScoreRegion>
         {/each}
       </div>
+      <!-- In the space the controls leave clear, scrolling away with it -->
+      {#if note && !controls.shown}
+        <div
+          role="note"
+          class="pointer-events-none absolute inset-x-0 top-0 flex items-end justify-center px-4"
+          style:height="{controlsHeight}px"
+        >
+          <p
+            class="truncate rounded-full bg-m3-primary-container px-4 py-1 text-lg text-m3-on-primary-container"
+          >
+            {note}
+          </p>
+        </div>
+      {/if}
     {:else if !error}
       <CircularProgress
         class="fixed inset-0 m-auto"

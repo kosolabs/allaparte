@@ -119,6 +119,7 @@
 
   const setlist = $derived(place && library.setlists.get(place.setlistId));
   const next = $derived(place && setlist && nextPiece(setlist, place.entryId));
+  const note = $derived(place && library.setlists.entry(place)?.note);
   let browsing = $state(page.state.browsing ?? false);
 
   function entryHref(entry: string) {
@@ -162,6 +163,7 @@
       bind:partsOrder={() => partsOrder, arrange}
       {ink}
       othersInk={othersInk(ink)}
+      {note}
       onpastend={next && (() => goto(entryHref(next.id)))}
     >
       {#snippet leading()}
@@ -172,6 +174,7 @@
           {title}
           {setlist}
           entryId={place?.entryId}
+          {note}
         />{/snippet}
     </ScoreView>
     <LibraryPanel bind:open={browsing} pieceId={id} {place} />
