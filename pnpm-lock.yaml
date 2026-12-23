@@ -170,8 +170,8 @@ importers:
         specifier: ^1.1.0
         version: 1.77.0(svelte@5.59.1(@typescript-eslint/types@8.72.1))
       kosui:
-        specifier: github:kosolabs/kosui#015a0f555da49ec564732c7154fe753edb967188
-        version: https://codeload.github.com/kosolabs/kosui/tar.gz/015a0f555da49ec564732c7154fe753edb967188(svelte@5.59.1(@typescript-eslint/types@8.72.1))
+        specifier: github:kosolabs/kosui#890248573e13a3de1e3cf51db690247e80ccedb5
+        version: https://codeload.github.com/kosolabs/kosui/tar.gz/890248573e13a3de1e3cf51db690247e80ccedb5(svelte@5.59.1(@typescript-eslint/types@8.72.1))
       perfect-freehand:
         specifier: ^1.2.3
         version: 1.2.3
@@ -1573,8 +1573,8 @@ packages:
   known-css-properties@0.37.0:
     resolution: {integrity: sha512-JCDrsP4Z1Sb9JwG0aJ8Eo2r7k4Ou5MwmThS/6lcIe1ICyb7UBJKGRIUUdqc2ASdE/42lgz6zFUnzAIhtXnBVrQ==}
 
-  kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/015a0f555da49ec564732c7154fe753edb967188:
-    resolution: {gitHosted: true, integrity: sha512-R3jdqXZbAN1Zc5p7izBYTNzx0gOdWKwCmd2kzL+od/CGqXi/Vc/QD4nBINPIgZpVkYCOy2DFOkGIedwC7XvG4Q==, tarball: https://codeload.github.com/kosolabs/kosui/tar.gz/015a0f555da49ec564732c7154fe753edb967188}
+  kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/890248573e13a3de1e3cf51db690247e80ccedb5:
+    resolution: {gitHosted: true, integrity: sha512-ulZKYXfsjxMXpESxwqULXcvvnHbIaTG7o8ruMT57qme1gV04lor8Hm9v3GWUqSiPEFLqRlNwVAFenu1H86qtzQ==, tarball: https://codeload.github.com/kosolabs/kosui/tar.gz/890248573e13a3de1e3cf51db690247e80ccedb5}
     version: 0.16.0
     engines: {node: '>= 20'}
     peerDependencies:
@@ -3476,7 +3476,7 @@ snapshots:
 
   known-css-properties@0.37.0: {}
 
-  kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/015a0f555da49ec564732c7154fe753edb967188(svelte@5.59.1(@typescript-eslint/types@8.72.1)):
+  kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/890248573e13a3de1e3cf51db690247e80ccedb5(svelte@5.59.1(@typescript-eslint/types@8.72.1)):
     dependencies:
       '@lucide/svelte': 1.77.0(svelte@5.59.1(@typescript-eslint/types@8.72.1))
       clsx: 2.1.1
