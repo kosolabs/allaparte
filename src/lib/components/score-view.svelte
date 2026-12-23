@@ -24,7 +24,7 @@
   import SearchButton from "./search-button.svelte";
   import ViewActions from "./view-actions.svelte";
   import ViewSheet from "./view-sheet.svelte";
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
 
   interface Props {
     mnx: Json;
@@ -40,6 +40,10 @@
     othersInk: MemberInk[];
     /** A note to keep in view, such as "capo 2". */
     note?: string;
+    /** Whether to open at the last page. */
+    atEnd?: boolean;
+    /** Called on turning back from the first page, to what comes before. */
+    onpaststart?: () => void;
     /** Called on turning past the last page, to go on to what follows. */
     onpastend?: () => void;
     /** Controls at the start of the toolbar. */
@@ -58,6 +62,8 @@
     ink,
     othersInk,
     note,
+    atEnd = false,
+    onpaststart,
     onpastend,
     leading,
     center,
@@ -77,7 +83,7 @@
   let height = $state(0);
   let controlsHeight = $state(0);
   let content = $state<DOMRectReadOnly>();
-  let turned = $state(0);
+  let turned = $state(untrack(() => (atEnd ? Infinity : 0)));
   let pencilUsed = $state(localStorage.getItem(PENCIL_KEY) !== null);
   let paletteShown = $state(controls.shown);
   let viewing = $state(false);
@@ -113,6 +119,10 @@
     showControls(false);
     if (by > 0 && onpastend && currentTurn === lastTurn(mode, pages.length)) {
       onpastend();
+      return;
+    }
+    if (by < 0 && onpaststart && currentTurn === 0) {
+      onpaststart();
       return;
     }
     turned = Math.max(
