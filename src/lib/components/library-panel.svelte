@@ -2,11 +2,9 @@
   type Section = "scores" | "setlists";
 
   // Kept from piece to piece, so the panel opens where it was left.
-  const left = $state<{
-    section: Section;
-    setlistId?: string;
-    editing: boolean;
-  }>({ section: "scores", editing: false });
+  const left = $state<{ section: Section; setlistId?: string }>({
+    section: "scores",
+  });
 </script>
 
 <script lang="ts">
@@ -33,6 +31,7 @@
   import LibraryScores from "./library-scores.svelte";
   import LibrarySetlists from "./library-setlists.svelte";
   import LibrarySwitcher from "./library-switcher.svelte";
+  import SetlistEditor from "./setlist-editor.svelte";
 
   interface Props {
     open: boolean;
@@ -61,6 +60,8 @@
   );
 
   let input: HTMLInputElement;
+  /** The setlist open in the editor. */
+  let editingId = $state<string>();
 
   getCommands().offer(() => [
     new Action({
@@ -95,7 +96,7 @@
           category: "Setlist",
           name,
           icon: ListMusic,
-          callback: () => showSetlist(id, false),
+          callback: () => showSetlist(id),
         }),
     ),
   ]);
@@ -103,7 +104,10 @@
   untrack(() => {
     if (setlistId) Object.assign(left, { section: "setlists", setlistId });
   });
-  afterNavigate(() => (open = page.state.browsing ?? false));
+  afterNavigate(() => {
+    open = page.state.browsing ?? false;
+    editingId = undefined;
+  });
 
   async function createSetlist() {
     const name = await dialogs.prompt({
@@ -113,11 +117,14 @@
       input: { placeholder: "Name" },
       acceptText: "Create",
     });
-    if (name?.trim()) showSetlist(library.setlists.create(name.trim()), true);
+    if (!name?.trim()) return;
+    const id = library.setlists.create(name.trim());
+    showSetlist(id);
+    editingId = id;
   }
 
-  function showSetlist(id: string, editing: boolean) {
-    Object.assign(left, { section: "setlists", setlistId: id, editing });
+  function showSetlist(id: string) {
+    Object.assign(left, { section: "setlists", setlistId: id });
     open = true;
   }
 
@@ -182,10 +189,12 @@
       {:else}
         <LibrarySetlists
           bind:chosenId={left.setlistId}
-          bind:editing={left.editing}
           current={{ pieceId, setlistId }}
+          onedit={(id) => (editingId = id)}
         />
       {/if}
     </TabPanel>
   </Tabs>
 </Sheet>
+
+<SetlistEditor bind:id={editingId} />
