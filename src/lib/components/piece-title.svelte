@@ -12,9 +12,11 @@
     setlist?: Setlist;
     /** The piece's entry in that setlist. */
     entryId?: string;
+    /** The setlist's note on the piece. */
+    note?: string;
   }
 
-  const { title, setlist, entryId }: Props = $props();
+  const { title, setlist, entryId, note }: Props = $props();
 
   let open = $state(false);
   let button = $state<HTMLButtonElement>();
@@ -39,7 +41,12 @@
       class="flex h-full min-w-0 items-center gap-2 rounded-full ps-5 pe-4 hover:bg-m3-on-surface/8 focus-visible:outline-3 focus-visible:outline-m3-secondary"
       onclick={() => (open = !open)}
     >
-      <span class="truncate">{title}</span>
+      <span class="flex min-w-0 flex-col text-start leading-tight">
+        <span class="truncate">{title}</span>
+        {#if note}
+          <span class="truncate text-sm text-m3-primary">{note}</span>
+        {/if}
+      </span>
       <ChevronDown class="shrink-0" size={20} />
     </button>
   {:else}
