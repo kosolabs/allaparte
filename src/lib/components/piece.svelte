@@ -8,6 +8,7 @@
     moveDeviceInk,
     type MemberInk,
   } from "#lib/ink.svelte.js";
+  import type { Json } from "#lib/json.js";
   import { rememberPlace } from "#lib/last-place.js";
   import { scoreFacts } from "#lib/library.js";
   import { readMetadata } from "#lib/metadata.js";
@@ -18,14 +19,20 @@
     type PartsShown,
   } from "#lib/parts-shown.js";
   import { readNote } from "#lib/piece-note.js";
-  import { isOnDevice, Room } from "#lib/room.js";
+  import { deviceCopy, isOnDevice, Room } from "#lib/room.js";
+  import { prepareLayout } from "#lib/score-layout.svelte.js";
   import { readRemovedBars, readScore } from "#lib/score.js";
-  import { entryBeside, type SetlistPlace } from "#lib/setlists.js";
+  import {
+    entryBeside,
+    piecesBeside,
+    type SetlistPlace,
+  } from "#lib/setlists.js";
   import { appearance, palette } from "#lib/theme.svelte.js";
   import {
     boundViewSettings,
     changeViewSetting,
     keepForPiece,
+    resolveViewSettings,
     type PieceOnly,
     type ViewLevels,
   } from "#lib/view-settings.js";
@@ -46,6 +53,9 @@
     /** Where in a setlist it was opened from. */
     place?: SetlistPlace;
   }
+
+  /** How long to leave the score alone before preparing those beside it. */
+  const PREPARE_DELAY_MS = 1000;
 
   const { id, place }: Props = $props();
 
@@ -106,9 +116,7 @@
     subscribe();
     return readScore(room.doc);
   });
-  const shownParts = $derived(
-    chosenParts ?? (mnx ? preferredParts(partsOf(mnx), preferred) : FULL_SCORE),
-  );
+  const shownParts = $derived(mnx ? partsToShow(mnx, chosenParts) : FULL_SCORE);
   $effect(() => {
     if (mnx) library.record(id, scoreFacts(mnx));
   });
@@ -133,7 +141,32 @@
   const next = $derived(
     place && setlist && entryBeside(setlist, place.entryId, 1),
   );
+  const beside = $derived(
+    place && setlist ? piecesBeside(setlist, place.entryId) : [],
+  );
+  $effect(() => {
+    void viewLevels;
+    const pieces = beside;
+    const timer = setTimeout(() => pieces.forEach(prepare), PREPARE_DELAY_MS);
+    return () => clearTimeout(timer);
+  });
   let browsing = $state(page.state.browsing ?? false);
+
+  function partsToShow(score: Json, chosen: PartsShown | undefined) {
+    return chosen ?? preferredParts(partsOf(score), preferred);
+  }
+
+  /** Lays out a piece that may be turned to next. */
+  async function prepare(piece: string) {
+    if (!isOnDevice(piece)) return;
+    const score = readScore(await deviceCopy(piece));
+    if (!score) return;
+    await prepareLayout({
+      mnx: score,
+      shownParts: partsToShow(score, choices.partsShown(member.id, piece)),
+      settings: resolveViewSettings(deviceSettings.levels(piece)),
+    }).catch((cause) => console.warn(`Couldn't prepare ${piece}`, cause));
+  }
 
   function entryHref(entry: string) {
     return resolve("/e/[ensemble]/setlists/[setlist]/[entry]", {
