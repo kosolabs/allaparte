@@ -1,13 +1,14 @@
 import { copyInk, inkRoomId } from "./ink.svelte.js";
 import { sameJson } from "./json.js";
 import type { Library } from "./library.js";
+import { copyNote } from "./piece-note.js";
 import { correspondence, revise, type Revision } from "./revision.js";
 import { withRoom } from "./room.js";
 import { readScore } from "./score.js";
 
 /**
  * Merges `copy`, a piece in your library, into `piece`, another version of
- * it: your ink, your choice of parts and your setlists' entries move to
+ * it: your ink, its note, your choice of parts and your setlists' entries move to
  * `piece`, and `copy` goes. Versions that differ merge only if `confirm`
  * agrees. Answers whether they merged.
  */
@@ -27,13 +28,14 @@ export async function mergeCopy(
   const { bar, part } = correspondence(revision, to);
 
   await withRoom(inkRoomId(copy), yours.roomsFor(copy), (fromInk) =>
-    withRoom(inkRoomId(piece), yours.roomsFor(piece), (toInk) =>
+    withRoom(inkRoomId(piece), yours.roomsFor(piece), (toInk) => {
       copyInk(fromInk, toInk, memberId, (anchor) => ({
         ...anchor,
         measureId: bar(anchor.measureId),
         partId: part(anchor.partId),
-      })),
-    ),
+      }));
+      copyNote(fromInk, toInk);
+    }),
   );
 
   const { members } = yours;

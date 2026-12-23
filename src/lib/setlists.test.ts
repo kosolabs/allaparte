@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import * as Y from "yjs";
-import { breakTitle, entryBeside, Setlists, type Setlist } from "./setlists.js";
+import { noteTitle, entryBeside, Setlists, type Setlist } from "./setlists.js";
 
 const library = ["intro", "ballad", "closer"];
 
@@ -10,33 +10,30 @@ function setlists(doc = new Y.Doc(), pieces = library) {
 
 function shape(setlist: Setlist | undefined) {
   return setlist?.entries.map((entry) =>
-    entry.type === "piece"
-      ? `${entry.pieceId}${entry.note ? ` (${entry.note})` : ""}`
-      : `— ${entry.note ?? ""}`,
+    entry.type === "piece" ? entry.pieceId : `— ${entry.note}`,
   );
 }
 
-test("a setlist keeps pieces and breaks in the order they're arranged", () => {
+test("a setlist keeps pieces and notes in the order they're arranged", () => {
   const lists = setlists();
   const id = lists.create("Friday");
   lists.add(id, { type: "piece", pieceId: "intro" });
-  lists.add(id, { type: "break", note: "Set 2" });
+  lists.add(id, { type: "note", note: "Set 2" });
   lists.add(id, { type: "piece", pieceId: "ballad" });
   lists.add(id, { type: "piece", pieceId: "closer" });
 
-  const [, , ballad, closer] = lists.get(id)!.entries;
+  const [, note, , closer] = lists.get(id)!.entries;
   lists.move(id, 3, 2);
-  lists.setNote(id, ballad.id, "capo 2");
+  lists.setNote(id, note.id, "Set two");
   expect(shape(lists.get(id))).toEqual([
     "intro",
-    "— Set 2",
+    "— Set two",
     "closer",
-    "ballad (capo 2)",
+    "ballad",
   ]);
 
-  lists.setNote(id, ballad.id, "");
   lists.removeEntry(id, closer.id);
-  expect(shape(lists.get(id))).toEqual(["intro", "— Set 2", "ballad"]);
+  expect(shape(lists.get(id))).toEqual(["intro", "— Set two", "ballad"]);
 });
 
 test("setlists are listed by name, and can be renamed and deleted", () => {
@@ -97,10 +94,9 @@ test("a piece in a setlist twice leads on to what follows each", () => {
   expect(entryBeside(setlist, closer.id, 1)).toBeUndefined();
 });
 
-test("a set break is listed by the first line of its notes", () => {
-  expect(breakTitle("# Set **2**\n\n- Thank the venue")).toBe("Set 2");
-  expect(breakTitle("- Thank the venue")).toBe("Thank the venue");
-  expect(breakTitle()).toBe("Set break");
+test("a note is listed by its first line", () => {
+  expect(noteTitle("# Set **2**\n\n- Thank the venue")).toBe("Set 2");
+  expect(noteTitle("- Thank the venue")).toBe("Thank the venue");
 });
 
 test("an entry moves any distance, either way", () => {
@@ -119,12 +115,12 @@ test("a piece put in another's place takes its entries in every setlist", () => 
   const lists = setlists(new Y.Doc(), [...library, "copy"]);
   const friday = lists.create("Friday");
   const saturday = lists.create("Saturday");
-  lists.add(friday, { type: "piece", pieceId: "copy", note: "capo 2" });
+  lists.add(friday, { type: "piece", pieceId: "copy" });
   lists.add(friday, { type: "piece", pieceId: "closer" });
   lists.add(saturday, { type: "piece", pieceId: "copy" });
 
   lists.replacePiece("copy", "ballad");
 
-  expect(shape(lists.get(friday))).toEqual(["ballad (capo 2)", "closer"]);
+  expect(shape(lists.get(friday))).toEqual(["ballad", "closer"]);
   expect(shape(lists.get(saturday))).toEqual(["ballad"]);
 });

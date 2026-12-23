@@ -3,7 +3,7 @@
   import { rememberPlace } from "#lib/last-place.js";
   import { turnOfKey } from "#lib/page-turns.js";
   import {
-    breakTitle,
+    noteTitle,
     entryBeside,
     type Entry,
     type SetlistPlace,
@@ -30,7 +30,10 @@
   let browsing = $state(page.state.browsing ?? false);
 
   const setlist = $derived(setlists.get(place.setlistId));
-  const note = $derived(setlists.entry(place)?.note);
+  const note = $derived.by(() => {
+    const entry = setlists.entry(place);
+    return entry?.type === "note" ? entry.note : "";
+  });
   const next = $derived(setlist && entryBeside(setlist, place.entryId, 1));
 
   untrack(() => rememberPlace(ensemble, { setlist: place }));
@@ -38,7 +41,7 @@
   function titleOf(entry: Entry) {
     return entry.type === "piece"
       ? library.piece(entry.pieceId)?.title
-      : breakTitle(entry.note);
+      : noteTitle(entry.note);
   }
 
   function turn(by: 1 | -1) {
@@ -79,7 +82,7 @@
       <LibraryButton onclick={() => (browsing = true)} />
     {/snippet}
     {#snippet center()}
-      <PieceTitle title={breakTitle(note)} {setlist} entryId={place.entryId} />
+      <PieceTitle title={noteTitle(note)} {setlist} entryId={place.entryId} />
     {/snippet}
     {#snippet trailing()}<SearchButton />{/snippet}
   </PieceToolbar>
@@ -87,7 +90,7 @@
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
   <main class="flex min-h-0 grow flex-col overflow-y-auto" {onclick}>
     <Markdown
-      value={note || "# Set break"}
+      value={note}
       breaks
       class="m-auto w-full max-w-3xl gap-6 px-8 py-6 text-2xl"
     >

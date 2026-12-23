@@ -4,6 +4,7 @@ import { docSubscriber } from "./doc-subscriber.js";
 import { sameJson, type Json } from "./json.js";
 import { Members } from "./members.js";
 import { readMetadata, type Metadata } from "./metadata.js";
+import { openingOf, type Opening } from "./opening.js";
 import { partsOf } from "./parts-shown.js";
 import { areVersions, revise, type Revision } from "./revision.js";
 import { Room, withRoom, type RoomOptions } from "./room.js";
@@ -13,13 +14,15 @@ import { addRemovedBars, readScore, renameScore, writeScore } from "./score.js";
 export interface Piece extends Metadata {
   id: string;
   title: string;
-  /** The names in its parts list, since it was last imported or opened. */
+  /** The names in its parts list. */
   parts?: string[];
   /**
    * In your library, the ensembles that have it, by ID, as last seen on
    * this device. Its documents sync while one does.
    */
   ensembles?: string[];
+  opening?: Opening;
+  hasNote?: boolean;
   /**
    * Its bars' IDs, if the file it came from has its own, to recognize
    * another version of it.
@@ -83,22 +86,9 @@ export class Library {
     return [...names].sort((a, b) => a.localeCompare(b));
   }
 
-  /**
-   * Keeps the piece's title and part names current with its score, which
-   * other libraries with the piece may have changed.
-   */
-  recordScore(id: string, mnx: Json) {
-    const piece = this.#pieces.get(id);
-    if (!piece) return;
-    const title = readMetadata(mnx).title ?? piece.title;
-    const parts = partsOf(mnx).map((part) => part.name);
-    if (
-      title === piece.title &&
-      JSON.stringify(piece.parts) === JSON.stringify(parts)
-    ) {
-      return;
-    }
-    this.#pieces.set(id, { ...piece, title, parts });
+  /** Keeps what the library says about a piece current. */
+  record(id: string, facts: Partial<Piece>) {
+    recordPiece(this.#room.doc, id, facts);
   }
 
   /** How to open the piece's rooms. */
@@ -214,14 +204,12 @@ export class Library {
   }
 
   #describe(id: string, mnx: Json, fallbackTitle: string, bars?: string[]) {
-    const { title, composer, arranger } = readMetadata(mnx);
-    const ensembles = this.#pieces.get(id)?.ensembles;
+    const { ensembles, hasNote } = this.#pieces.get(id) ?? {};
     this.#pieces.set(id, {
-      title: title ?? fallbackTitle,
-      ...(composer && { composer }),
-      ...(arranger && { arranger }),
-      parts: partsOf(mnx).map((part) => part.name),
+      title: fallbackTitle,
+      ...scoreFacts(mnx),
       ...(ensembles && { ensembles }),
+      ...(hasNote && { hasNote }),
       ...(bars && { bars }),
     });
   }
@@ -233,6 +221,36 @@ export class Library {
   get #pieces() {
     return piecesOf(this.#room.doc);
   }
+}
+
+/**
+ * What a library copies from a piece's score, to list it without opening the
+ * score. Other libraries with the piece may have changed it.
+ */
+export function scoreFacts(mnx: Json): Partial<Piece> {
+  const { title, composer, arranger } = readMetadata(mnx);
+  return {
+    ...(title && { title }),
+    composer,
+    arranger,
+    parts: partsOf(mnx).map((part) => part.name),
+    opening: openingOf(mnx),
+  };
+}
+
+/** Updates a piece in a library document, answering whether it changed. */
+export function recordPiece(
+  doc: Y.Doc,
+  id: string,
+  facts: Partial<Piece>,
+): boolean {
+  const pieces = piecesOf(doc);
+  const piece = pieces.get(id);
+  if (!piece) return false;
+  const current = { ...piece, ...facts };
+  if (sameJson(piece, current)) return false;
+  pieces.set(id, current);
+  return true;
 }
 
 /** The pieces in a library document, by ID. */

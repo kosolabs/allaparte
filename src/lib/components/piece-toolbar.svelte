@@ -4,26 +4,17 @@
 
   interface Props {
     shown?: boolean;
-    /** Its height, measured even while hidden: pages keep it clear. */
-    height?: number;
     leading: Snippet;
     /** What sits in the middle, gone while the toolbar hides. */
     center: Snippet;
     trailing: Snippet;
   }
 
-  let {
-    shown = true,
-    height = $bindable(0),
-    leading,
-    center,
-    trailing,
-  }: Props = $props();
+  const { shown = true, leading, center, trailing }: Props = $props();
 </script>
 
 <div
   class="ps-[calc(env(safe-area-inset-left)+0.5rem)] pe-[calc(env(safe-area-inset-right)+0.5rem)] pt-[calc(env(safe-area-inset-top)+0.5rem)]"
-  bind:clientHeight={height}
 >
   <div
     role="toolbar"
