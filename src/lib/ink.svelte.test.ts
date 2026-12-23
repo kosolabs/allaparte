@@ -63,6 +63,49 @@ test("the eraser marks the strokes it touches, removes them when it lifts, and u
   expect(ink.groups).toEqual(drawn.slice(0, 1));
 });
 
+function write(ink: Ink, at: PagePoint, value: string) {
+  ink.startText(ink.newText(placement, at)!);
+  ink.draft!.value = value;
+  ink.finishText();
+}
+
+test("typed text is kept once finished, and emptying it removes it", () => {
+  const doc = new Y.Doc();
+  const ink = new Ink(doc, "ana");
+  write(ink, at(100, 50), " Watch the drummer\n");
+  write(ink, at(200, 50), "  ");
+  const values = () =>
+    new Ink(doc, "ana").groups.map(({ text }) => text?.value);
+  expect(values()).toEqual(["Watch the drummer"]);
+
+  ink.startText(ink.groups[0]);
+  ink.draft!.value = "";
+  ink.finishText();
+  expect(values()).toEqual([]);
+  ink.undo();
+  expect(values()).toEqual(["Watch the drummer"]);
+});
+
+test("text that's moved is pinned to the music where it's dropped", () => {
+  const ink = new Ink(new Y.Doc(), "ana");
+  write(ink, at(100, 50), "Mute");
+  ink.moveText(placement, ink.groups[0], at(300, 80));
+  expect(ink.groups[0].anchor.beat).toBe(30);
+  expect(ink.groups[0].text).toEqual({ value: "Mute", x: 0, y: 8 });
+  ink.undo();
+  expect(ink.groups[0].anchor.beat).toBe(10);
+});
+
+test("the eraser removes typed text, wherever along it it touches", () => {
+  const ink = new Ink(new Y.Doc(), "ana");
+  write(ink, at(100, 50), "Watch the drummer");
+  write(ink, at(100, 150), "Mute");
+  ink.tool = "eraser";
+  ink.down(placement, at(200, 52), 0.5, 0);
+  ink.up(100);
+  expect(ink.groups.map(({ text }) => text?.value)).toEqual(["Mute"]);
+});
+
 test("redo brings back what undo took, until something new is drawn", () => {
   const ink = new Ink(new Y.Doc(), "ana");
   draw(ink, at(100, 50), at(120, 50), 0);

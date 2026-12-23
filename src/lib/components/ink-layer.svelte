@@ -4,6 +4,7 @@
   import type { InkPlacement } from "#lib/ink-placement.js";
   import type { Palette } from "#lib/theme.svelte.js";
   import { getStroke } from "perfect-freehand";
+  import InkTexts from "./ink-texts.svelte";
 
   interface Props {
     ink: Ink;
@@ -115,6 +116,7 @@
   {/each}
   {@render drawn(ink.groups)}
 </svg>
+<InkTexts {ink} {placement} {page} {region} {inkColor} {others} />
 
 {#snippet drawn(groups: InkGroup[], color?: string)}
   {#each groups as group (group)}

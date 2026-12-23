@@ -109,7 +109,8 @@ ensemble.
 
 ## Annotations
 
-- **Freehand ink**, drawn with Apple Pencil.
+- **Freehand ink**, drawn with Apple Pencil, and **typed text** for those
+  without one, in the same palette and on the same layer.
 - **Personal, and visible to everyone.** Each musician edits only their own
   marks; a view setting shows everyone's, so the arranger can carry marks
   back into the score.
@@ -126,10 +127,10 @@ pause, far from the current group, or after the view changes (scrolling, a
 page turn, zoom, a change of parts).
 
 A group is anchored to the bar, part and beat nearest its first stroke, with
-its strokes stored relative to that anchor in staff spaces. Ink then scales
-with staff size without stretching and moves with its beat when bars change
-width. When a revision removes a group's bar, it moves to the closest kept bar
-before it.
+its strokes stored relative to that anchor in staff spaces. Typed text is a
+group of its own. Ink then scales with staff size without stretching and moves
+with its beat when bars change width. When a revision removes a group's bar, it
+moves to the closest kept bar before it.
 
 ## Architecture
 

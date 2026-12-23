@@ -27,6 +27,7 @@
     ScrollText,
     StretchVertical,
     Trash2,
+    Type,
     Undo2,
     Users,
   } from "@lucide/svelte";
@@ -40,6 +41,8 @@
     ink: Ink;
     /** Whether this device has written with an Apple Pencil. */
     pencilUsed: boolean;
+    /** Starts typing text on the music. */
+    onwritetext: () => void;
   }
 
   let {
@@ -49,6 +52,7 @@
     partsOrder = $bindable(),
     ink,
     pencilUsed,
+    onwritetext,
   }: Props = $props();
 
   const LAYOUTS: { mode: ViewMode; name: string; icon: typeof BookOpen }[] = [
@@ -143,6 +147,14 @@
       enabled: () => pencilUsed,
       selected: () => ink.tool === "pen",
       callback: () => (ink.tool = "pen"),
+    }),
+    new Action({
+      id: "pencil.text",
+      category: "Pencil",
+      name: "Text",
+      icon: Type,
+      selected: () => ink.tool === "text",
+      callback: onwritetext,
     }),
     new Action({
       id: "pencil.eraser",

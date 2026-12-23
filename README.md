@@ -44,7 +44,9 @@ it stay on the device. To share music with a band:
 6. **Rehearse and perform.** Open a setlist and tap a piece. Turn pages with a
    tap or a Bluetooth pedal; turning past the last page opens the next piece
    or note, and turning back from the first page the one before.
-   In a setlist, tapping the piece's name shows the running order, to jump to
+   Mark up your part with an Apple Pencil, or type on it: Annotate in the
+   toolbar has a Text tool that adds text where you tap, and edits or moves
+   what's there. In a setlist, tapping the piece's name shows the running order, to jump to
    any piece.
 7. **Revise.** Each piece's ⋮ menu in the library has **Edit in Viritura**,
    which opens Viritura's editor. For a chart revised in MuseScore, export it
