@@ -10,13 +10,33 @@ export interface InkStroke {
   points: InkPoint[];
 }
 
-/** Strokes that move together, such as a word written across a barline. */
+export interface InkText {
+  value: string;
+  /**
+   * The left end of the first line, halfway up it, in staff spaces from the
+   * group's origin.
+   */
+  x: number;
+  y: number;
+}
+
+/**
+ * Strokes that move together, such as a word written across a barline, or
+ * typed text.
+ */
 export interface InkGroup {
   anchor: InkAnchor;
   strokes: InkStroke[];
+  text?: InkText;
 }
 
-export type InkTool = "pen" | "eraser";
+export type InkTool = "pen" | "text" | "eraser";
+
+/** Text being typed, kept apart from the ink until it's finished. */
+export interface TextDraft {
+  readonly group: InkGroup;
+  value: string;
+}
 
 /** A musician's ink as others see it, in a color of its own. */
 export interface MemberInk {
@@ -30,8 +50,11 @@ export interface MemberInk {
 const GROUP_PAUSE_MS = 1500;
 /** …and this many staff spaces from it. */
 const GROUP_REACH = 3;
-/** Staff spaces from the eraser that a stroke is erased at. */
+/** Staff spaces from the eraser that a stroke or text is erased at. */
 const ERASER_REACH = 1;
+/** Roughly how much room typed text takes, in staff spaces. */
+const LETTER_WIDTH = 1.1;
+const LINE_HEIGHT = 2.75;
 
 type Gesture =
   | { tool: "pen"; group: InkGroup; stroke: InkStroke; origin: PagePoint }
@@ -83,8 +106,10 @@ export class Ink {
   #past = $state.raw<InkGroup[][]>([]);
   /** Undone states to redo, newest last. */
   #future = $state.raw<InkGroup[][]>([]);
-  /** Strokes the eraser has touched, removed when it lifts. */
-  #erasing = new SvelteSet<InkStroke>();
+  /** The text being typed. */
+  draft = $state.raw<TextDraft>();
+  /** What the eraser has touched, removed when it lifts. */
+  #erasing = new SvelteSet<InkStroke | InkText>();
   #gesture: Gesture | undefined;
   #lastStroke: { group: InkGroup; endedAt: number } | undefined;
   readonly #stored: Y.Map<InkGroup[]>;
@@ -115,8 +140,8 @@ export class Ink {
     return this.#future.length > 0;
   }
 
-  isErasing(stroke: InkStroke) {
-    return this.#erasing.has(stroke);
+  isErasing(mark: InkStroke | InkText) {
+    return this.#erasing.has(mark);
   }
 
   toggleEraser() {
@@ -171,6 +196,46 @@ export class Ink {
     }
     if (this.#erasing.size > 0) this.#removeErased();
     if (gesture) this.#save();
+  }
+
+  /** Empty text at a point, to be typed. */
+  newText(placement: InkPlacement, point: PagePoint): InkGroup | undefined {
+    const place = placeText(placement, point);
+    if (!place) return;
+    const { anchor, x, y } = place;
+    return { anchor, strokes: [], text: { value: "", x, y } };
+  }
+
+  startText(group: InkGroup) {
+    this.draft = { group, value: group.text?.value ?? "" };
+  }
+
+  /** Keeps what was typed. Text left empty is removed. */
+  finishText() {
+    if (!this.draft) return;
+    const { group, value: typed } = this.draft;
+    this.draft = undefined;
+    const value = typed.trim();
+    if (!group.text || value === group.text.value) return;
+    this.#remember();
+    if (!value) {
+      this.groups = this.groups.filter((other) => other !== group);
+    } else {
+      group.text.value = value;
+      if (!this.groups.includes(group)) this.groups.push(group);
+    }
+    this.#save();
+  }
+
+  /** Moves text to a point, and pins it to the music there. */
+  moveText(placement: InkPlacement, group: InkGroup, to: PagePoint) {
+    const place = placeText(placement, to);
+    if (!place || !group.text) return;
+    this.#remember();
+    const { anchor, x, y } = place;
+    group.anchor = anchor;
+    group.text = { ...group.text, x, y };
+    this.#save();
   }
 
   /** The view changed, so the next stroke starts a group of its own. */
@@ -232,6 +297,9 @@ export class Ink {
           this.#erasing.add(stroke);
         }
       }
+      if (group.text && distanceToText(placement, group, point) <= reach) {
+        this.#erasing.add(group.text);
+      }
     }
   }
 
@@ -240,7 +308,10 @@ export class Ink {
     for (const group of this.groups) {
       group.strokes = group.strokes.filter((s) => !this.#erasing.has(s));
     }
-    this.groups = this.groups.filter((group) => group.strokes.length > 0);
+    this.groups = this.groups.filter(
+      ({ strokes, text }) =>
+        strokes.length > 0 || (text && !this.#erasing.has(text)),
+    );
     this.#erasing.clear();
   }
 
@@ -268,6 +339,40 @@ export class Ink {
 
 function inkMap(doc: Y.Doc) {
   return doc.getMap<InkGroup[]>("ink");
+}
+
+function placeText(placement: InkPlacement, point: PagePoint) {
+  const anchor = placement.anchorNear(point);
+  const origin = anchor && placement.origin(anchor);
+  if (!origin) return;
+  return {
+    anchor,
+    x: (point.x - origin.x) / placement.spatium,
+    y: (point.y - origin.y) / placement.spatium,
+  };
+}
+
+/** Layout units from a point to a group's text, going by its likely size. */
+function distanceToText(
+  placement: InkPlacement,
+  { anchor, text }: InkGroup,
+  point: PagePoint,
+) {
+  const origin = placement.origin(anchor);
+  if (!text || origin?.page !== point.page) return Infinity;
+  const { spatium } = placement;
+  const lines = text.value.split("\n");
+  const width = Math.max(...lines.map((line) => line.length)) * LETTER_WIDTH;
+  const right = (point.x - origin.x) / spatium - text.x;
+  const down = (point.y - origin.y) / spatium - text.y;
+  const height = (lines.length - 1) * LINE_HEIGHT;
+  return (
+    spatium *
+    Math.hypot(
+      Math.max(-right, 0, right - width),
+      Math.max(-down, 0, down - height),
+    )
+  );
 }
 
 /** Layout units from a point to the closest sample of a group. */

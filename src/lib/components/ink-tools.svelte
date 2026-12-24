@@ -1,26 +1,31 @@
 <script lang="ts">
   import type { Ink } from "#lib/ink.svelte.js";
   import { Button, ButtonGroup, ToggleButton, type Orientation } from "kosui";
-  import { Eraser, PenLine, Redo2, Trash2, Undo2 } from "@lucide/svelte";
+  import { Eraser, PenLine, Redo2, Trash2, Type, Undo2 } from "@lucide/svelte";
 
   interface Props {
     ink: Ink;
+    /** Whether this device has an Apple Pencil, which the pen and eraser need. */
+    pencilUsed: boolean;
     orientation: Orientation;
   }
 
-  const { ink, orientation }: Props = $props();
+  const { ink, pencilUsed, orientation }: Props = $props();
 </script>
 
 <ButtonGroup
   variant="tonal"
   bind:value={ink.tool}
   {orientation}
-  aria-label="Apple Pencil"
+  aria-label="Tool"
 >
-  <ToggleButton value="pen" aria-label="Pen">
+  <ToggleButton value="pen" aria-label="Pen" disabled={!pencilUsed}>
     <PenLine size={18} />
   </ToggleButton>
-  <ToggleButton value="eraser" aria-label="Eraser">
+  <ToggleButton value="text" aria-label="Text">
+    <Type size={18} />
+  </ToggleButton>
+  <ToggleButton value="eraser" aria-label="Eraser" disabled={!pencilUsed}>
     <Eraser size={18} />
   </ToggleButton>
 </ButtonGroup>

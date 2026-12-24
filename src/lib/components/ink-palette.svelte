@@ -11,10 +11,11 @@
 
   interface Props {
     ink: Ink;
+    pencilUsed: boolean;
     ondismiss: () => void;
   }
 
-  const { ink, ondismiss }: Props = $props();
+  const { ink, pencilUsed, ondismiss }: Props = $props();
 
   const PLACE_KEY = "allaparte.inkPalette";
   // Along the top it would cover the piece's bar.
@@ -37,7 +38,7 @@
   bind:place={() => place, moved}
 >
   {#snippet children(orientation)}
-    <InkTools {ink} {orientation} />
+    <InkTools {ink} {pencilUsed} {orientation} />
     <Button
       icon={X}
       aria-label="Hide palette"

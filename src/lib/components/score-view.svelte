@@ -14,7 +14,7 @@
   import { inkPlacement } from "#lib/ink-placement.js";
   import { appearance, palette } from "#lib/theme.svelte.js";
   import { lockZoom } from "#lib/zoom-lock.js";
-  import { SlidersHorizontal } from "@lucide/svelte";
+  import { PenLine, SlidersHorizontal } from "@lucide/svelte";
   import { Alert, Button, CircularProgress, getToasts } from "kosui";
   import InkLayer from "./ink-layer.svelte";
   import InkPalette from "./ink-palette.svelte";
@@ -68,8 +68,8 @@
     trailing: extra,
   }: Props = $props();
 
-  // Ink only answers the Apple Pencil, so its tools wait until this device
-  // has written with one.
+  // Whether this device has written with an Apple Pencil, which the pen and
+  // eraser need.
   const PENCIL_KEY = "allaparte.pencil";
   /** How far a finger moves, in pixels, before it's dragging, not tapping. */
   const DRAG_DISTANCE = 10;
@@ -84,7 +84,7 @@
   let content = $state<DOMRectReadOnly>();
   let turned = $state(untrack(() => (atEnd ? Infinity : 0)));
   let pencilUsed = $state(localStorage.getItem(PENCIL_KEY) !== null);
-  let paletteShown = $state(controls.shown);
+  let paletteShown = $state(untrack(() => controls.shown && pencilUsed));
   let viewing = $state(false);
 
   // Measured from the content box, which narrows when a scrollbar appears.
@@ -146,14 +146,31 @@
 
   function onpointerdown(event: PointerEvent) {
     pressedY = event.clientY;
-    if (event.pointerType === "pen") showPalette();
+    if (event.pointerType === "pen") showPencil();
   }
 
-  function showPalette() {
+  function showPencil() {
     paletteShown = true;
     if (pencilUsed) return;
     pencilUsed = true;
     localStorage.setItem(PENCIL_KEY, "used");
+  }
+
+  function annotate() {
+    if (paletteShown) hidePalette();
+    else if (pencilUsed) paletteShown = true;
+    else writeText();
+  }
+
+  function writeText() {
+    paletteShown = true;
+    ink.tool = "text";
+  }
+
+  // Taps turn pages again once the palette is gone.
+  function hidePalette() {
+    paletteShown = false;
+    if (ink.tool === "text") ink.tool = "pen";
   }
 
   // The Apple Pencil is kept for annotations, so only fingers and mice tap. A
@@ -161,6 +178,7 @@
   // up or down a page that doesn't scroll.
   function onpointerup(event: PointerEvent) {
     if (event.pointerType === "pen" || multiTouch) return;
+    if (ink.tool === "text") return;
     if (Math.abs(event.clientY - pressedY) > DRAG_DISTANCE) return;
     const main = event.currentTarget as HTMLElement;
     const x = event.clientX - main.getBoundingClientRect().left;
@@ -169,11 +187,12 @@
     else if (mode !== "scroll") turn(third === 0 ? -1 : 1);
   }
 
-  // The Pencil's palette shows and hides with the controls, though writing
-  // shows it on its own.
+  // The palette hides with the controls. Where there's a Pencil it shows with
+  // them too, though writing shows it on its own.
   function showControls(shown: boolean) {
     controls.shown = shown;
-    paletteShown = shown;
+    if (!shown) hidePalette();
+    else if (pencilUsed) paletteShown = true;
   }
 
   async function offerUnlock() {
@@ -202,10 +221,10 @@
   $effect(() =>
     onPencilDoubleTap((action) => {
       if (action === "palette" && pencilUsed && paletteShown) {
-        paletteShown = false;
+        hidePalette();
         return;
       }
-      showPalette();
+      showPencil();
       if (action !== "palette") ink.toggleEraser();
     }),
   );
@@ -263,6 +282,13 @@
       {#snippet trailing()}
         <!-- Unmounted, so that a pedal's page turn closes what it opened -->
         {#if controls.shown}{@render extra()}{/if}
+        <Button
+          icon={PenLine}
+          aria-label="Annotate"
+          aria-expanded={paletteShown}
+          variant={paletteShown ? "tonal" : "plain"}
+          onclick={annotate}
+        />
         <SearchButton />
         <Button
           icon={SlidersHorizontal}
@@ -293,8 +319,9 @@
     bind:partsOrder
     {ink}
     {pencilUsed}
+    onwritetext={writeText}
   />
-  {#if pencilUsed && paletteShown}
-    <InkPalette {ink} ondismiss={() => (paletteShown = false)} />
+  {#if paletteShown}
+    <InkPalette {ink} {pencilUsed} ondismiss={hidePalette} />
   {/if}
 </div>
