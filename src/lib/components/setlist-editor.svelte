@@ -5,17 +5,16 @@
   import { matches } from "#lib/search.js";
   import {
     Check,
-    Pencil,
     StickyNote,
     TextCursorInput,
     Trash2,
     X,
   } from "@lucide/svelte";
   import { Button, getDialogs, Input, List, ListItem, Modal } from "kosui";
-  import NoteDialog from "./note-dialog.svelte";
   import NoteMark from "./note-mark.svelte";
   import PieceFacts from "./piece-facts.svelte";
   import PieceNote from "./piece-note.svelte";
+  import SetlistNote from "./setlist-note.svelte";
   import SetlistRow from "./setlist-row.svelte";
 
   interface Props {
@@ -30,12 +29,9 @@
   const { setlists } = library;
   const dialogs = getDialogs();
 
-  const NOTE_EXAMPLE = "# Set 2\n\n- Thank the venue";
-
   let query = $state("");
-  let writing = $state(false);
-  /** The note being written, which has no entry until it's saved. */
-  let draft = $state<{ entryId?: string; text: string }>({ text: "" });
+  /** The entry whose note is open. */
+  let openNote = $state<string>();
   let editorEl = $state<HTMLDialogElement>();
   let entriesEl = $state<HTMLElement>();
   /** Whether an entry was added here that the list hasn't shown yet. */
@@ -68,11 +64,12 @@
 
   function addPiece(setlistId: string, piece: Piece) {
     if (!library.piece(piece.id)) share(piece, library);
-    add(setlistId, { type: "piece", pieceId: piece.id });
+    setlists.addPiece(setlistId, piece.id);
+    added = true;
   }
 
-  function add(setlistId: string, entry: Parameters<typeof setlists.add>[1]) {
-    setlists.add(setlistId, entry);
+  function addNote(setlistId: string) {
+    openNote = setlists.addNote(setlistId);
     added = true;
   }
 
@@ -97,16 +94,6 @@
     if (!confirmed) return;
     close();
     setlists.remove(setlistId);
-  }
-
-  function writeNote(entryId?: string, text = "") {
-    draft = { entryId, text };
-    writing = true;
-  }
-
-  function saveNote(setlistId: string, note: string) {
-    if (draft.entryId) setlists.setNote(setlistId, draft.entryId, note);
-    else add(setlistId, { type: "note", note });
   }
 </script>
 
@@ -158,11 +145,12 @@
                   {#if entry.type === "piece"}
                     <PieceNote pieceId={entry.pieceId} />
                   {:else}
-                    <Button
-                      icon={Pencil}
-                      variant="plain"
-                      aria-label="Edit note"
-                      onclick={() => writeNote(entry.id, entry.note)}
+                    <SetlistNote
+                      place={{ setlistId: setlist.id, entryId: entry.id }}
+                      bind:open={
+                        () => openNote === entry.id,
+                        (open) => (openNote = open ? entry.id : undefined)
+                      }
                     />
                   {/if}
                   <Button
@@ -181,7 +169,11 @@
           </List>
         </div>
         <div class="p-2">
-          <Button variant="plain" icon={StickyNote} onclick={() => writeNote()}>
+          <Button
+            variant="plain"
+            icon={StickyNote}
+            onclick={() => addNote(setlist.id)}
+          >
             Add a note
           </Button>
         </div>
@@ -233,13 +225,5 @@
         </div>
       </section>
     </div>
-    <NoteDialog
-      bind:open={writing}
-      bind:text={draft.text}
-      required
-      hint="A page of its own between pieces, such as a set break or what to tell the audience. Everyone sees it. Its first line names it in the setlist."
-      placeholder={NOTE_EXAMPLE}
-      onsave={(note) => saveNote(setlist.id, note)}
-    />
   {/if}
 </Modal>

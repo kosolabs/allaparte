@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getEnsembleSession } from "#lib/ensemble-session.js";
   import { rememberPlace } from "#lib/last-place.js";
-  import { turnOfKey } from "#lib/page-turns.js";
+  import { isKeyTaken, turnOfKey } from "#lib/page-turns.js";
   import {
     noteTitle,
     entryBeside,
@@ -58,7 +58,7 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.target instanceof HTMLInputElement) return;
+    if (isKeyTaken(event)) return;
     const by = turnOfKey(event.key);
     if (!by) return;
     event.preventDefault();

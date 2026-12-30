@@ -119,7 +119,8 @@ ensemble.
 
 A piece also has one shared note, in Markdown, about the piece rather than
 anyone's part: what to fix, or follow up on. It's kept in the ink document,
-so it's the same wherever the piece is.
+so it's the same wherever the piece is. Notes, here and in setlists, are Yjs
+text, so what several people write at once, or offline, is all kept.
 
 Strokes are grouped so a handwritten mark, such as a word across a barline,
 stays together when the layout changes. A stroke starts a new group after a
