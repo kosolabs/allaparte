@@ -1,5 +1,5 @@
 allowBuilds:
   "@tailwindcss/oxide": true
   esbuild: true
-  "kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/890248573e13a3de1e3cf51db690247e80ccedb5": true
+  "kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/e66a499d158f75e323b27af6e29325aa6a6bedf4": true
   workerd: true
