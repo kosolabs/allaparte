@@ -10,9 +10,19 @@ export function turnOfKey(key: string): 1 | -1 | undefined {
   return undefined;
 }
 
-/** The turn that brings the last page into view. */
+/**
+ * The turn that ends the piece. In half pages, it fills the screen with the
+ * last two, even if the bottom one is blank.
+ */
 export function lastTurn(mode: ViewMode, pageCount: number): number {
-  return Math.max(0, pageCount - (mode === "halves" ? 2 : 1));
+  const last =
+    mode === "halves" ? 2 * (Math.ceil(pageCount / 2) - 1) : pageCount - 1;
+  return Math.max(0, last);
+}
+
+/** Whether the top half has moved on and the bottom half hasn't yet. */
+export function isHalfTurned(mode: ViewMode, turn: number): boolean {
+  return mode === "halves" && turn % 2 === 1;
 }
 
 /**

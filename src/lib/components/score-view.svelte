@@ -5,7 +5,7 @@
 
 <script lang="ts">
   import { partsOf, type PartsShown } from "#lib/parts-shown.js";
-  import { lastTurn, turnOfKey } from "#lib/page-turns.js";
+  import { isHalfTurned, lastTurn, turnOfKey } from "#lib/page-turns.js";
   import { onPencilDoubleTap } from "#lib/pencil-double-tap.js";
   import { ScoreLayout } from "#lib/score-layout.svelte.js";
   import type { PieceOnly, ViewSettings } from "#lib/view-settings.js";
@@ -243,12 +243,13 @@
       "absolute inset-0",
       mode === "scroll" ? "overflow-y-auto" : "overflow-hidden",
     ]}
+    style:background-color={colors.page}
     bind:contentRect={content}
     {onpointerdown}
     {onpointerup}
   >
     {#if engine && layout}
-      <div class={[mode === "halves" && "divide-y divide-m3-outline-variant"]}>
+      <div class="relative">
         {#each regions as { page, region } (`${page}:${region.y}`)}
           <ScoreRegion {engine} {layout} {page} {region} palette={colors}>
             {#if placement}
@@ -263,6 +264,11 @@
             {/if}
           </ScoreRegion>
         {/each}
+        {#if isHalfTurned(mode, currentTurn)}
+          <div
+            class="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-m3-primary"
+          ></div>
+        {/if}
       </div>
     {:else if !error}
       <CircularProgress
