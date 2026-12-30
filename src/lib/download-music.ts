@@ -2,7 +2,7 @@ import type * as Y from "yjs";
 import { yourEnsembles } from "./ensemble.js";
 import { inkRoomId } from "./ink.svelte.js";
 import { piecesOf, recordPiece, scoreFacts, type Piece } from "./library.js";
-import { readNote } from "./piece-note.js";
+import { hasNote } from "./piece-note.js";
 import { catchUp, findRoomsOnDevice, withRoom } from "./room.js";
 import { readScore } from "./score.js";
 import { yourLibraryId } from "./your-library.js";
@@ -33,8 +33,9 @@ async function downloadMusic() {
     const downloaded = new Map<string, Partial<Piece>>();
     for (const id of piecesOf(library).keys()) {
       const mnx = readScore(await catchUp(id));
-      const hasNote = readNote(await catchUp(inkRoomId(id))) !== "";
-      if (mnx) downloaded.set(id, { ...scoreFacts(mnx), hasNote });
+      const ink = await catchUp(inkRoomId(id));
+      if (mnx)
+        downloaded.set(id, { ...scoreFacts(mnx), hasNote: hasNote(ink) });
     }
     if (recordAll(library, downloaded)) {
       await withRoom(ensemble.id, { local: false }, (doc) =>

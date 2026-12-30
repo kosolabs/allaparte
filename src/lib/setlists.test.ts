@@ -23,23 +23,23 @@ function shape(setlist: Setlist | undefined) {
 test("a setlist keeps pieces and notes in the order they're arranged", () => {
   const lists = setlists();
   const id = lists.create("Friday");
-  lists.add(id, { type: "piece", pieceId: "intro" });
-  lists.add(id, { type: "note", note: "Set 2" });
-  lists.add(id, { type: "piece", pieceId: "ballad" });
-  lists.add(id, { type: "piece", pieceId: "closer" });
+  lists.addPiece(id, "intro");
+  lists.noteText(lists.addNote(id))!.insert(0, "Set 2");
+  lists.addPiece(id, "ballad");
+  lists.addPiece(id, "closer");
 
   const [, note, , closer] = lists.get(id)!.entries;
   lists.move(id, 3, 2);
-  lists.setNote(id, note.id, "Set two");
+  lists.noteText(note.id)!.insert(5, "nd half");
   expect(shape(lists.get(id))).toEqual([
     "intro",
-    "— Set two",
+    "— Set 2nd half",
     "closer",
     "ballad",
   ]);
 
   lists.removeEntry(id, closer.id);
-  expect(shape(lists.get(id))).toEqual(["intro", "— Set two", "ballad"]);
+  expect(shape(lists.get(id))).toEqual(["intro", "— Set 2nd half", "ballad"]);
 });
 
 test("setlists are listed by name, and can be renamed and deleted", () => {
@@ -60,9 +60,9 @@ test("a piece deleted from the library drops out of setlists", () => {
   const doc = new Y.Doc();
   const lists = setlists(doc);
   const id = lists.create("Friday");
-  lists.add(id, { type: "piece", pieceId: "intro" });
-  lists.add(id, { type: "piece", pieceId: "ballad" });
-  lists.add(id, { type: "piece", pieceId: "closer" });
+  lists.addPiece(id, "intro");
+  lists.addPiece(id, "ballad");
+  lists.addPiece(id, "closer");
 
   const afterDelete = setlists(doc, ["intro", "closer"]);
   expect(shape(afterDelete.get(id))).toEqual(["intro", "closer"]);
@@ -76,8 +76,8 @@ test("pieces added on two devices at once are both kept", () => {
   const id = setlists(ipad).create("Friday");
   Y.applyUpdate(phone, Y.encodeStateAsUpdate(ipad));
 
-  setlists(ipad).add(id, { type: "piece", pieceId: "intro" });
-  setlists(phone).add(id, { type: "piece", pieceId: "closer" });
+  setlists(ipad).addPiece(id, "intro");
+  setlists(phone).addPiece(id, "closer");
   Y.applyUpdate(phone, Y.encodeStateAsUpdate(ipad));
   Y.applyUpdate(ipad, Y.encodeStateAsUpdate(phone));
 
@@ -89,7 +89,7 @@ test("a piece in a setlist twice leads on to what follows each", () => {
   const lists = setlists();
   const id = lists.create("Friday");
   for (const pieceId of ["intro", "ballad", "intro", "closer"]) {
-    lists.add(id, { type: "piece", pieceId });
+    lists.addPiece(id, pieceId);
   }
   const setlist = lists.get(id)!;
   const [first, ballad, again, closer] = setlist.entries;
@@ -103,10 +103,10 @@ test("a piece in a setlist twice leads on to what follows each", () => {
 test("the pieces beside an entry are found past notes", () => {
   const lists = setlists();
   const id = lists.create("Friday");
-  lists.add(id, { type: "piece", pieceId: "intro" });
-  lists.add(id, { type: "note", note: "Set 2" });
-  lists.add(id, { type: "piece", pieceId: "ballad" });
-  lists.add(id, { type: "piece", pieceId: "closer" });
+  lists.addPiece(id, "intro");
+  lists.noteText(lists.addNote(id))!.insert(0, "Set 2");
+  lists.addPiece(id, "ballad");
+  lists.addPiece(id, "closer");
   const setlist = lists.get(id)!;
   const [intro, , ballad] = setlist.entries;
 
@@ -123,7 +123,7 @@ test("an entry moves any distance, either way", () => {
   const lists = setlists(new Y.Doc(), ["a", "b", "c", "d"]);
   const id = lists.create("Friday");
   for (const pieceId of ["a", "b", "c", "d"]) {
-    lists.add(id, { type: "piece", pieceId });
+    lists.addPiece(id, pieceId);
   }
   lists.move(id, 0, 2);
   expect(shape(lists.get(id))).toEqual(["b", "c", "a", "d"]);
@@ -135,9 +135,9 @@ test("a piece put in another's place takes its entries in every setlist", () => 
   const lists = setlists(new Y.Doc(), [...library, "copy"]);
   const friday = lists.create("Friday");
   const saturday = lists.create("Saturday");
-  lists.add(friday, { type: "piece", pieceId: "copy" });
-  lists.add(friday, { type: "piece", pieceId: "closer" });
-  lists.add(saturday, { type: "piece", pieceId: "copy" });
+  lists.addPiece(friday, "copy");
+  lists.addPiece(friday, "closer");
+  lists.addPiece(saturday, "copy");
 
   lists.replacePiece("copy", "ballad");
 

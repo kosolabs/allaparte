@@ -3,6 +3,14 @@ import type { ViewMode } from "./view-settings.js";
 const FORWARD_KEYS = ["ArrowRight", "ArrowDown", "PageDown"];
 const BACK_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
 
+/** Whether a key is for a field or an open dialog rather than the page. */
+export function isKeyTaken({ target }: KeyboardEvent): boolean {
+  return (
+    target instanceof Element &&
+    target.closest("input, [contenteditable], :modal") !== null
+  );
+}
+
 /** Which way a key, or the pedal that types it, turns the page, if it does. */
 export function turnOfKey(key: string): 1 | -1 | undefined {
   if (FORWARD_KEYS.includes(key)) return 1;

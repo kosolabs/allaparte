@@ -18,7 +18,7 @@
     preferredParts,
     type PartsShown,
   } from "#lib/parts-shown.js";
-  import { readNote } from "#lib/piece-note.js";
+  import { hasNote } from "#lib/piece-note.js";
   import { deviceCopy, isOnDevice, Room } from "#lib/room.js";
   import { prepareLayout } from "#lib/score-layout.svelte.js";
   import { readRemovedBars, readScore } from "#lib/score.js";
@@ -124,7 +124,7 @@
   $effect(() => {
     if (!loaded) return;
     subscribeToInk();
-    library.record(id, { hasNote: readNote(inkRoom.doc) !== "" });
+    library.record(id, { hasNote: hasNote(inkRoom.doc) });
   });
   const removedBars = $derived.by(() => {
     subscribe();

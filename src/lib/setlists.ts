@@ -23,8 +23,9 @@ export interface SetlistPlace {
   entryId: string;
 }
 
-type EntryContent =
-  { type: "piece"; pieceId: string } | { type: "note"; note: string };
+/** An entry as stored, with a note's text kept apart, to be edited live. */
+type StoredEntry =
+  { id: string; type: "piece"; pieceId: string } | { id: string; type: "note" };
 
 /**
  * The ensemble's shared setlists, kept in its library document. An entry
@@ -55,8 +56,11 @@ export class Setlists {
     if (!setlist) return undefined;
     const entries = this.#entries(id)
       .toArray()
-      .filter(
-        (entry) => entry.type === "note" || this.#hasPiece(entry.pieceId),
+      .filter((entry) => entry.type === "note" || this.#hasPiece(entry.pieceId))
+      .map((entry) =>
+        entry.type === "note"
+          ? { ...entry, note: this.#notes.get(entry.id)?.toString() ?? "" }
+          : entry,
       );
     return { id, name: setlist.get("name") as string, entries };
   }
@@ -69,7 +73,7 @@ export class Setlists {
     const id = generateRoomId();
     const setlist = new Y.Map<unknown>();
     setlist.set("name", name);
-    setlist.set("entries", new Y.Array<Entry>());
+    setlist.set("entries", new Y.Array<StoredEntry>());
     this.#setlists.set(id, setlist);
     return id;
   }
@@ -79,15 +83,30 @@ export class Setlists {
   }
 
   remove(id: string) {
-    this.#setlists.delete(id);
+    this.#doc.transact(() => {
+      for (const entry of this.#entries(id)) this.#notes.delete(entry.id);
+      this.#setlists.delete(id);
+    });
   }
 
-  add(id: string, entry: EntryContent) {
-    this.#entries(id).push([{ id: generateRoomId(), ...entry }]);
+  addPiece(id: string, pieceId: string) {
+    this.#entries(id).push([{ id: generateRoomId(), type: "piece", pieceId }]);
   }
 
-  setNote(id: string, entryId: string, note: string) {
-    this.#replace(id, entryId, () => ({ id: entryId, type: "note", note }));
+  /** Adds an empty note, to be written in its text. */
+  addNote(id: string): string {
+    const entryId = generateRoomId();
+    this.#doc.transact(() => {
+      this.#notes.set(entryId, new Y.Text());
+      this.#entries(id).push([{ id: entryId, type: "note" }]);
+    });
+    return entryId;
+  }
+
+  /** A note's Markdown, to edit along with everyone else. */
+  noteText(entryId: string): Y.Text | undefined {
+    this.#subscribe();
+    return this.#notes.get(entryId);
   }
 
   /** Moves the entry shown at one index to another, among those shown. */
@@ -109,7 +128,11 @@ export class Setlists {
   removeEntry(id: string, entryId: string) {
     const entries = this.#entries(id);
     const index = indexOf(entries, entryId);
-    if (index >= 0) entries.delete(index);
+    if (index < 0) return;
+    this.#doc.transact(() => {
+      entries.delete(index);
+      this.#notes.delete(entryId);
+    });
   }
 
   /** Puts one piece in place of another, in every setlist. */
@@ -125,7 +148,11 @@ export class Setlists {
     });
   }
 
-  #replace(id: string, entryId: string, change: (entry: Entry) => Entry) {
+  #replace(
+    id: string,
+    entryId: string,
+    change: (entry: StoredEntry) => StoredEntry,
+  ) {
     const entries = this.#entries(id);
     this.#doc.transact(() => {
       const index = indexOf(entries, entryId);
@@ -137,7 +164,11 @@ export class Setlists {
   }
 
   #entries(id: string) {
-    return this.#setlists.get(id)!.get("entries") as Y.Array<Entry>;
+    return this.#setlists.get(id)!.get("entries") as Y.Array<StoredEntry>;
+  }
+
+  get #notes() {
+    return this.#doc.getMap<Y.Text>("notes");
   }
 
   get #setlists() {
@@ -145,7 +176,7 @@ export class Setlists {
   }
 }
 
-function indexOf(entries: Y.Array<Entry>, entryId: string) {
+function indexOf(entries: Y.Array<StoredEntry>, entryId: string) {
   return entries.toArray().findIndex((entry) => entry.id === entryId);
 }
 

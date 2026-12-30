@@ -5,7 +5,12 @@
 
 <script lang="ts">
   import { partsOf, type PartsShown } from "#lib/parts-shown.js";
-  import { isHalfTurned, lastTurn, turnOfKey } from "#lib/page-turns.js";
+  import {
+    isHalfTurned,
+    isKeyTaken,
+    lastTurn,
+    turnOfKey,
+  } from "#lib/page-turns.js";
   import { onPencilDoubleTap } from "#lib/pencil-double-tap.js";
   import { ScoreLayout } from "#lib/score-layout.svelte.js";
   import {
@@ -135,7 +140,7 @@
 
   // An open menu takes Escape for itself, so it closes before the controls do.
   function onkeydown(event: KeyboardEvent) {
-    if (event.target instanceof HTMLInputElement) return;
+    if (isKeyTaken(event)) return;
     const by = mode === "scroll" ? undefined : turnOfKey(event.key);
     if (event.key === "Escape") showControls(false);
     else if (by) turn(by);
