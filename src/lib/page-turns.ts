@@ -12,7 +12,7 @@ export function turnOfKey(key: string): 1 | -1 | undefined {
 
 /**
  * The turn that ends the piece. In half pages, it fills the screen with the
- * last two, even if the bottom one is blank.
+ * last two, even if the second one is blank.
  */
 export function lastTurn(mode: ViewMode, pageCount: number): number {
   const last =
@@ -20,15 +20,15 @@ export function lastTurn(mode: ViewMode, pageCount: number): number {
   return Math.max(0, last);
 }
 
-/** Whether the top half has moved on and the bottom half hasn't yet. */
+/** Whether the first half has moved on and the second half hasn't yet. */
 export function isHalfTurned(mode: ViewMode, turn: number): boolean {
   return mode === "halves" && turn % 2 === 1;
 }
 
 /**
- * Pages on screen after `turn` page turns, top to bottom. In half pages, the
- * top and bottom halves take turns moving on, so the half being read stays
- * put while the other shows what comes next.
+ * Pages on screen after `turn` page turns, first half then second. The halves
+ * take turns moving on, so the one being read stays put while the other shows
+ * what comes next.
  */
 export function pagesShown(
   mode: ViewMode,
@@ -36,7 +36,7 @@ export function pagesShown(
   pageCount: number,
 ): number[] {
   if (mode !== "halves") return [turn];
-  const top = turn + (turn % 2);
-  const bottom = turn + 1 - (turn % 2);
-  return [top, bottom].filter((page) => page < pageCount);
+  const first = turn + (turn % 2);
+  const second = turn + 1 - (turn % 2);
+  return [first, second].filter((page) => page < pageCount);
 }

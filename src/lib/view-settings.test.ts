@@ -3,6 +3,7 @@ import {
   boundViewSettings,
   changeViewSetting,
   DEFAULT_VIEW_SETTINGS,
+  isSideBySide,
   keepForPiece,
   readViewOverrides,
   resolveViewSettings,
@@ -12,6 +13,7 @@ import {
 test("saved settings come back", () => {
   const settings = {
     mode: "halves",
+    split: "beside",
     staffSize: 9.5,
     noteSpacing: 1.25,
     staffSpacing: 0.8,
@@ -88,6 +90,16 @@ test("a setting kept for the piece starts from its value, and can go back to the
   levels = keepForPiece(levels, "staffSize", false);
   expect(levels.piece).toEqual({});
   expect(resolveViewSettings(levels).staffSize).toBe(10);
+});
+
+test("half pages are arranged to suit the screen until the musician chooses", () => {
+  const halves = { ...DEFAULT_VIEW_SETTINGS, mode: "halves" } as const;
+  const wide = { width: 1440, height: 900 };
+  const tall = { width: 820, height: 1180 };
+  expect(isSideBySide(halves, wide)).toBe(true);
+  expect(isSideBySide(halves, tall)).toBe(false);
+  expect(isSideBySide({ ...halves, split: "stacked" }, wide)).toBe(false);
+  expect(isSideBySide({ ...halves, split: "beside" }, tall)).toBe(true);
 });
 
 test("bound settings read their levels and pass on assignments", () => {

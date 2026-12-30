@@ -6,7 +6,11 @@ import type { LayoutRequest } from "./layouts.js";
 import { pagesShown } from "./page-turns.js";
 import { showParts, type PartsShown } from "./parts-shown.js";
 import { toReaderPresentation } from "./reader-presentation.js";
-import { layoutSpacing, type ViewSettings } from "./view-settings.js";
+import {
+  isSideBySide,
+  layoutSpacing,
+  type ViewSettings,
+} from "./view-settings.js";
 
 // Scroll mode lays the piece out on one page too tall to fill, so the
 // engine neither breaks it nor spreads systems apart.
@@ -128,8 +132,9 @@ export class ScoreLayout {
 
 function layoutRequest(
   { mnx, shownParts, settings }: Reading,
-  { width, height, statusBarHeight }: Screen,
+  screen: Screen,
 ): LayoutRequest {
+  const { width, height } = pageSize(settings, screen);
   return {
     mnx: showParts(
       toReaderPresentation(mnx, settings.chordSymbols),
@@ -138,8 +143,8 @@ function layoutRequest(
     options: {
       pageWidth: width,
       pageSetup: {
-        height: pageHeight(settings, height),
-        margins: margins(settings, statusBarHeight),
+        height,
+        margins: margins(settings, screen.statusBarHeight),
       },
       ...layoutSpacing(settings),
       spatium: settings.staffSize,
@@ -147,10 +152,13 @@ function layoutRequest(
   };
 }
 
-function pageHeight({ mode }: ViewSettings, screenHeight: number) {
-  if (mode === "pages") return screenHeight;
-  if (mode === "halves") return Math.floor(screenHeight / 2);
-  return SCROLL_PAGE_HEIGHT;
+function pageSize(settings: ViewSettings, screen: Screen) {
+  const { width, height } = screen;
+  if (settings.mode === "pages") return { width, height };
+  if (settings.mode === "scroll") return { width, height: SCROLL_PAGE_HEIGHT };
+  return isSideBySide(settings, screen)
+    ? { width: Math.floor(width / 2), height }
+    : { width, height: Math.floor(height / 2) };
 }
 
 // The engine puts the page number inside the top margin.
