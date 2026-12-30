@@ -30,8 +30,13 @@ const ENGINE_SPACING = {
 const VIEW_MODES = ["pages", "halves", "scroll"] as const;
 export type ViewMode = (typeof VIEW_MODES)[number];
 
+export const SPLITS = ["auto", "beside", "stacked"] as const;
+export type Split = (typeof SPLITS)[number];
+
 export interface ViewSettings {
   mode: ViewMode;
+  /** How half pages are arranged. Automatic follows the screen's shape. */
+  split: Split;
   staffSize: number;
   noteSpacing: number;
   staffSpacing: number;
@@ -64,6 +69,7 @@ export interface PieceOnly {
 
 export const DEFAULT_VIEW_SETTINGS: ViewSettings = {
   mode: "pages",
+  split: "auto",
   staffSize: STAFF_SIZE.default,
   noteSpacing: SPACING.default,
   staffSpacing: SPACING.default,
@@ -84,6 +90,7 @@ const READERS: {
   [K in keyof ViewSettings]: (value: unknown) => ViewSettings[K] | undefined;
 } = {
   mode: (value) => VIEW_MODES.find((mode) => mode === value),
+  split: (value) => SPLITS.find((split) => split === value),
   staffSize: number(STAFF_SIZE),
   noteSpacing: number(SPACING),
   staffSpacing: number(SPACING),
@@ -169,6 +176,15 @@ export function boundViewSettings(
     });
   }
   return settings;
+}
+
+/** Whether the screen shows two half pages side by side. */
+export function isSideBySide(
+  { mode, split }: ViewSettings,
+  screen: { width: number; height: number },
+): boolean {
+  if (mode !== "halves") return false;
+  return split === "auto" ? screen.width > screen.height : split === "beside";
 }
 
 /**

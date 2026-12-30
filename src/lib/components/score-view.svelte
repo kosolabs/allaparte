@@ -8,7 +8,11 @@
   import { isHalfTurned, lastTurn, turnOfKey } from "#lib/page-turns.js";
   import { onPencilDoubleTap } from "#lib/pencil-double-tap.js";
   import { ScoreLayout } from "#lib/score-layout.svelte.js";
-  import type { PieceOnly, ViewSettings } from "#lib/view-settings.js";
+  import {
+    isSideBySide,
+    type PieceOnly,
+    type ViewSettings,
+  } from "#lib/view-settings.js";
   import type { Json } from "#lib/json.js";
   import type { Ink, MemberInk } from "#lib/ink.svelte.js";
   import { inkPlacement } from "#lib/ink-placement.js";
@@ -106,6 +110,7 @@
   );
   const parts = $derived(partsOf(mnx));
   const mode = $derived(settings.mode);
+  const sideBySide = $derived(isSideBySide(settings, { width, height }));
   const colors = $derived(palette(appearance.dark));
   const pages = $derived(score.pages);
   const currentTurn = $derived(Math.min(turned, lastTurn(mode, pages.length)));
@@ -249,7 +254,7 @@
     {onpointerup}
   >
     {#if engine && layout}
-      <div class="relative">
+      <div class={["relative", sideBySide && "flex *:shrink-0"]}>
         {#each regions as { page, region } (`${page}:${region.y}`)}
           <ScoreRegion {engine} {layout} {page} {region} palette={colors}>
             {#if placement}
@@ -266,7 +271,12 @@
         {/each}
         {#if isHalfTurned(mode, currentTurn)}
           <div
-            class="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-m3-primary"
+            class={[
+              "pointer-events-none absolute bg-m3-primary",
+              sideBySide
+                ? "inset-y-0 left-1/2 w-1 -translate-x-1/2"
+                : "inset-x-0 top-1/2 h-1 -translate-y-1/2",
+            ]}
           ></div>
         {/if}
       </div>

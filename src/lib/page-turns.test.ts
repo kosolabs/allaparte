@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { lastTurn, pagesShown } from "./page-turns.js";
 
-test("half pages turn the top and bottom halves in turn", () => {
+test("half pages turn the first and second halves in turn", () => {
   const turns = Array.from({ length: lastTurn("halves", 5) + 1 }, (_, i) => i);
   const shown = turns.map((turn) => pagesShown("halves", turn, 5));
   expect(shown).toEqual([[0, 1], [2, 1], [2, 3], [4, 3], [4]]);

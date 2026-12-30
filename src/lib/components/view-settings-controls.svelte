@@ -1,9 +1,11 @@
 <script lang="ts">
   import {
     SPACING,
+    SPLITS,
     STAFF_SIZE,
     type PieceOnly,
     type Range,
+    type Split,
     type ViewSettings,
   } from "#lib/view-settings.js";
   import { Button, ButtonGroup, Slider, Switch, ToggleButton } from "kosui";
@@ -17,6 +19,12 @@
   }
 
   let { settings = $bindable(), pieceOnly, inkColors = [] }: Props = $props();
+
+  const SPLIT_LABELS: Record<Split, string> = {
+    auto: "Automatic",
+    beside: "Side by side",
+    stacked: "Stacked",
+  };
 
   const sliderProps = ({ min, max, step, default: base }: Range) => ({
     min,
@@ -87,6 +95,25 @@
     <ToggleButton value="scroll" class="flex-1 px-1">Scroll</ToggleButton>
   </ButtonGroup>
 </div>
+{#if settings.mode === "halves"}
+  <div class="flex flex-col gap-2 text-sm">
+    <div class="flex items-center justify-between gap-2">
+      Arrangement
+      {@render pinFor("split", "Arrangement")}
+    </div>
+    <ButtonGroup
+      bind:value={settings.split}
+      aria-label="Arrangement"
+      class="w-full"
+    >
+      {#each SPLITS as split (split)}
+        <ToggleButton value={split} class="flex-1 px-1">
+          {SPLIT_LABELS[split]}
+        </ToggleButton>
+      {/each}
+    </ButtonGroup>
+  </div>
+{/if}
 {#if settings.mode !== "scroll"}
   {@render toggle("fillPages", "Fill each page")}
 {/if}
