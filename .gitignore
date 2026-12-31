@@ -5,6 +5,7 @@ node_modules/
 target/
 /.svelte-kit/
 /build/
+/test-results/
 /static/score-engine/
 /worker-configuration.d.ts
 .env

@@ -74,6 +74,10 @@ and so a musician, of its own.
 Run `pnpm build:viritura` again whenever `vendor/viritura` changes.
 `pnpm test` builds, checks, lints and tests.
 
+`pnpm test:e2e` checks in Chromium and WebKit that a band can still rehearse,
+on servers of its own. CI runs it in Chromium only. It needs its browsers
+installed once, with `pnpm exec playwright install chromium webkit`.
+
 The iOS app is a shell around the web app. Open `ios/Allaparte.xcodeproj` in
 Xcode and run it; it loads app.allaparte.com.
 
