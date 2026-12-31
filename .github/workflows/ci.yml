@@ -21,28 +21,13 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
-        with:
-          tool: wasm-pack@0.15.1
-      - id: viritura
-        run: echo "commit=$(git rev-parse HEAD:vendor/viritura)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: vendor/viritura/engine/viritura-wasm/pkg-browser
-          key: viritura-wasm-${{ steps.viritura.outputs.commit }}
-          restore-keys: viritura-wasm-
+      - uses: ./.github/actions/setup
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .git/modules/vendor/viritura/lfs
           key: viritura-soundfont-${{ hashFiles('vendor/viritura/packages/audio/assets/sounds/Shan-SGM-Pro-15.sf2') }}
       - run: git lfs pull --include=packages/audio/assets/sounds/Shan-SGM-Pro-15.sf2
         working-directory: vendor/viritura
-      - run: corepack enable
-      - run: pnpm install
-      - run: pnpm build:viritura
       - run: pnpm test
         env:
           VITE_SERVER_URL: https://api.allaparte.com
@@ -58,9 +43,27 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  e2e:
+    runs-on: ${{ vars.USE_LINUX_STANDBY_RUNNERS && 'standby-linux' || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e --project=chromium
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-traces
+          path: test-results
+          retention-days: 7
+
   deploy:
     if: github.ref == 'refs/heads/main'
-    needs: test
+    needs: [test, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: allaparte-release
