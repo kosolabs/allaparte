@@ -170,8 +170,8 @@ importers:
         specifier: ^1.1.0
         version: 1.77.0(svelte@5.59.1(@typescript-eslint/types@8.72.1))
       kosui:
-        specifier: github:kosolabs/kosui#b6854c64fb1ca55700abdc3961292756f7399ec5
-        version: https://codeload.github.com/kosolabs/kosui/tar.gz/b6854c64fb1ca55700abdc3961292756f7399ec5(svelte@5.59.1(@typescript-eslint/types@8.72.1))
+        specifier: github:kosolabs/kosui#2e7fbd1fd629a95f9f1d6d61cdd8054c9637d218
+        version: https://codeload.github.com/kosolabs/kosui/tar.gz/2e7fbd1fd629a95f9f1d6d61cdd8054c9637d218(svelte@5.59.1(@typescript-eslint/types@8.72.1))
       perfect-freehand:
         specifier: ^1.2.3
         version: 1.2.3
@@ -1606,8 +1606,8 @@ packages:
   known-css-properties@0.37.0:
     resolution: {integrity: sha512-JCDrsP4Z1Sb9JwG0aJ8Eo2r7k4Ou5MwmThS/6lcIe1ICyb7UBJKGRIUUdqc2ASdE/42lgz6zFUnzAIhtXnBVrQ==}
 
-  kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/b6854c64fb1ca55700abdc3961292756f7399ec5:
-    resolution: {gitHosted: true, integrity: sha512-lkls1b0YKHHFdC8Fn2NYP2p6V+lrJS0GhqewX8Y1afSaNnBanrWuKp6EAawNhoeklvp4/USUalu5MyeRd+hnAg==, tarball: https://codeload.github.com/kosolabs/kosui/tar.gz/b6854c64fb1ca55700abdc3961292756f7399ec5}
+  kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/2e7fbd1fd629a95f9f1d6d61cdd8054c9637d218:
+    resolution: {gitHosted: true, integrity: sha512-L8jyO6+Akp8N4l8u2zVnYv7x+f5UmeA1S6ygzj4t/Jk5aBFldTuWnyJhX3/hH1FwSyu5JLeLV9xcef27bE/duA==, tarball: https://codeload.github.com/kosolabs/kosui/tar.gz/2e7fbd1fd629a95f9f1d6d61cdd8054c9637d218}
     version: 0.17.0
     engines: {node: '>= 20'}
     peerDependencies:
@@ -3559,7 +3559,7 @@ snapshots:
 
   known-css-properties@0.37.0: {}
 
-  kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/b6854c64fb1ca55700abdc3961292756f7399ec5(svelte@5.59.1(@typescript-eslint/types@8.72.1)):
+  kosui@https://codeload.github.com/kosolabs/kosui/tar.gz/2e7fbd1fd629a95f9f1d6d61cdd8054c9637d218(svelte@5.59.1(@typescript-eslint/types@8.72.1)):
     dependencies:
       '@codemirror/commands': 6.11.2
       '@codemirror/language': 6.13.1
