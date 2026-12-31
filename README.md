@@ -1,58 +1,36 @@
 # Allaparte
 
 Everyone in an ensemble reads the same up-to-date score, and each musician
-controls how their part looks. See [the design](docs/design.md).
+controls how their part looks. Allaparte is a free, open-source web app, at
+[app.allaparte.com](https://app.allaparte.com).
+
+The name comes from _colla parte_, the instruction that tells an accompanist
+to follow the soloist. In Allaparte, the score follows the player.
 
 ## Using Allaparte
 
-Allaparte opens in your library, which needs no account: pieces imported into
-it stay on the device. To share music with a band:
+Allaparte opens in your library, which needs no account: its pieces stay on
+the device until you share them.
 
-1. **Create an ensemble** from the ensembles button at the top left, and share
-   its link from its ⋮ menu there. The same sheet switches between your
-   ensembles and leaves one. Tapping the name at the top of the library
-   switches too, keeping the library open, and shares the ensemble you're in.
-2. **Add pieces** from your library with the button beside Import, or import
-   them into the ensemble by dropping MNX or MusicXML files (`.musicxml` or
-   `.mxl`, full scores rather than separate parts) onto it. For a MuseScore
-   chart, run `pnpm export:musescore Song.mscz` and drop the `Song.mnx` it
-   writes. Every piece in an ensemble is in its members' libraries too, and
-   stays there when it leaves the ensemble. Your library names the ensembles
-   that have each piece.
-3. **Build setlists.** The editor shows the setlist beside your library;
-   tapping a piece adds it to the setlist, and to the ensemble if it isn't
-   there yet. A note between pieces is a page of its own, written in Markdown,
-   for a set break or what to tell the audience. A piece can have a note too,
-   such as what needs fixing, behind the note button in the setlist and above
-   the score; everyone who has the piece shares it.
-4. **Musicians join** by opening the link or scanning the QR code Share shows,
-   which opens the iOS app where it's installed, or from the ensembles sheet:
-   with Join by link, or, in the iOS app, by picking the ensemble under Nearby,
-   or from the toast that offers it, while someone close by is sharing it; the
-   ensembles button counts the ones you could join. Sharing nearby is switched
-   on from the ensemble's row, or by Share, and the ensembles button turns
-   orange until it's switched off or the app is left, so latecomers can join
-   without interrupting. The button shows one person in your library and
-   several in an ensemble. They join under a made-up name, such as Dolce Fox,
-   which they can change when they join or at the top of the ensembles sheet.
-   Then they choose their parts under Your parts, in the ensemble's ⋮ menu. A
-   piece they had imported themselves merges into the ensemble's, taking their
-   ink, parts and setlist entries with it; if the two versions differ, they're
-   asked first.
-5. **Prepare for offline.** While online, the app downloads every piece.
-   Install it on the Home Screen.
-6. **Rehearse and perform.** Open a setlist and tap a piece. Turn pages with a
-   tap or a Bluetooth pedal; turning past the last page opens the next piece
-   or note, and turning back from the first page the one before.
-   Mark up your part with an Apple Pencil, or type on it: Annotate in the
-   toolbar has a Text tool that adds text where you tap, and edits or moves
-   what's there. In a setlist, tapping the piece's name shows the running order, to jump to
-   any piece.
-7. **Revise.** Each piece's ⋮ menu in the library has **Edit in Viritura**,
-   which opens Viritura's editor. For a chart revised in MuseScore, export it
-   again and choose Update from that menu, or import it: an MNX file sharing at
-   least half its bars with a piece offers to update it. MusicXML has no bar
-   IDs, so a new version of it can't be recognized.
+1. **Create an ensemble** from the button at the top left, and share its link.
+   Whoever has the link can join, and can read and change everything in it.
+   In the iOS app, people close by can also find it under Nearby.
+2. **Add pieces** from your library, or drop MNX or MusicXML files onto the
+   ensemble: full scores rather than separate parts. For a MuseScore chart, run
+   `pnpm export:musescore Song.mscz` and drop the `Song.mnx` it writes, which
+   lets Allaparte recognize later revisions.
+3. **Choose your parts** under Your parts, in the ensemble's ⋮ menu.
+4. **Build setlists**, with notes between pieces for set breaks.
+5. **Prepare for offline** by adding the app to the Home Screen and opening it
+   while online, so it downloads every piece.
+6. **Rehearse and perform.** Turn pages with a tap or a Bluetooth pedal, and
+   mark up your part with an Apple Pencil or typed text.
+7. **Revise** with **Edit in Viritura** in a piece's ⋮ menu, or export the chart
+   from MuseScore again and choose Update there. Markings stay on their bars, as
+   long as the chart was saved in MuseScore 4.6 or later before its first
+   export. Updating discards edits made in Viritura.
+   A new version of a MusicXML file can't be recognized, because MusicXML has
+   no bar IDs.
 
 ## Setup
 
